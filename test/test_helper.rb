@@ -1,4 +1,3 @@
-require "rest-client" # to prevent NoMethodError when stubbing RestClient::Request.execute in tests
 require 'simplecov_helper'
 require 'rest_client_helper'
 
@@ -78,7 +77,13 @@ class ActiveSupport::TestCase
   include ::TestInstrumentor
   include Rails.application.routes.url_helpers
 
-  parallelize(workers: :number_of_processors, with: :threads)
+  parallelize(workers: :number_of_processors)
+
+  parallelize_setup do |worker|
+    # Re-establish connection after forking so workers don't share sockets
+    Mongoid.disconnect_clients
+    Mongoid::Tasks::Database.create_indexes
+  end
 
   # Add more helper methods to be used by all tests here...
   def compare_hashes(reference, compare)

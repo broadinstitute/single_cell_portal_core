@@ -168,7 +168,7 @@ pentest:
 test:
   clients:
     default:
-      database: single_cell_portal_test
+      database: single_cell_portal_test-<%= ENV['TEST_ENV_NUMBER'] %>
       hosts:
         - <%= ENV['MONGO_LOCALHOST'] %>:27017
       options:
