@@ -1,3 +1,4 @@
+require "rest-client" # to prevent NoMethodError when stubbing RestClient::Request.execute in tests
 require 'simplecov_helper'
 require 'rest_client_helper'
 
