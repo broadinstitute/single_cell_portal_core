@@ -80,10 +80,6 @@ class ActiveSupport::TestCase
   parallelize(workers: :number_of_processors, parallelize_databases: false)
 
   parallelize_setup do |worker|
-    Mongoid.models.each do |model|
-      # Appends _0, _1, etc. to collection names per process
-      model.store_in(collection: "#{model.collection_name}_#{worker}")
-    end
     Mongoid.create_indexes
   end
 
