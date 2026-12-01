@@ -10,7 +10,6 @@ import _isEqual from 'lodash/isEqual'
 import { getIdentifierForAnnotation } from '~/lib/cluster-utils'
 import { fetchAnnotationFacets } from '~/lib/scp-api'
 import { log } from '~/lib/metrics-api'
-import { round } from '~/lib/metrics-perf'
 import { getFeatureFlagsWithDefaults } from '~/providers/UserProvider'
 
 const CELL_TYPE_REGEX = new RegExp(/cell.*type/i)
@@ -336,14 +335,34 @@ function mergeFacetsResponses(newRawFacets, prevCellFaceting) {
   return [mergedRawFacets, nullFacets]
 }
 
-/** Get minimum and maximum value range for numeric filters, rounded to 2 decimal places */
+/** Round down to given decimal places, so result is always <= val */
+function floorTo(val, precision) {
+  const factor = 10 ** precision
+  // `toFixed` guards against float error, e.g. 34.01 * 100 === 3401.0000000000005
+  return Math.floor(+(val * factor).toFixed(8)) / factor
+}
+
+/** Round up to given decimal places, so result is always >= val */
+function ceilTo(val, precision) {
+  const factor = 10 ** precision
+  return Math.ceil(+(val * factor).toFixed(8)) / factor
+}
+
+/**
+ * Get minimum and maximum value range for numeric filters, to 2 decimal places
+ *
+ * The min is rounded down and the max is rounded up, so the range always
+ * encloses every observed value.  Rounding to nearest could yield a range
+ * narrower than the data, which silently filtered out cells when the
+ * default (i.e. "all selected") range was applied.
+ */
 export function getMinMaxValues(filters) {
   const firstValue = filters[0][0]
   const hasNull = firstValue === null
   const rawMinValue = hasNull ? filters[1][0] : firstValue
-  const minValue = round(rawMinValue, 2)
+  const minValue = floorTo(rawMinValue, 2)
   const rawMaxValue = filters.slice(-1)[0][0]
-  const maxValue = round(rawMaxValue, 2)
+  const maxValue = ceilTo(rawMaxValue, 2)
   return [minValue, maxValue, hasNull]
 }
 

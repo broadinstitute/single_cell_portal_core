@@ -2,7 +2,7 @@ import { allAnnots, facetData, facetData2, facetData3} from './cell-faceting.tes
 import * as ScpApi from 'lib/scp-api'
 
 import {
-  initCellFaceting, filterCells, applyNumericFilters, parseFacetsParam
+  initCellFaceting, filterCells, applyNumericFilters, parseFacetsParam, getMinMaxValues
 } from 'lib/cell-faceting'
 
 // Test functionality to filter cells shown in plots across annotation facets
@@ -290,5 +290,18 @@ describe('Cell faceting', () => {
     const selection = parseFacetsParam(initFacets, facetsParam)
 
     expect(selection).toEqual(expectedSelection)
+  })
+
+  it('computes numeric min/max range that always encloses observed values', () => {
+    // Rounding to nearest would give [0.01, 0.01], excluding every cell
+    const filters = [[0.005, 10], [0.0121, 5]]
+    const [min, max, hasNull] = getMinMaxValues(filters)
+    expect(min).toBeLessThanOrEqual(0.005)
+    expect(max).toBeGreaterThanOrEqual(0.0121)
+    expect([min, max]).toEqual([0, 0.02])
+    expect(hasNull).toBe(false)
+
+    // Leading null is skipped for min, and flagged
+    expect(getMinMaxValues([[null, 3], [0.623, 1], [0.961, 2]])).toEqual([0.62, 0.97, true])
   })
 })
