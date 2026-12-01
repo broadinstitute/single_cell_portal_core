@@ -211,8 +211,8 @@ describe('"Cell filtering" panel', () => {
     const sliderOffset = sliderSelection.getAttribute('x')
     const sliderWidth = sliderSelection.getAttribute('width')
 
-    // Confirm minimum value of 18.8356789 in test data gets rounded down to 2
-    // decimal places (18.83); without which this offset becomes non-integer (SCP-5555)
+    // Confirm minimum value of 18.8356789 in test data gets truncated to 2
+    // decimal places (18.83); without which this offset becomes non-numerical value (SCP-5555)
     const expectedOffset = '24'
     expect(sliderOffset).toEqual(expectedOffset)
     expect(sliderWidth).toEqual('155')
