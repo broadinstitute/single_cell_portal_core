@@ -77,6 +77,18 @@ class ActiveSupport::TestCase
   include ::TestInstrumentor
   include Rails.application.routes.url_helpers
 
+  parallelize(workers: :number_of_processors)
+
+  parallelize_setup do |worker|
+    ENV["TEST_ENV_NUMBER"] = worker.to_s
+    Mongoid.override_database("single_cell_portal_tests-#{worker}")
+    Mongoid::Tasks::Database.create_indexes
+  end
+
+  parallelize_teardown do |worker|
+    Mongoid.default_client.database.drop
+  end
+
   # Add more helper methods to be used by all tests here...
   def compare_hashes(reference, compare)
     ref = reference.to_a.flatten
