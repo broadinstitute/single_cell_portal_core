@@ -79,10 +79,6 @@ class ActiveSupport::TestCase
 
   parallelize(workers: :number_of_processors, parallelize_databases: false)
 
-  parallelize_setup do |worker|
-    Mongoid.create_indexes
-  end
-
   # Add more helper methods to be used by all tests here...
   def compare_hashes(reference, compare)
     ref = reference.to_a.flatten
