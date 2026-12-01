@@ -110,7 +110,8 @@ GEM
       public_suffix (>= 2.0.2, < 8.0)
     anonymous_loader (0.1.3)
       version_gem (~> 1.1, >= 1.1.14)
-    ansi (1.5.0)
+    ansi (1.6.1)
+      logger
     ast (2.4.2)
     auth-sanitizer (0.2.3)
       version_gem (~> 1.1, >= 1.1.14)
@@ -149,8 +150,8 @@ GEM
       execjs
     coffee-script-source (1.12.2)
     concurrent-ruby (1.3.8)
-    connection_pool (3.0.2)
-    crass (1.0.8)
+    connection_pool (3.0.3)
+    crass (1.0.9)
     csv (3.3.2)
     daemons (1.4.0)
     date (3.6.0)
@@ -255,7 +256,7 @@ GEM
       mini_magick (>= 4.9.5, < 6)
       ruby-vips (>= 2.0.17, < 3)
     io-console (0.9.5)
-    irb (1.18.0)
+    irb (1.19.0)
       pp (>= 0.6.0)
       prism (>= 1.3.0)
       rdoc (>= 4.0.0)
@@ -308,10 +309,10 @@ GEM
     minitest-rails (8.1.0)
       minitest (~> 5.20)
       railties (>= 8.1.0, < 8.2.0)
-    minitest-reporters (1.4.3)
+    minitest-reporters (1.8.0)
       ansi
       builder
-      minitest (>= 5.0)
+      minitest (>= 5.0, < 7)
       ruby-progressbar
     mongo (2.18.1)
       bson (>= 4.14.1, < 5.0.0)
@@ -411,7 +412,7 @@ GEM
     puma (8.0.2)
       nio4r (~> 2.0)
     racc (1.8.1)
-    rack (3.2.8)
+    rack (3.2.9)
     rack-brotli (2.0.0)
       brotli (>= 0.3)
       rack (>= 3)
@@ -507,7 +508,7 @@ GEM
       activesupport (>= 4.2.0)
       rack (>= 1.1)
       rubocop (>= 1.7.0, < 2.0)
-    ruby-progressbar (1.11.0)
+    ruby-progressbar (1.13.0)
     ruby-vips (2.3.0)
       ffi (~> 1.12)
       logger
@@ -580,7 +581,7 @@ GEM
       unf_ext
     unf_ext (0.0.7.7)
     unicode-display_width (2.3.0)
-    uri (1.1.1)
+    uri (1.1.2)
     useragent (0.16.11)
     uuid (2.3.9)
       macaddr (~> 1.0)
