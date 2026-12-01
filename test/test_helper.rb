@@ -77,6 +77,16 @@ class ActiveSupport::TestCase
   include ::TestInstrumentor
   include Rails.application.routes.url_helpers
 
+  parallelize(workers: :number_of_processors, parallelize_databases: false)
+
+  parallelize_setup do |worker|
+    Mongoid.models.each do |model|
+      # Appends _0, _1, etc. to collection names per process
+      model.store_in(collection: "#{model.collection_name}_#{worker}")
+    end
+    Mongoid.create_indexes
+  end
+
   # Add more helper methods to be used by all tests here...
   def compare_hashes(reference, compare)
     ref = reference.to_a.flatten
