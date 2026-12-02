@@ -65,3 +65,8 @@
   float: right;
   margin-right: 10px;
 }
+
+// Clicking a gene node opens that gene in the study, in a new tab
+.pathway-diagram g.DataNode.GeneProduct {
+  cursor: pointer;
+}

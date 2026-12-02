@@ -1,6 +1,6 @@
 import {
   getPathwayGenes, colorPathwayGenesByExpression,
-  getDotPlotGeneBatches
+  getDotPlotGeneBatches, resolveOfficialSymbol, showOfficialSymbols
 } from '~/lib/pathway-expression'
 import * as UserProvider from '~/providers/UserProvider'
 
@@ -87,4 +87,49 @@ describe('Expression overlay for pathway diagram', () => {
     expect(dotPlotGeneBatches.slice(-1)[0]).toHaveLength(7)
   })
 
+
+  it('resolves gene synonyms in diagrams to official symbols', () => {
+    const original = window.Ideogram
+    window.Ideogram = {
+      geneCache: {
+        interestingNames: ['Slc6a3', 'Egfr'],
+        nameCaseMap: { slc6a3: 'Slc6a3', egfr: 'Egfr' }
+      },
+      synonymCache: {
+        byGene: { Slc6a3: ['Dat1', 'DAT'], Egfr: ['Erbb1'], Foo: ['Shared'], Bar: ['Shared'] }
+      }
+    }
+
+    expect(resolveOfficialSymbol('Dat1')).toBe('Slc6a3')
+    expect(resolveOfficialSymbol('EGFR')).toBe('Egfr')
+    expect(resolveOfficialSymbol('Slc6a3')).toBe('Slc6a3')
+    expect(resolveOfficialSymbol('Unknown1')).toBe('Unknown1')
+    expect(resolveOfficialSymbol('Shared')).toBeNull()
+
+    window.Ideogram = original
+  })
+
+  it('shows official symbols in place of synonyms in diagram nodes', () => {
+    const original = window.Ideogram
+    window.Ideogram = {
+      geneCache: { interestingNames: ['Slc6a3'], nameCaseMap: { slc6a3: 'Slc6a3' } },
+      synonymCache: { byGene: { Slc6a3: ['Dat1'] } }
+    }
+    document.body.insertAdjacentHTML('beforeend', `
+      <div id="_ideogramPathwayContainer">
+        <g id="syn1" class="DataNode GeneProduct"><rect></rect><text>Dat1</text></g>
+      </div>`)
+
+    expect(getPathwayGenes()).toContainEqual({ domId: 'syn1', name: 'Slc6a3' })
+    expect(document.querySelector('#syn1 text').textContent).toBe('Dat1')
+
+    showOfficialSymbols()
+    expect(getPathwayGenes()).toContainEqual({ domId: 'syn1', name: 'Slc6a3' })
+
+    const node = document.querySelector('#syn1')
+    expect(node.querySelector('text').textContent).toBe('Slc6a3')
+    expect(node.getAttribute('data-original-label')).toBe('Dat1')
+
+    window.Ideogram = original
+  })
 })

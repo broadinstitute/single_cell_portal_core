@@ -112,9 +112,19 @@ describe('Search query display text', () => {
         show_pathway_expression: true
       })
 
-    // Confirm mouse is not eligible
+    // Confirm mouse and rat are eligible
     const isMouseEligible = getIsEligibleForPathwayExplore(['Mus musculus'], { type: 'group' })
-    expect(isMouseEligible).toBe(false)
+    expect(isMouseEligible).toBe(true)
+    const isRatEligible = getIsEligibleForPathwayExplore(['Rattus norvegicus'], { type: 'group' })
+    expect(isRatEligible).toBe(true)
+
+    // Confirm species without pathway data are not eligible
+    const isChickenEligible = getIsEligibleForPathwayExplore(['Gallus gallus'], { type: 'group' })
+    expect(isChickenEligible).toBe(false)
+
+    // Confirm multi-species studies are not eligible
+    const isMultiSpeciesEligible = getIsEligibleForPathwayExplore(['Homo sapiens', 'Mus musculus'], { type: 'group' })
+    expect(isMultiSpeciesEligible).toBe(false)
 
     // Confirm numeric annotation is not eligible
     const isNumericAnnotationEligible = getIsEligibleForPathwayExplore(['Homo sapiens'], { type: 'numeric' })

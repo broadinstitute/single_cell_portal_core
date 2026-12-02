@@ -147,9 +147,55 @@ export async function renderBackgroundDotPlot(
   })
 }
 
-/** Get unique genes in pathway diagram, ranked by global interest */
-export function getPathwayGenes() {
-  const ranks = window.Ideogram.geneCache.interestingNames
+let synonymIndex = null
+let synonymIndexSource = null
+
+/** Build lowercase synonym -> official symbols index, from Ideogram's synonym cache */
+function getSynonymIndex() {
+  const byGene = window.Ideogram?.synonymCache?.byGene
+  if (!byGene) {return null}
+  if (synonymIndexSource === byGene) {return synonymIndex}
+
+  const index = {}
+  Object.entries(byGene).forEach(([symbol, synonyms]) => {
+    synonyms.forEach(synonym => {
+      const key = synonym.toLowerCase()
+      if (!index[key]) {index[key] = []}
+      if (!index[key].includes(symbol)) {index[key].push(symbol)}
+    })
+  })
+  synonymIndex = index
+  synonymIndexSource = byGene
+  return index
+}
+
+/**
+ * Get official gene symbol for a gene label in a pathway diagram
+ *
+ * Diagrams, especially for mouse and rat, sometimes label genes with synonyms
+ * (e.g. "Dat1") rather than official symbols (e.g. "Slc6a3").  Expression data
+ * is keyed by official symbol, so such genes would otherwise lack color.
+ *
+ * @returns {String|null} Official symbol; label itself if no match is found;
+ *   null if label is a synonym of multiple genes, so any mapping would be a guess.
+ */
+export function resolveOfficialSymbol(label) {
+  const geneCache = window.Ideogram?.geneCache
+  const key = label.toLowerCase()
+
+  // Label is an official symbol, possibly differing in case
+  const official = geneCache?.nameCaseMap?.[key]
+  if (official) {return official}
+  if (geneCache?.interestingNames?.includes(label)) {return label}
+
+  const matches = getSynonymIndex()?.[key]
+  if (!matches) {return label}
+  if (matches.length === 1) {return matches[0]}
+  return null
+}
+
+/** Get gene nodes (DOM elements) in pathway diagram */
+function getGeneNodes() {
   const dataNodes = Array.from(document.querySelectorAll('#_ideogramPathwayContainer g.DataNode'))
   const geneNodes = []
   for (let i = 0; i < dataNodes.length; i++) {
@@ -165,10 +211,46 @@ export function getPathwayGenes() {
       }
     }
   }
+  return geneNodes
+}
 
-  const genes = geneNodes.map(
-    node => {return { domId: node.id, name: node.querySelector('text').textContent }}
-  )
+/**
+ * Replace gene synonyms in diagram with official symbols, e.g. "Dat1" with "Slc6a3"
+ *
+ * This runs upon drawing the diagram, without waiting for expression data.  The
+ * diagram's original label is kept in a `data-original-label` attribute.
+ */
+export function showOfficialSymbols() {
+  const ambiguousLabels = []
+  getGeneNodes().forEach(node => {
+    const textNode = node.querySelector('text')
+    if (!textNode) {return}
+    const label = textNode.textContent
+    const name = resolveOfficialSymbol(label)
+    if (name === null) {
+      ambiguousLabels.push(label)
+    } else if (name !== label) {
+      node.setAttribute('data-original-label', label)
+      textNode.textContent = name
+    }
+  })
+
+  if (ambiguousLabels.length > 0) {
+    console.debug(
+      `Genes not mapped to official symbols due to ambiguous synonyms: ${ambiguousLabels.join(', ')}`
+    )
+  }
+}
+
+/** Get unique genes in pathway diagram, ranked by global interest */
+export function getPathwayGenes() {
+  const ranks = window.Ideogram.geneCache.interestingNames
+
+  const genes = getGeneNodes().map(node => {
+    const label = node.querySelector('text').textContent
+    // No-op if `showOfficialSymbols` already ran
+    return { domId: node.id, name: resolveOfficialSymbol(label) }
+  }).filter(gene => gene.name !== null)
 
   const rankedGenes = genes
     .filter(gene => ranks.includes(gene.name))
