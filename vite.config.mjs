@@ -47,17 +47,17 @@ export default defineConfig({
     'chunkSizeWarningLimit': 4096,
     'rollupOptions': {
       'output': {
-        // Safely split out especially large third-party libraries
-        // Fuller explanation: https://github.com/broadinstitute/single_cell_portal_core/pull/1668
-        // Rolldown (Vite 8+) requires a function; the object form is no longer supported
-        'manualChunks': (id) => {
-          const chunks = {
-            'morpheus-app': 'morpheus-app',
-            'plotly.js-dist': 'plotly.js-dist',
-            'igv': '@single-cell-portal/igv'
+        manualChunks(id) {
+          // Safely split out especially large third-party libraries
+          // Fuller explanation: https://github.com/broadinstitute/single_cell_portal_core/pull/1668
+          if (id.includes('node_modules/morpheus-app')) {
+            return 'morpheus-app'
           }
-          for (const [chunk, pkg] of Object.entries(chunks)) {
-            if (id.includes(`/node_modules/${pkg}/`)) {return chunk}
+          if (id.includes('node_modules/plotly.js-dist')) {
+            return 'plotly.js-dist'
+          }
+          if (id.includes('node_modules/@single-cell-portal/igv')) {
+            return 'igv'
           }
         }
       }

@@ -11,7 +11,7 @@ jobs:
     permissions:
       contents: 'read'
       id-token: 'write'
-    runs-on: self-hosted
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Set up node
@@ -51,10 +51,10 @@ jobs:
           payload: |
             channel: "C05JHJ0UA1M"
             text: "Orchestration smoke test: ${{ job.status }}\nhttps://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-            blocks: [
-              - type: "section",
+            blocks:
+              - type: "section"
                 text:
-                  type: "mrkdwn",
+                  type: "mrkdwn"
                   text: ":x: Orchestration smoke test: ${{ job.status }}\nhttps://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
       - name: Preserve all test logs
         uses: actions/upload-artifact@v6
