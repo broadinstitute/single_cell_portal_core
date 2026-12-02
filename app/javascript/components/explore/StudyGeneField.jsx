@@ -7,7 +7,7 @@ import CreatableSelect from 'react-select/creatable'
 
 import {
   getAutocompleteSuggestions, getIsPathway, getIsInPathwayTitle,
-  getPathwayName, getPathwaysContainingGene
+  getPathwayName, getPathwaysContainingGene, PATHWAY_SPECIES
 } from '~/lib/search-utils'
 import { log } from '~/lib/metrics-api'
 import { logStudyGeneSearch } from '~/lib/search-metrics'
@@ -66,7 +66,7 @@ function getQueriesFromSearchOptions(newQueryArray, speciesList, selectedAnnotat
 /** Indicate whether pathway view should be available for this study */
 export function getIsEligibleForPathwayExplore(speciesList, selectedAnnotation) {
   const isEligibleForPathwayExplore = (
-    speciesList.length === 1 && speciesList[0] === 'Homo sapiens' &&
+    speciesList.length === 1 && PATHWAY_SPECIES.includes(speciesList[0]) &&
     selectedAnnotation.type === 'group' &&
     getFeatureFlagsWithDefaults()?.show_pathway_expression
   )

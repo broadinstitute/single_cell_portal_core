@@ -49,10 +49,16 @@ export default defineConfig({
       'output': {
         // Safely split out especially large third-party libraries
         // Fuller explanation: https://github.com/broadinstitute/single_cell_portal_core/pull/1668
-        'manualChunks': {
-          'morpheus-app': ['morpheus-app'],
-          'plotly.js-dist': ['plotly.js-dist'],
-          'igv': ['@single-cell-portal/igv']
+        // Rolldown (Vite 8+) requires a function; the object form is no longer supported
+        'manualChunks': (id) => {
+          const chunks = {
+            'morpheus-app': 'morpheus-app',
+            'plotly.js-dist': 'plotly.js-dist',
+            'igv': '@single-cell-portal/igv'
+          }
+          for (const [chunk, pkg] of Object.entries(chunks)) {
+            if (id.includes(`/node_modules/${pkg}/`)) {return chunk}
+          }
         }
       }
     }

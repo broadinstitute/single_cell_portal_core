@@ -8,13 +8,27 @@
     }
   <% end %>
 
+  <%
+    # Preload Ideogram caches (incl. pathways) for this study's species.  Matches species list
+    # used by pathway search eligibility; defaults to human for other studies, as before.
+    pathway_species = ['Homo sapiens', 'Mus musculus', 'Rattus norvegicus']
+    taxon_names = @study.expressed_taxon_names.compact
+    ideogram_organism = 'homo-sapiens'
+    if taxon_names.length == 1 && pathway_species.include?(taxon_names.first)
+      ideogram_organism = taxon_names.first.downcase.gsub(' ', '-')
+    end
+  %>
   function initIdeogramCaches(retryCount=0) {
     setTimeout(() => {
       if (!window.Ideogram && retryCount < 50) {
         retryCount++
         initIdeogramCaches(retryCount)
       } else {
-        window.Ideogram.initCaches()
+        window.Ideogram.initCaches({
+          organism: '<%= j ideogram_organism %>', useCache: true,
+          awaitCache: true,
+          showGeneStructureInTooltip: true
+        })
       }
     }, 250)
   }
