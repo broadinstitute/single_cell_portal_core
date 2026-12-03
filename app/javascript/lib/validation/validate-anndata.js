@@ -338,11 +338,48 @@ async function validateOntologyIdFormat(hdf5File) {
   return issues
 }
 
+/**
+ * Check that AnnData file has an "X" matrix, i.e. adata.X
+ *
+ * Ingest Pipeline extracts the processed expression matrix from adata.X, and fails
+ * if it is absent.  This commonly occurs for files converted from Seurat objects,
+ * where expression data is only in `layers`.
+ */
+export async function validateXMatrix(hdf5File) {
+  const keys = await hdf5File.keys
+  if (keys.includes('X')) {return []}
+
+  let layersClause = ''
+  if (keys.includes('layers')) {
+    const layers = await hdf5File.get('layers')
+    const layerNames = await layers.keys
+    if (layerNames?.length > 0) {
+      const names = layerNames.map(name => `"${name}"`).join(', ')
+      // Raw counts are specified elsewhere (--raw-location); X should be processed values
+      const suggestedLayer = layerNames.find(name => !/count/i.test(name)) ?? layerNames[0]
+      layersClause =
+        `  This file has layers (${names}); ` +
+        `set adata.X to the layer with normalized expression, e.g. ` +
+        `adata.X = adata.layers["${suggestedLayer}"]`
+    }
+  }
+
+  const msg =
+    `File is missing an "X" matrix (adata.X), which is required for expression data.${layersClause}`
+  return [['error', 'format:cap:anndata-missing-x-matrix', msg]]
+}
+
 /** Parse AnnData file, and return an array of issues, along with file parsing info */
 export async function parseAnnDataFile(fileOrUrl, remoteProps, conventionRequired) {
   let issues = []
 
   const hdf5File = await getHdf5File(fileOrUrl, remoteProps)
+
+  const xMatrixIssues = await validateXMatrix(hdf5File)
+  if (xMatrixIssues.length > 0) {
+    // Ingest fails without adata.X, so report this alone before checking metadata
+    return { issues: xMatrixIssues }
+  }
 
   const headers = await getAnnDataHeaders(hdf5File)
   const uniqueIssues = validateUnique(headers)

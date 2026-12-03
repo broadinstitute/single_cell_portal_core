@@ -1,6 +1,6 @@
 import {
   getHdf5File, parseAnnDataFile, getAnnDataHeaders, checkOntologyIdFormat, getOntologyIdsAndLabels,
-  checkOntologyLabelsAndIds, findMatchingGroup
+  checkOntologyLabelsAndIds, findMatchingGroup, validateXMatrix
 } from 'lib/validation/validate-anndata'
 import { fetchOntologies } from '~/lib/validation/ontology-validation'
 const fetch = require('node-fetch')
@@ -172,6 +172,37 @@ describe('Client-side file validation for AnnData', () => {
     const issues = checkOntologyIdFormat('disease', ['No', 'No', 'No', 'MONDO_0005015', 'No'])
     expect(issues).toHaveLength(1)
     expect(issues[0][2]).toContain('Ontology ID "No"')
+  })
+
+  it('reports AnnData without "X" matrix, suggesting layers as source', async () => {
+    const layers = { keys: Promise.resolve(['counts', 'data']) }
+    const hdf5File = {
+      keys: Promise.resolve(['layers', 'obs', 'var']),
+      get: async () => layers
+    }
+
+    const issues = await validateXMatrix(hdf5File)
+
+    expect(issues).toEqual([[
+      'error',
+      'format:cap:anndata-missing-x-matrix',
+      'File is missing an "X" matrix (adata.X), which is required for expression data.  ' +
+      'This file has layers ("counts", "data"); set adata.X to the layer with normalized ' +
+      'expression, e.g. adata.X = adata.layers["data"]'
+    ]])
+  })
+
+  it('reports AnnData without "X" matrix or layers', async () => {
+    const issues = await validateXMatrix({ keys: Promise.resolve(['obs', 'var']) })
+    expect(issues).toHaveLength(1)
+    expect(issues[0][2]).toBe(
+      'File is missing an "X" matrix (adata.X), which is required for expression data.'
+    )
+  })
+
+  it('reports no issue for AnnData with "X" matrix', async () => {
+    const issues = await validateXMatrix({ keys: Promise.resolve(['X', 'obs', 'var']) })
+    expect(issues).toHaveLength(0)
   })
 
   it('finds the correct obs group based on name', () => {
