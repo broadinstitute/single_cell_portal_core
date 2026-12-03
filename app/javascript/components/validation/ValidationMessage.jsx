@@ -1,4 +1,5 @@
 import React from 'react'
+import { navigate } from '@reach/router'
 import _capitalize from 'lodash/capitalize'
 import pluralize from 'pluralize'
 
@@ -20,6 +21,35 @@ const refresh =
   <a href="" data-analytics-name="sync-validation-refresh">
     Refresh the page
   </a>
+
+/** Whether an issue is about an ontology ID or label, e.g. an unrecognized ID prefix */
+export function isOntologyIssue(issue) {
+  return issue[1] === 'ontology:label-lookup-error'
+}
+
+/** Point users to metadata convention guidance, upon ontology errors */
+function OntologyGuidanceNote() {
+  const isOnMetadataTab = window.location.search.includes('tab=metadata')
+
+  /** Go to Metadata tab without reloading page, to preserve upload state */
+  function goToMetadataTab(event) {
+    event.preventDefault()
+    navigate('?tab=metadata')
+  }
+
+  return (
+    <div data-testid="ontology-guidance-note">
+      {isOnMetadataTab && <>Review the metadata guidance on this tab for expected ontology IDs.</>}
+      {!isOnMetadataTab &&
+        <>
+          Review the guidance on the <a href="?tab=metadata" onClick={goToMetadataTab}
+            data-analytics-name="ontology-guidance-metadata-tab">"Metadata" tab</a> for
+          expected ontology IDs.
+        </>
+      }
+    </div>
+  )
+}
 
 /** Summarize errors and warnings */
 function Summary({ messages, category, fileName=null, showRefreshLink=false }) {
@@ -43,6 +73,8 @@ export default function ValidationMessage({
   const errorMsgs = issues.errors?.map(error => error[2])
   const warningMsgs = issues.warnings?.map(warning => warning[2])
 
+  const hasOntologyIssue = !isSync && issues.errors?.some(isOntologyIssue)
+
   const hasLargeFile = issues.infos?.find(info => info[1] === 'size:large')
 
   // TODO (SCP-4149): Suggest sync for users not registered for Terra, tailor docs
@@ -57,6 +89,7 @@ export default function ValidationMessage({
           return <li className="validation-error" key={i}>{msg}</li>
         })}
         </ul>
+        { hasOntologyIssue && <OntologyGuidanceNote /> }
         <SupportMessage studyAccession={studyAccession} />
         <br/>
       </div>

@@ -115,6 +115,60 @@ export async function getAnnDataHeaders(hdf5File) {
 }
 
 /**
+ * Get error message for ontology ID with an unaccepted or absent ontology prefix
+ *
+ * Detects common causes, and nudges user toward the expected ID format:
+ * - Wrong letter case in prefix, e.g. "mondo_0005015" -> "MONDO_0005015"
+ * - Number without prefix, e.g. "0005015" -> "MONDO_0005015"
+ * - Not an ontology ID at all, e.g. "No" or "healthy"
+ */
+function getOntologyIdFormatMessage(key, ontologyId, acceptedOntologies) {
+  const accepted = acceptedOntologies.join(', ')
+  const example = acceptedOntologies.find(o => o !== o.toUpperCase()) ?? acceptedOntologies[0]
+  const exampleId = `${example}_0000001`
+
+  const parts = ontologyId.split(/[_:]/)
+  const prefix = parts[0]
+  const hasSeparator = parts.length > 1
+  const idNumber = hasSeparator ? parts.slice(1).join('_') : ''
+
+  if (hasSeparator) {
+    const caseInsensitiveMatch =
+      acceptedOntologies.find(o => o.toLowerCase() === prefix.toLowerCase())
+    if (caseInsensitiveMatch) {
+      return (
+        `Ontology ID "${ontologyId}" for key "${key}" has prefix "${prefix}", ` +
+        `which must be "${caseInsensitiveMatch}", e.g. "${caseInsensitiveMatch}_${idNumber}"`
+      )
+    }
+
+    // Prefix is present, but isn't an accepted ontology
+    return (
+      `Ontology ID "${ontologyId}" ` +
+      `is not among accepted ontologies (${accepted}) ` +
+      `for key "${key}"`
+    )
+  }
+
+  if (/^\d+$/.test(ontologyId)) {
+    const suggestions = acceptedOntologies
+      .filter((o, i, all) => all.findIndex(x => x.toLowerCase() === o.toLowerCase()) === i)
+      .map(o => `"${o}_${ontologyId}"`)
+      .join(' or ')
+    return (
+      `Ontology ID "${ontologyId}" for key "${key}" lacks an ontology prefix.  ` +
+      `Did you mean ${suggestions}?`
+    )
+  }
+
+  return (
+    `Ontology ID "${ontologyId}" for key "${key}" is not an ontology ID.  ` +
+    `Expected an ID with one of these prefixes: ${accepted}, ` +
+    `e.g. "${exampleId}"`
+  )
+}
+
+/**
  * Check format of ontology IDs for key, return updated issues array
  *
  * TODO (SCP-5791): Move this rule to shared-validation.js, apply to classic as well
@@ -131,11 +185,7 @@ export function checkOntologyIdFormat(key, ontologyIds) {
   uniqueOntologyIds.forEach(ontologyId => {
     const ontologyShortName = ontologyId.split(/[_:]/)[0]
     if (!acceptedOntologies.includes(ontologyShortName)) {
-      const accepted = acceptedOntologies.join(', ')
-      const msg =
-        `Ontology ID "${ontologyId}" ` +
-        `is not among accepted ontologies (${accepted}) ` +
-        `for key "${key}"`
+      const msg = getOntologyIdFormatMessage(key, ontologyId, acceptedOntologies)
 
       // Match "ontology:label-lookup-error" error type used in Ingest Pipeline, per
       // https://github.com/broadinstitute/scp-ingest-pipeline/blob/858bb96ea7669f799d8f42d30b0b3131e2091710/ingest/validation/validate_metadata.py

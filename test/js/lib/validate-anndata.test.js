@@ -141,6 +141,33 @@ describe('Client-side file validation for AnnData', () => {
     expect(issues).toHaveLength(0)
   })
 
+  it('nudges toward expected ontology prefix when ontology ID is malformed', () => {
+    const messageFor = id => checkOntologyIdFormat('disease', [id])[0][2]
+
+    // Not an ontology ID at all
+    expect(messageFor('No')).toBe(
+      'Ontology ID "No" for key "disease" is not an ontology ID.  ' +
+      'Expected an ID with one of these prefixes: MONDO, PATO, e.g. "MONDO_0000001"'
+    )
+
+    // Number without prefix
+    expect(messageFor('0005015')).toBe(
+      'Ontology ID "0005015" for key "disease" lacks an ontology prefix.  ' +
+      'Did you mean "MONDO_0005015" or "PATO_0005015"?'
+    )
+
+    // Wrong letter case in prefix
+    expect(messageFor('mondo_0005015')).toBe(
+      'Ontology ID "mondo_0005015" for key "disease" has prefix "mondo", ' +
+      'which must be "MONDO", e.g. "MONDO_0005015"'
+    )
+
+    // Unaccepted prefix
+    expect(messageFor('FOO_0000042')).toBe(
+      'Ontology ID "FOO_0000042" is not among accepted ontologies (MONDO, PATO) for key "disease"'
+    )
+  })
+
   it('reports each invalid ontology ID once, even if repeated across cells', () => {
     const issues = checkOntologyIdFormat('disease', ['No', 'No', 'No', 'MONDO_0005015', 'No'])
     expect(issues).toHaveLength(1)
