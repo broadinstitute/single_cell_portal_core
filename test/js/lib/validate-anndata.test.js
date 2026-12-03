@@ -117,6 +117,36 @@ describe('Client-side file validation for AnnData', () => {
     expect(issues).toHaveLength(1)
   }, 10000)
 
+  it('reads ontology IDs and labels from non-categorical obs columns', async () => {
+    // Plain (non-categorical) string arrays are stored as datasets, not groups
+    // with `categories` and `codes`.  Such datasets have no `values` array.
+    const dataset = (name, value) => ({ name, value: Promise.resolve(value) })
+    const hdf5File = {
+      get: async () => ({
+        values: [
+          dataset('/obs/disease', ['MONDO_0005015', 'MONDO_0005015']),
+          dataset('/obs/disease__ontology_label', ['diabetes mellitus', 'diabetes mellitus'])
+        ]
+      })
+    }
+
+    const groups = await getOntologyIdsAndLabels('disease', hdf5File)
+    expect(groups).toEqual([
+      ['MONDO_0005015', 'MONDO_0005015'], null,
+      ['diabetes mellitus', 'diabetes mellitus'], null
+    ])
+
+    const ontologies = { mondo: { MONDO_0005015: ['diabetes mellitus'] } }
+    const issues = await checkOntologyLabelsAndIds('disease', ontologies, groups)
+    expect(issues).toHaveLength(0)
+  })
+
+  it('reports each invalid ontology ID once, even if repeated across cells', () => {
+    const issues = checkOntologyIdFormat('disease', ['No', 'No', 'No', 'MONDO_0005015', 'No'])
+    expect(issues).toHaveLength(1)
+    expect(issues[0][2]).toContain('Ontology ID "No"')
+  })
+
   it('finds the correct obs group based on name', () => {
     const validGroup = { name: '/obs/cell_type' }
     const invalidGroup = { name: '/obs/author_cell_type' }

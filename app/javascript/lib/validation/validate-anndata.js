@@ -30,16 +30,31 @@ async function getOntologyIds(key, hdf5File) {
   }
   const group = resolvedCategories.find(o => findMatchingGroup(o, key))
   if (group) {
-    let categories
     if (internalCategories) {
       ontologyIds = await group.value
     } else {
-      categories = await group.values[0]
-      ontologyIds = await categories.value
+      [ontologyIds] = await getValuesAndCodes(group)
     }
   }
 
   return ontologyIds
+}
+
+/**
+ * Get values and codes for an obs column
+ *
+ * Categorical columns are stored as groups with `categories` (unique values) and
+ * `codes` (per-cell indexes into categories).  Non-categorical columns, e.g. plain
+ * string arrays, are stored as datasets that directly contain per-cell values; for
+ * those, `codes` is null.
+ */
+async function getValuesAndCodes(column) {
+  if (Array.isArray(column.values)) {
+    const categories = await column.values[0]
+    const codes = await column.values[1]
+    return [await categories.value, await codes?.value ?? null]
+  }
+  return [await column.value, null]
 }
 
 /** find a group in /obs based on exact name match */
@@ -110,7 +125,10 @@ export function checkOntologyIdFormat(key, ontologyIds) {
   const acceptedOntologies = getAcceptedOntologies(key, metadataSchema)
   if (!acceptedOntologies) {return}
 
-  ontologyIds.forEach(ontologyId => {
+  // Non-categorical columns have an ID per cell, so check each unique ID only once
+  const uniqueOntologyIds = Array.from(new Set(ontologyIds))
+
+  uniqueOntologyIds.forEach(ontologyId => {
     const ontologyShortName = ontologyId.split(/[_:]/)[0]
     if (!acceptedOntologies.includes(ontologyShortName)) {
       const accepted = acceptedOntologies.join(', ')
@@ -135,9 +153,10 @@ export async function checkOntologyLabelsAndIds(key, ontologies, groups) {
 
   // Determine unique (ontology ID, ontology label) pairs
   const labelIdPairs = new Set()
-  for (let i = 0; i < idIndexes.length; i++) {
-    const id = ids[idIndexes[i]]
-    const label = labels[labelIndexes[i]]
+  const numCells = idIndexes ? idIndexes.length : ids.length
+  for (let i = 0; i < numCells; i++) {
+    const id = idIndexes ? ids[idIndexes[i]] : ids[i]
+    const label = labelIndexes ? labels[labelIndexes[i]] : labels[i]
     labelIdPairs.add(`${id} || ${label}`)
   }
   const rawUniques = Array.from(labelIdPairs)
@@ -220,15 +239,12 @@ export async function getOntologyIdsAndLabels(columnName, hdf5File) {
   // This organization greatly decreases filesize, but requires more code
   // to map paired obs annotations like `disease` (ontology IDs) to
   // `disease__ontology_label` (ontology names) than needed for e.g. TSVs.
-  const idCategories = await idGroup.values[0]
-  const idCodes = await idGroup.values[1]
-  const ids = await idCategories.value
-  const idIndexes = await idCodes.value
-
-  const labelCategories = await labelGroup.values[0]
-  const labelCodes = await labelGroup.values[1]
-  const labels = await labelCategories.value
-  const labelIndexes = await labelCodes.value
+  //
+  // Non-categorical columns (plain datasets) have no codes, so `idIndexes` and
+  // `labelIndexes` are null, and `ids` and `labels` are already per-cell.
+  if (!idGroup || !labelGroup) {return}
+  const [ids, idIndexes] = await getValuesAndCodes(idGroup)
+  const [labels, labelIndexes] = await getValuesAndCodes(labelGroup)
 
   return [ids, idIndexes, labels, labelIndexes]
 }
