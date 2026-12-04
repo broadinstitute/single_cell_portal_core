@@ -4,6 +4,10 @@ import { getFeatureFlagsWithDefaults } from '~/providers/UserProvider'
 // max number of autocomplete suggestions
 export const NUM_SUGGESTIONS = 25
 
+// Species with WikiPathways interaction caches in Ideogram, i.e. species for
+// which pathways are searchable and visualizable with an expression overlay
+export const PATHWAY_SPECIES = ['Homo sapiens', 'Mus musculus', 'Rattus norvegicus']
+
 /** Get pathway name given pathway ID */
 export function getPathwayName(pathwayId) {
   if (window.pathwayNamesById) {

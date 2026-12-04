@@ -1359,7 +1359,7 @@ export const cellFilteringSelection = {
       [
         'between',
         [
-          18.84,
+          18.83,
           34.01
         ]
       ]
@@ -4399,7 +4399,7 @@ export const cellFaceting = {
           [
             'between',
             [
-              18.84,
+              18.83,
               34.01
             ]
           ]

@@ -211,8 +211,8 @@ describe('"Cell filtering" panel', () => {
     const sliderOffset = sliderSelection.getAttribute('x')
     const sliderWidth = sliderSelection.getAttribute('width')
 
-    // Confirm minimum value of 18.8356789 in test data gets rounded to 2
-    // decimal places; without which this offset becomes "24.044423180157942" (SCP-5555)
+    // Confirm minimum value of 18.8356789 in test data gets truncated to 2
+    // decimal places (18.83); without which this offset becomes non-numerical value (SCP-5555)
     const expectedOffset = '24'
     expect(sliderOffset).toEqual(expectedOffset)
     expect(sliderWidth).toEqual('155')
@@ -223,7 +223,7 @@ describe('"Cell filtering" panel', () => {
     expect(updateFilteredCells).toHaveBeenCalledWith(
       expect.objectContaining({
         'BMI_pre_pregnancy--numeric--study': [
-          [['between', [18.84, 34.01]]], false
+          [['between', [18.83, 34.01]]], false
         ]
       })
     )
