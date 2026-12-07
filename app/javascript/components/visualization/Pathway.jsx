@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react'
 import { Popover, OverlayTrigger } from 'react-bootstrap'
-import { manageDrawPathway, writeLoadingIndicator } from '~/lib/pathway-expression'
+import {
+  manageDrawPathway, writeLoadingIndicator, showOfficialSymbols,
+  resolveOfficialSymbol
+} from '~/lib/pathway-expression'
 import { getIdentifierForAnnotation, naturalSort } from '~/lib/cluster-utils'
 import { round } from '~/lib/metrics-perf'
 import { log } from '~/lib/metrics-api'
@@ -62,19 +65,29 @@ function moveDescription() {
 }
 
 /** Prepare gene-specific content for node hover tooltip */
-function handleGeneNodeHover(event, geneName) {
+function handleGeneNodeHover(event, diagramGeneName) {
   const node = event.target
+  const geneNode = node.closest('g.DataNode')
+
+  // Diagram might use a synonym, e.g. "Dat1"; show official symbol, e.g. "Slc6a3"
+  const geneName = geneNode?.querySelector('text')?.textContent ??
+    resolveOfficialSymbol(diagramGeneName) ?? diagramGeneName
+  const originalLabel = geneNode?.getAttribute('data-original-label')
+
   const rawMean = node.getAttribute('data-scaled-mean-expression')
   const mean = round(rawMean, 2)
   const rawPercent = node.getAttribute('data-percent-expressing')
   const percent = round(rawPercent, 2)
+  const synonymNote = originalLabel ?
+    `<br/><div>Original diagram uses gene synonym "${originalLabel}".</div>` :
+    ''
   const content =
     `
     <div>
       <div>Metrics for ${geneName}:</div>
       <div>Mean expression: ${mean}</div>
       <div>Percent of cells expressing: ${percent}</div>
-      </ul>
+      ${synonymNote}
     </div>
     `
 
@@ -110,6 +123,35 @@ function configurePathwayTooltips() {
   })
 
   document.querySelector('#_ideogramPathwayContainer').style.zIndex = ''
+}
+
+/** Get URL for viewing a gene in this study, cluster, and annotation */
+export function getGeneUrl(gene, cluster, annotation, location=window.location) {
+  const url = new URL(location.href)
+  const params = url.searchParams
+
+  params.delete('pathway')
+  params.delete('geneList')
+  params.delete('tab')
+  params.set('genes', gene)
+  if (!params.get('cluster') && cluster) {
+    params.set('cluster', cluster)
+  }
+  if (!params.get('annotation') && annotation?.name) {
+    params.set('annotation', `${annotation.name}--${annotation.type}--${annotation.scope}`)
+  }
+  url.hash = 'study-visualize'
+  return url.toString()
+}
+
+/** Whether a DOM node in the pathway diagram is a gene node; returns node if so */
+function getClickedGeneNode(target) {
+  const node = target?.closest?.('g.DataNode')
+  if (!node) {return null}
+  const isGene = ['geneproduct', 'rna', 'protein'].some(
+    cls => Array.from(node.classList).some(c => c.toLowerCase() === cls)
+  )
+  return isGene ? node : null
 }
 
 /** Draw a pathway diagram with an expression overlay */
@@ -149,6 +191,24 @@ export default function Pathway({
   document.addEventListener('ideogramDrawPathway', configurePathwayTooltips)
   document.addEventListener('ideogramDrawPathway', updatePathwayOntologies)
   document.addEventListener('ideogramDrawPathway', writeLoadingIndicator)
+  document.addEventListener('ideogramDrawPathway', showOfficialSymbols)
+
+  /** Upon clicking a gene node, show that gene in this study in a new tab */
+  function handleGeneNodeClick(event) {
+    const geneNode = getClickedGeneNode(event.target)
+    if (!geneNode) {return}
+    const gene = geneNode.querySelector('text')?.textContent
+    if (!gene) {return}
+
+    window.open(getGeneUrl(gene, cluster, annotation), '_blank', 'noopener')
+
+    log('pathway-node-click', {
+      pathway: pathwayId,
+      pathwayName: window.Ideogram.pathwayJson.pathway.name,
+      nodeName: gene,
+      nodeType: 'gene'
+    })
+  }
 
   /** Upon clicking a pathway node, show new pathway and expression overlay */
   function handlePathwayNodeClick(event, pathwayId) {
@@ -230,7 +290,7 @@ export default function Pathway({
 
   return (
     <>
-      <div className="pathway-diagram col-md-8" style={diagramStyle}></div>
+      <div className="pathway-diagram col-md-8" style={diagramStyle} onClickCapture={handleGeneNodeClick}></div>
       <div className="pathway-info-container col-md-3-5" style={{ float: 'right', marginRight: '10px' }}>
         <div className="pathway-overlay-legend">
           <ScaledMeanExpressionLegend />
@@ -247,7 +307,9 @@ export default function Pathway({
               className="btn terra-secondary-btn"
               style={{ marginTop: '10px' }}
               onClick={() => {
-                setGeneList(window.Ideogram.getPathwayGenes)
+                const genes = window.Ideogram.getPathwayGenes()
+                const symbols = genes.map(g => resolveOfficialSymbol(g) ?? g)
+                setGeneList(Array.from(new Set(symbols)))
               }}
             >Genes</button>
           </OverlayTrigger>

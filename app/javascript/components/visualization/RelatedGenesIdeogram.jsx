@@ -13,12 +13,34 @@
 
 import React, { useEffect } from 'react'
 import Ideogram from 'ideogram'
+import { organismMetadata } from 'ideogram/src/js/init/organism-metadata'
 
 import PlotUtils from '~/lib/plot'
 const ideogramHeight = PlotUtils.ideogramHeight
 import { log } from '~/lib/metrics-api'
 import { logStudyGeneSearch } from '~/lib/search-metrics'
 import { manageDrawPathway } from '~/lib/pathway-expression'
+
+/**
+ * Enable Ideogram's rat pathway interaction cache
+ *
+ * Ideogram ships a rat WikiPathways interaction cache
+ * (rattus-norvegicus-interactions.json.gz), but as of Ideogram 1.53.0 its
+ * organism metadata doesn't flag rat as having one, so the cache never loads.
+ * Without that cache, rat pathways can't be searched or drawn.
+ *
+ * This runs when this module loads, i.e. before the study page preloads
+ * Ideogram caches (see _study_visualize.html.erb).
+ *
+ * TODO: Remove once Ideogram sets `hasInteractionCache: true` for rat (10116)
+ */
+function enableRatInteractionCache() {
+  const ratMetadata = organismMetadata?.['10116']
+  if (ratMetadata && !ratMetadata.hasInteractionCache) {
+    ratMetadata.hasInteractionCache = true
+  }
+}
+enableRatInteractionCache()
 
 /** Handle clicks on Ideogram annotations */
 function onClickAnnot(annot) {
