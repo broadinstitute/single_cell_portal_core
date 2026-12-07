@@ -10,7 +10,7 @@ FactoryBot.define do
       description_prefix { ' ' }
       predefined_file_types { [] }
     end
-    name { name_prefix + " #{SecureRandom.alphanumeric(5)}" }
+    name { name_prefix + " #{ParallelHelper.name_token}#{SecureRandom.alphanumeric(5)}" }
     description do
       calling_test =  caller.find { |s| /_test.rb/ =~ s }
       "#{description_prefix} Test study created by FactoryBot at #{Time.current}. #{calling_test}"

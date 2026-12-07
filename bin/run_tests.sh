@@ -8,9 +8,11 @@
 # -t filepath   Run all tests in the specified file
 # -R regex      Run all matching tests in the file specified with -t
 # -l            Invoke rails_local_setup.rb to configure environment before running tests (if developing non-Dockerized)
+# -w number     Run Rails tests in this many parallel processes, each with its own database & Delayed::Job worker
+#               (default: $TEST_WORKERS, or 1 to run serially). See docs/parallel_ci_proposal.md
 
 LOCAL_SETUP="false"
-while getopts "t:R:l" OPTION; do
+while getopts "t:R:lw:" OPTION; do
 case $OPTION in
   t)
     TEST_FILEPATH="$OPTARG"
@@ -21,10 +23,14 @@ case $OPTION in
   l)
     LOCAL_SETUP="true"
     ;;
+  w)
+    TEST_WORKERS="$OPTARG"
+    ;;
   esac
 done
 start=$(date +%s)
 RETURN_CODE=0
+export TEST_WORKERS="${TEST_WORKERS:-1}"
 
 THIS_DIR="$(cd "$(dirname "$BASH_SOURCE")"; pwd)"
 BASE_DIR="$(dirname $THIS_DIR)"
@@ -32,11 +38,13 @@ BASE_DIR="$(dirname $THIS_DIR)"
 export PASSENGER_APP_ENV=test
 export RUBYOPT=--disable-frozen-string-literal
 
+# pass "final" when cleaning up after the run.  When running in parallel, orphaned workspace cleanup is namespace-wide
+# in Terra (not scoped to a database), so it must only happen once before workers start, never after
 function clean_up {
   echo "Cleaning up..."
   bundle exec bin/rails runner -e test "StudyCleanupTools.destroy_all_studies_and_workspaces" || { echo "FAILED to delete studies and workspaces" >&2; exit 1; } # destroy all studies/workspaces to clean up any files
   # only do workspace cleanup in CI run as this would delete workspaces from a local instance
-  if [[ "$CI" = true ]]; then
+  if [[ "$CI" = true ]] && [[ "$1" != "final" || "$TEST_WORKERS" -le 1 ]]; then
       bundle exec bin/rails runner -e test "StudyCleanupTools.delete_all_orphaned_workspaces" || { echo "FAILED to delete orphaned workspaces" >&2; exit 1; } # remove any orphaned workspaces from previous failures
   fi
   bundle exec rake RAILS_ENV=test db:purge
@@ -70,8 +78,13 @@ fi
 
 clean_up
 
-echo "*** STARTING DELAYED_JOB for $PASSENGER_APP_ENV env ***"
-bin/delayed_job restart $PASSENGER_APP_ENV -n 6 || { echo "FAILED to start DELAYED_JOB" >&2; exit 1; } # WARNING: using "restart" with environment of test is a HACK that will prevent delayed_job from running in development mode, for example
+if [[ "$TEST_WORKERS" -gt 1 ]]; then
+  # each test worker starts (and stops) its own Delayed::Job process against its own database, see test/parallel_helper.rb
+  echo "*** Running Rails tests with $TEST_WORKERS parallel workers; each will manage its own DELAYED_JOB ***"
+else
+  echo "*** STARTING DELAYED_JOB for $PASSENGER_APP_ENV env ***"
+  bin/delayed_job restart $PASSENGER_APP_ENV -n 6 || { echo "FAILED to start DELAYED_JOB" >&2; exit 1; } # WARNING: using "restart" with environment of test is a HACK that will prevent delayed_job from running in development mode, for example
+fi
 
 # If we're only running Ruby tests, then don't compile JavaScript
 #
@@ -137,7 +150,7 @@ if [[ "$CODECOV_TOKEN" != "" ]] && [[ "$CI" == "true" ]]; then
   bash <(curl -s https://raw.githubusercontent.com/broadinstitute/codecov-bash-uploader/main/codecov-verified.bash)
 fi
 
-clean_up
+clean_up final
 end=$(date +%s)
 difference=$(($end - $start))
 min=$(($difference / 60))

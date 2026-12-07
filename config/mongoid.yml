@@ -168,12 +168,15 @@ pentest:
 test:
   clients:
     default:
-      database: single_cell_portal_test
+      database: <%= ENV.fetch('MONGO_DATABASE_NAME', 'single_cell_portal_test') %>
       hosts:
         - <%= ENV['MONGO_LOCALHOST'] %>:27017
       options:
         user: 'single_cell'
         password: '<%= ENV['PROD_DATABASE_PASSWORD'] %>'
+        # the user is defined in the base test database; without this the driver authenticates against whichever
+        # database it connects to, which fails for per-worker databases (e.g. single_cell_portal_test-1)
+        auth_source: <%= ENV.fetch('MONGO_AUTH_SOURCE', 'single_cell_portal_test') %>
         min_pool_size: 1
         max_pool_size: 10
   options:

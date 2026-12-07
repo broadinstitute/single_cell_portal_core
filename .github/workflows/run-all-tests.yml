@@ -60,6 +60,11 @@ jobs:
           DEFAULT_SA: 'default-sa-keyfile'
           READONLY_SA: 'read-only-sa-keyfile'
           CI: true
+          # run Rails tests in parallel processes, each with its own MongoDB database & Delayed::Job worker
+          # (see docs/parallel_ci_proposal.md).  GitHub-hosted runners have 4 vCPUs, so 4 is the maximum;
+          # set to 1 to run serially.  Cache is capped per worker as each process has its own memory_store
+          TEST_WORKERS: 4
+          TEST_CACHE_SIZE_MB: 256
         run: |
           bin/load_env_secrets.sh -p $SCP_CONFIG -s $DEFAULT_SA -r $READONLY_SA -g $GOOGLE_CLOUD_PROJECT -e test -v $DOCKER_IMAGE_TAG -n single-cell-portal-test
       - name: Delete Temporary Firewall Rule
@@ -74,5 +79,5 @@ jobs:
         with:
           name: test-logs
           path: |
-            log/test.log
-            log/delayed_job.test.log
+            log/test*.log
+            log/delayed_job.test*.log

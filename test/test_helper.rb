@@ -14,6 +14,10 @@ require "minitest/autorun"
 # Uncomment for awesome colorful output
 require "minitest/pride"
 
+# per-worker databases and class-level work distribution, enabled with TEST_WORKERS > 1
+require 'parallel_helper'
+ParallelHelper.install!
+
 # Include in a test class to get start/stop messages to standard out including suite and test timings
 # messages will be written to stdout of the format
 #
@@ -26,18 +30,24 @@ require "minitest/pride"
 module TestInstrumentor
   include Minitest::Hooks
 
+  # when running in parallel, prefix output with the worker id, e.g. "[w2] "
+  def worker_prefix
+    worker = ActiveSupport::TestCase.parallel_worker_id
+    worker.nil? ? '' : "[w#{worker}] "
+  end
+
   around do |&test_block|
     method_source = self.class.instance_method(self.method_name).source_location
     filename = File.basename(method_source[0])
-    puts "#{filename}:#{method_source[1]} #{self.method_name} starting"
+    puts "#{worker_prefix}#{filename}:#{method_source[1]} #{self.method_name} starting"
     bench = Benchmark.measure { super(&test_block) }
-    puts "#{filename}:#{method_source[1]} #{self.method_name} completed (#{bench.real.round(3)} sec)"
+    puts "#{worker_prefix}#{filename}:#{method_source[1]} #{self.method_name} completed (#{bench.real.round(3)} sec)"
   end
 
   around(:all) do |&test_suite|
-    puts "SUITE #{self.class} starting"
+    puts "#{worker_prefix}SUITE #{self.class} starting"
     bench = Benchmark.measure { super(&test_suite) }
-    puts "SUITE #{self.class} completed (#{bench.real.round(3)} sec)"
+    puts "#{worker_prefix}SUITE #{self.class} completed (#{bench.real.round(3)} sec)"
   end
 end
 
@@ -56,7 +66,7 @@ module SelfCleaningSuite
   @@users_to_clean = []
 
   after(:all) do
-    puts "#{self.class}: Cleaning up #{@@studies_to_clean.count} studies, #{@@users_to_clean.count} users"
+    puts "#{worker_prefix}#{self.class}: Cleaning up #{@@studies_to_clean.count} studies, #{@@users_to_clean.count} users"
     [@@studies_to_clean, @@users_to_clean].each do |entity_list|
       entity_list.each do |entity|
         if entity.is_a?(Study) && !entity.detached?
