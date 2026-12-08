@@ -1,6 +1,7 @@
 # Proposal: Parallelizing the SCP Test Suite in CI
 
 **Status:** Implemented behind `TEST_WORKERS` (default `1` = serial); updated with findings from the first full parallel runs (see §11)
+**Naming:** `<test_db>` is the base test database name from `config/mongoid.yml`; per-worker databases are `<test_db>-0`, `<test_db>-1`, ...
 **Scope:** `bin/run_tests.sh`, `test/test_helper.rb`, `.github/workflows/run-all-tests.yml`
 **Stack at time of writing:** Rails 8.1, Mongoid 9.1, minitest 5.27, minitest-hooks 1.5, delayed_job_mongoid 3.0, Ruby 3.4
 
@@ -10,7 +11,7 @@
 
 The Rails test suite (~114 test files, plus a JS suite) runs **serially, in a single process, against a single shared MongoDB database**, after starting one pool of 6 Delayed::Job workers. The GitHub Actions workflow also serializes whole CI runs (`concurrency: group: Run-All-Tests`, `queue: max`), so a PR's CI time includes time spent waiting behind other PRs.
 
-**Recommendation: parallelize with processes, not threads**, using Rails' built-in `parallelize(with: :processes)` and one MongoDB database per worker process (`single_cell_portal_test-0`, `-1`, ...). Threads look cheaper on paper, but this suite is a poor fit for them: it relies on process-global stubbing (`Minitest::Mock` / `.stub`, including `RestClient::Request.stub`), class-level `before(:all)` fixtures from `minitest-hooks`, global DB cleanup calls, and a process-wide Mongoid configuration. Each of these is either unsafe or silently wrong under threads, and none of them are problems under processes.
+**Recommendation: parallelize with processes, not threads**, using Rails' built-in `parallelize(with: :processes)` and one MongoDB database per worker process (`<test_db>-0`, `-1`, ...). Threads look cheaper on paper, but this suite is a poor fit for them: it relies on process-global stubbing (`Minitest::Mock` / `.stub`, including `RestClient::Request.stub`), class-level `before(:all)` fixtures from `minitest-hooks`, global DB cleanup calls, and a process-wide Mongoid configuration. Each of these is either unsafe or silently wrong under threads, and none of them are problems under processes.
 
 Processes do force three real pieces of work, all of which are tractable:
 
@@ -29,7 +30,7 @@ Expected benefit: wall-clock time approaches (serial time ÷ workers) for the DB
 | Area | Today | Why it matters |
 |---|---|---|
 | Test runner | `bin/run_tests.sh` runs `yarn ui-test`, then `bin/rails test` (serial) | No `parallelize` call anywhere in `test/` or `config/` |
-| Database | One Mongo DB, `single_cell_portal_test` (`config/mongoid.yml`) | All tests share data; tests call `Study.all`-style global operations |
+| Database | One Mongo DB, `<test_db>` (`config/mongoid.yml`) | All tests share data; tests call `Study.all`-style global operations |
 | Background jobs | `bin/delayed_job restart test -n 6` starts 6 daemon processes against the same DB | Workers poll the `delayed_backend_mongoid_jobs` collection *of whichever DB they are configured for* |
 | Ingest | `BatchApiClient#set_environment_variables` passes `DATABASE_NAME => Mongoid::Config.clients["default"]["database"]` to the Batch job | Good news: the schema name is read at call time, not hard-coded |
 | HTTP stubbing | `RestClient::Request.stub :execute, ...` (Minitest's `Object#stub`) in several files, plus `Study.stub`, `FireCloudClient.stub :new`, `ApplicationController.stub :firecloud_client`, etc. | `stub` swaps a method on a *global* class for the duration of a block |
@@ -116,16 +117,16 @@ Add a worker suffix to the database name in `config/mongoid.yml` (test only), dr
 test:
   clients:
     default:
-      database: <%= ENV.fetch('MONGO_DATABASE_NAME', 'single_cell_portal_test') %>
+      database: <%= ENV.fetch('MONGO_DATABASE_NAME', '<test_db>') %>
       options:
-        user: 'single_cell'
+        user: '<test_user>'
         password: '...'
         # the user is defined in the base test database; without this the driver authenticates against
         # whichever database it connects to, which fails for per-worker databases
-        auth_source: <%= ENV.fetch('MONGO_AUTH_SOURCE', 'single_cell_portal_test') %>
+        auth_source: <%= ENV.fetch('MONGO_AUTH_SOURCE', '<test_db>') %>
 ```
 
-> **`auth_source` is required (found during implementation).** `mongoid.yml` originally set no `auth_source`, so the driver authenticated against the database it was connecting to. The `single_cell` user is defined in `single_cell_portal_test`, so connecting to `single_cell_portal_test-1` failed with `AuthenticationFailed` *even after* `readWrite`/`dbAdmin` had been granted on the new databases. Pinning `auth_source` to the base database fixes it. Granting roles on the new databases (below) is still necessary; both are needed.
+> **`auth_source` is required (found during implementation).** Without an explicit `auth_source`, the driver authenticates against the database it is connecting to. The test user is defined in the base test database, so connecting to a per-worker database fails with `AuthenticationFailed` even after roles have been granted on it. Pinning `auth_source` to the base database fixes this. Granting roles on the new databases (below) is still necessary; both are needed.
 
 In `test_helper.rb`, set it per worker after fork:
 
@@ -134,7 +135,7 @@ class ActiveSupport::TestCase
   parallelize(workers: ENV.fetch('TEST_WORKERS', :number_of_processors).then { |w| w.to_s =~ /\A\d+\z/ ? w.to_i : w })
 
   parallelize_setup do |worker|
-    db_name = "single_cell_portal_test-#{worker}"
+    db_name = "<test_db>-#{worker}"
     ENV['MONGO_DATABASE_NAME'] = db_name            # inherited by anything we spawn (DJ worker, rake)
     Mongoid.disconnect_clients                      # drop connections inherited from the parent
     Mongoid::Config.clients['default']['database'] = db_name
@@ -153,14 +154,14 @@ end
 (The shipped version lives in `test/parallel_helper.rb` (`ParallelHelper.configure_database!`): it disconnects inherited clients, sets the database name, calls `Mongoid::Clients.clear`, verifies the new name took, drops any leftover database, and creates indexes with `Mongoid::Tasks::Database.create_indexes` after `eager_load!`.)
 
 Items to verify / handle:
-- **MongoDB user permissions.** The `single_cell` user is defined in (and, with `auth_source`, authenticates against) `single_cell_portal_test`. It must be granted `readWrite` and `dbAdmin` (needed for `dropDatabase`) on each `single_cell_portal_test-N`; roles can be granted on databases that do not exist yet. This must be done on **every MongoDB instance tests run against**, including the CI instance. On MongoDB 4.4 the shell has no `flatMap`, so build the role list with a loop. This is an infrastructure change and should be done with whoever administers the Mongo instance. A role scoped by name pattern is not possible in MongoDB, so either grant a fixed set (`-0` .. `-7`) or grant on `admin`-scoped roles for the test instance only.
+- **MongoDB user permissions.** The test user (defined in, and authenticating against, the base test database) must be granted `readWrite` and `dbAdmin` (needed for `dropDatabase`) on each per-worker database; roles can be granted on databases that do not exist yet. This must be done on **every MongoDB instance tests run against**, including the one used by CI. Older MongoDB shells lack some modern JavaScript (e.g. `flatMap`), so build the role list with a plain loop. This is an infrastructure change and should be done with whoever administers the Mongo instance. A role scoped by name pattern is not possible in MongoDB, so either grant a fixed set (`-0` .. `-7`) or grant on `admin`-scoped roles for the test instance only.
 - **Indexes.** Created once per worker DB (seconds each; run inside `parallelize_setup`).
-- **Teardown on crash.** If a run is killed, `-N` databases remain. Add a pre-run `drop` of any `single_cell_portal_test-*` and keep the existing "purge before run" behavior in CI.
+- **Teardown on crash.** If a run is killed, `-N` databases remain. Add a pre-run `drop` of any `<test_db>-*` and keep the existing "purge before run" behavior in CI.
 - **Seed data.** Anything the suite expects to exist at boot (taxa, search facets, feature flags, `AdminConfiguration` rows, the SA owner group lookup) must be seeded into *each* worker DB. Inventory what `rails test` currently depends on from earlier test files or `db:seed`-like steps. `run_tests.sh` comments note that "some tests change downstream behavior after they've run," so ordering dependencies must be found and removed.
 
 ### 5.2 Delayed::Job: making sure queued jobs are still picked up
 
-Jobs are enqueued into the `delayed_backend_mongoid_jobs` collection **of the DB the enqueuing process is connected to**. Today's 6 daemons all watch `single_cell_portal_test`. Once workers use their own DB, those daemons would never see the jobs. Options:
+Jobs are enqueued into the `delayed_backend_mongoid_jobs` collection **of the DB the enqueuing process is connected to**. Today's 6 daemons all watch `<test_db>`. Once workers use their own DB, those daemons would never see the jobs. Options:
 
 | Option | How | Pros | Cons |
 |---|---|---|---|
@@ -185,13 +186,13 @@ Verification test to add: enqueue a trivial `delay` job from each worker and ass
 
 This test uploads files, calls the parse endpoint, which runs `IngestJob#push_remote_and_launch_ingest` (via Delayed::Job), which submits a **real** Google Batch job. The Batch VM runs the ingest pipeline, which connects **directly to MongoDB** and writes `genes`, `data_arrays`, `cell_metadata`, etc. The test then polls `parse_status` on the study via Rails.
 
-What already works: `BatchApiClient#set_environment_variables` reads `Mongoid::Config.clients["default"]["database"]` at job submission time and passes it as `DATABASE_NAME`. In a worker whose Mongoid config points to `single_cell_portal_test-3`, the ingest job will write there, as long as:
+What already works: `BatchApiClient#set_environment_variables` reads `Mongoid::Config.clients["default"]["database"]` at job submission time and passes it as `DATABASE_NAME`. In a worker whose Mongoid config points to `<test_db>-3`, the ingest job will write there, as long as:
 
 1. **The submitting process has the worker's DB name in `Mongoid::Config`.** The submission happens inside the **Delayed::Job process** (`job.delay.push_remote_and_launch_ingest`), so that process must be configured for the same DB (hence §5.2, Option A with `MONGO_DATABASE_NAME`). With the current shared 6 daemons it would submit the *base* name and the data would land in the wrong DB, and the test's polling would time out. This is the main coupling to get right.
-2. **The ingest VM can authenticate to the new databases.** The Batch job uses `MONGODB_USERNAME=single_cell` / password from the same secrets. Same permissions requirement as §5.1, **and the ingest pipeline must also use `auth_source` = the base database** (it is passed only `DATABASE_NAME` today, so it will authenticate against the per-worker database and fail exactly as the Rails app did before `auth_source` was added). Until the ingest pipeline is updated, ingest-dependent tests such as `StudyCreationTest#test_create_default_testing_study` fail under parallelism (they ended with `parse_status` `failed`). Passing an auth-source value to the job alongside `DATABASE_NAME` in `BatchApiClient#set_environment_variables` is the likely change.
-3. **Network access.** Batch VMs connect via the internal Mongo address; the CI runner connects via a temporary firewall rule (already created per run in the workflow). No change needed for more DBs on the same host.
+2. **The ingest VM can authenticate to the new databases.** The Batch job uses the same database credentials as the Rails app, so it has the same permissions requirement as §5.1. The ingest pipeline authenticates with the same `auth_source` as the Rails app (supported as of the 1.44.1 release).
+3. **Network access.** No change is expected: additional databases on the same MongoDB host use the same network paths as the existing one.
 4. **Completion callbacks.** The ingest pipeline reports via Pub/Sub / the Rails ingest endpoint; check that any callback URL or status check keys off study/file IDs only, not DB name (`summary_stats_utils.rb:216` reads `DATABASE_NAME` from the job env to filter jobs, which is actually helpful: stale-job filtering by schema).
-5. **Cost / quota.** Parallelism multiplies concurrent Batch jobs and Terra workspace creation. Check Batch VM quotas (`n2d-highmem-4` by default), Terra rate limits, and make sure the CI SA can handle N concurrent workspace creates and deletes. `study_creation_test` runs 1 to 10+ min, so it should be scheduled first (see §6).
+5. **Cost / quota.** Parallelism multiplies concurrent Batch jobs and Terra workspace creation. Check Batch VM quotas, Terra rate limits, and make sure the CI service account can handle N concurrent workspace creates and deletes. `study_creation_test` runs 1 to 10+ min, so it should be scheduled first (see §6).
 6. **Job labels.** Batch jobs are labelled with `environment: Rails.env`. For cleanup/diagnostics, consider adding the worker DB name as a label so orphan jobs can be traced.
 
 Optionally, move the real-Batch tests (`test/integration/external/*`) into a separate CI job (§7), which makes the DB/Batch coupling a smaller surface.
@@ -225,7 +226,7 @@ Issues and proposed changes:
 
 4. **`TestInstrumentor`** prints start/finish per test to stdout. Interleaved output from N workers is hard to read; prefix with the worker id: `"[w#{ActiveSupport::TestCase.parallel_worker_id}] ..."`. `around(:all)` prints once per worker per class; fine.
 
-5. **`rake db:purge` in `clean_up`** (in `run_tests.sh`) drops the base DB. Replace with: drop `single_cell_portal_test-*` before the run, and per-worker drop in `parallelize_teardown`.
+5. **`rake db:purge` in `clean_up`** (in `run_tests.sh`) drops the base DB. Replace with: drop `<test_db>-*` before the run, and per-worker drop in `parallelize_teardown`.
 
 6. **Files on disk.** `Study#data_dir` and `public/single_cell/data/<url_safe_name>` are derived from study names; factories add `SecureRandom.alphanumeric(5)` to names, so collisions are unlikely but not impossible for hand-named studies (`"Test Study #{@random_seed}"` is per-process-unique because `@random_seed` is a UUID). Add the worker id to factory name prefixes to be safe. Uploaded fixture files are read from `test/test_data` (read-only), fine.
 
@@ -263,10 +264,10 @@ Under processes, `RestClient::Request.stub :execute` only affects the process th
 
 ## 7. CI workflow changes
 
-> **Implemented so far:** `TEST_WORKERS: 4` and `TEST_CACHE_SIZE_MB: 256` are set on the test step of `.github/workflows/run-all-tests.yml` and forwarded into the test container by `bin/boot_docker`; log artifacts now use globs (`log/test*.log`, `log/delayed_job.test*.log`) to include per-worker logs. The `Run-All-Tests` **concurrency group is intentionally kept** (item 2 below remains a separate decision). Items 1, 3 and 4 are not done. **Prerequisite:** the `single_cell` user on the CI MongoDB instance needs `readWrite` + `dbAdmin` on `single_cell_portal_test-0` through `-3`.
+> **Implemented so far:** `TEST_WORKERS: 4` and `TEST_CACHE_SIZE_MB: 256` are set on the test step of `.github/workflows/run-all-tests.yml` and forwarded into the test container by `bin/boot_docker`; log artifacts now use globs (`log/test*.log`, `log/delayed_job.test*.log`) to include per-worker logs. The `Run-All-Tests` **concurrency group is intentionally kept** (item 2 below remains a separate decision). Items 1, 3 and 4 are not done. **Prerequisite:** the test user on the CI MongoDB instance needs `readWrite` + `dbAdmin` on per-worker databases `-0` through `-3`.
 
 1. **Split into jobs that run concurrently:** (a) `yarn ui-test` (JS), (b) Rails unit/model/controller tests (parallel processes), (c) Rails external integration tests (study creation, FireCloud, etc.; slow, real services). Gate merges on all.
-2. **Revisit `concurrency: group: Run-All-Tests`.** It exists because all runs share one Mongo DB and Terra namespace. With a per-run DB name (e.g. `single_cell_portal_test-${{ github.run_id }}-${{ worker }}`) the group could be relaxed or per-PR (`cancel-in-progress: true` for superseded pushes). Workspace names already carry random suffixes. **This could be a larger saving than test parallelism itself** if CI queues are long; it needs a decision on shared-resource safety (Terra quotas, Mongo capacity).
+2. **Revisit `concurrency: group: Run-All-Tests`.** It exists because all runs share one Mongo DB and Terra namespace. With a per-run DB name (e.g. `<test_db>-${{ github.run_id }}-${{ worker }}`) the group could be relaxed or per-PR (`cancel-in-progress: true` for superseded pushes). Workspace names already carry random suffixes. **This could be a larger saving than test parallelism itself** if CI queues are long; it needs a decision on shared-resource safety (Terra quotas, Mongo capacity).
 3. **Runner sizing.** More cores/RAM (larger GitHub runner or self-hosted) to match worker count.
 4. **Docker image build** and `assets:precompile` are done once, before forking. Keep it that way; workers must not each compile assets.
 5. **Artifacts:** upload per-worker logs and merged coverage.
@@ -278,7 +279,7 @@ Under processes, `RestClient::Request.stub :execute` only affects the process th
 
 0. **Measure**: record per-file and per-test timings from a recent CI run (the `TestInstrumentor` output already has timings). Identify the long poles and the fraction that is pure external waiting.
 1. **Spike (1-2 days):** two workers, a local Mongo, a subset of model tests. Validate: per-worker DB switch after fork, index creation, DJ worker per DB, teardown. Decide on hook strategy (§5.4.1).
-2. **Infra:** Mongo user permissions for `single_cell_portal_test-*`; confirm Batch/Terra quotas.
+2. **Infra:** Mongo user permissions for `<test_db>-*`; confirm Batch/Terra quotas.
 3. **Implement** the changes in §5 behind `TEST_WORKERS` (default `1` = today's behavior).
 4. **CI trial:** run parallel in a non-required workflow alongside the existing serial one for a week; compare failures.
 5. **Cut over**, then split jobs and revisit the concurrency lock (§7).
@@ -295,14 +296,14 @@ Under processes, `RestClient::Request.stub :execute` only affects the process th
 | Delayed::Job/ingest writes to wrong DB | Medium | Env-var-driven DB name for every process; add the per-worker DJ smoke test |
 | Terra/Batch rate limits or quotas | Medium | Start with 2-4 workers; put external tests in own job |
 | Memory pressure on runner | Medium | Cap `memory_store`, size runner, limit workers |
-| Orphaned DBs/workspaces after crashed runs | Medium | Pre-run drop of `single_cell_portal_test-*`; run orphan-workspace cleanup once up front |
+| Orphaned DBs/workspaces after crashed runs | Medium | Pre-run drop of `<test_db>-*`; run orphan-workspace cleanup once up front |
 | `before(:all)` duplicated across workers inflates time | Medium | Class-level distribution (§5.4.1a) |
 
 ---
 
 ## 10. Open questions for reviewers
 
-1. Who administers the test MongoDB instance, and can we grant the `single_cell` user rights on a numbered set of DBs (or a pattern)?
+1. Who administers the test MongoDB instance, and can we grant the test user rights on a numbered set of DBs (or a pattern)?
 2. What are our Terra/Batch quotas for concurrent workspace creates and Batch jobs from CI?
 3. Is it acceptable to run `study_creation_test` and the other real-service tests in a separate (possibly less frequent or path-filtered) job?
 4. Are we willing to drop the CI-wide concurrency lock once DBs are per-run?
@@ -334,9 +335,16 @@ Full Rails suite: 769 tests, 114 classes. Serial baseline reported from CI: **35
 | 1. Per-class queue | 1333 s (22.2 min) | parent ran hooks serially |
 | 2. Same, with timing output | 1340 s (22.3 min) | parent spent 570 s enqueuing; workers waited ~561 s, were busy 52 to 57% |
 | 3. With `SkipHooksInParent` | **755 s (12.6 min)** | enqueue 0.4 s; workers busy 99% |
+| 4. After ingest pipeline 1.44.1 | 779 s (13.0 min) | 769 runs, 2 failures (see below); workers busy 99% |
+| 5. After fixing a test race in `StudyValidationTest` | **768 s (12.8 min)** | 769 runs, 3148 assertions, **0 failures**; workers busy 99% |
 
 - Roughly **2.8x to 4.4x faster** than the 35 to 55 minute baseline (single run; compare against a CI run for a fair figure).
 - Per-worker setup (database drop and index creation, Delayed::Job start, smoke job): about 6.5 s.
 - Remaining imbalance: workers finished at ~600, ~615, ~750 and ~753 s. The floor is the largest single classes: `StudyValidationTest` (~411 s), `StudyCreationTest` (~271 s), `FireCloudClientTest` (~209 s). Ordering by recorded duration rather than test count could recover a minute or two.
-- Only failure in each run: `StudyCreationTest#test_create_default_testing_study`, the ingest `auth_source` issue in §5.3.
+- Runs 1 to 3: the only failure was `StudyCreationTest`, which ran before the ingest pipeline supported `auth_source`. After 1.44.1 it passes with `TEST_WORKERS=4`: all three files parse through real Batch jobs into the per-worker database.
+- Run 4 had two failures in external tests that run real ingest jobs:
+  - `StudyValidationTest#test_should_fail_all_ingest_pipeline_parse_jobs` (also reproduced in serial runs, so not caused by parallelism). **Cause: a race in the test, not a pipeline problem.** When an ingest job fails, `IngestJob#poll_for_completion` first sets `parse_status` to `'parsed'` and only a few seconds later (after logging analytics and copying the file) sets it to `'failed'`. The test's polling loop treated `'parsed'` as terminal, so a poll landing in that window exited the loop and asserted `'failed'` too early. The logs showed the pipeline correctly rejecting the file ("Duplicate gene"). Fixed by waiting for `'failed'` explicitly, since every file in that test is expected to fail.
+  - `StudyCreationTest`: `cluster_group.points` was 0, expected 30. Not reproduced in an isolated re-run or in run 5; cause not determined (likely ordinary flakiness in a test that depends on real external jobs).
+- Run 5 (with the test fix) passed completely.
+- Note for other tests: during a failing ingest job `parse_status` is briefly `'parsed'`, so tests that expect a failure should wait for `'failed'` and not for "`'parsed'` or `'failed'`".
 - Timing output: each worker prints a `TIMING [wN] ...` line at teardown, and the parent prints enqueue and finish times (`grep TIMING`).
