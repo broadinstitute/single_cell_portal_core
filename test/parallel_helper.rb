@@ -281,6 +281,9 @@ module ParallelHelper
 
     ActiveSupport::TestCase.parallelize_setup do |worker|
       Timing.mark(:fork_at)
+      # Rails forks workers with Kernel#fork, which SimpleCov does not hook, so start coverage in the worker ourselves
+      # (see test/simplecov_helper.rb)
+      SimpleCov.at_fork.call(Process.pid) if defined?(SimpleCov) && SimpleCov.running
       Timing.step(:database) { configure_database!(worker) }
       Rails.logger = ActiveSupport::Logger.new(Rails.root.join('log', "test-#{worker}.log"))
       Timing.step(:delayed_job_start) { start_delayed_job!(worker) }
@@ -293,6 +296,9 @@ module ParallelHelper
       next if worker.nil?
 
       Timing.worker_report(worker)
+      # with merging enabled, this stores the worker's coverage result so the parent can merge it at exit.  SimpleCov's
+      # own exit handler does not reliably do this in a forked worker
+      SimpleCov.result if defined?(SimpleCov) && SimpleCov.running
       stop_delayed_job!(worker)
       drop_database!
     end

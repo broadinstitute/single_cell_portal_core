@@ -1,6 +1,6 @@
 # Proposal: Parallelizing the SCP Test Suite in CI
 
-**Status:** Implemented behind `TEST_WORKERS` (default `1` = serial); updated with findings from the first full parallel runs (see §11)
+**Status:** Implemented and running in CI as three concurrent jobs (behind `TEST_WORKERS` / `TEST_GROUP`; unset = the original serial behavior). Total CI wall time is about 10.5 minutes, down from 35 to 55 minutes serial (§11). Sections below keep the original reasoning, annotated with what changed during implementation.
 **Naming:** `<test_db>` is the base test database name from `config/mongoid.yml`; per-worker databases are `<test_db>-0`, `<test_db>-1`, ...
 **Scope:** `bin/run_tests.sh`, `test/test_helper.rb`, `.github/workflows/run-all-tests.yml`
 **Stack at time of writing:** Rails 8.1, Mongoid 9.1, minitest 5.27, minitest-hooks 1.5, delayed_job_mongoid 3.0, Ruby 3.4
@@ -21,11 +21,11 @@ Processes do force three real pieces of work, all of which are tractable:
 
 Expected benefit: wall-clock time approaches (serial time ÷ workers) for the DB-bound unit tests. Tests that wait on real external services (the `study_creation_test` parse wait alone is 1 to 10+ minutes) set a floor, but with parallelism they overlap with everything else instead of adding to it. Removing the CI-level concurrency lock (once DBs are per-run, see §7) is a second, independent win.
 
-> **Update:** the sections below were written from reading the code. The implementation and four-worker runs corrected three things, now reflected throughout: (1) MongoDB users authenticate against an `auth_source`, so database grants alone are not enough (§5.1); (2) Rails runs `before(:all)`/`after(:all)` once per test *method* in process mode, and also runs them serially in the *parent* (§5.4.1); (3) measured results are in §11.
+> **Update:** the sections below were written from reading the code. Implementation and runs corrected or added the following, now reflected throughout: (1) MongoDB users authenticate against an `auth_source`, so database grants alone are not enough (§5.1); (2) Rails runs `before(:all)`/`after(:all)` once per test *method* in process mode, and also runs them serially in the *parent* (§5.4.1); (3) Rails' default 50-test threshold silently disables parallelism for small selections (§3); (4) the suite is split into three concurrent CI jobs that share one MongoDB instance and Terra namespace, which required isolating them from each other (§7); (5) measured results are in §11.
 
 ---
 
-## 2. Current state (what matters for parallelism)
+## 2. Original state (before this change; what matters for parallelism)
 
 | Area | Today | Why it matters |
 |---|---|---|
@@ -55,7 +55,7 @@ Details verified against the installed `activesupport-8.1.4.1`:
 - **Processes:** the parent runs a DRb server holding a queue of `[test_class, test_method]` pairs; N forked workers pull from it. Work is distributed **per test method, not per test class**. Each worker gets `ActiveSupport::TestCase.parallel_worker_id` (0-based). Hooks: `parallelize_before_fork`, `parallelize_setup` (runs in each child after fork), `parallelize_teardown`.
 - **Threads:** uses `Minitest::Parallel` (`parallelize_me!`); methods run on a thread pool inside one process.
 - Rails' built-in per-worker database creation (`parallelize_databases`) only handles **ActiveRecord**. SCP uses Mongoid, so **we must do per-worker DB setup ourselves** in `parallelize_setup`. Nothing is provided for free.
-- Rails skips parallelization below `test_parallelization_threshold` (default 50 tests). We are well above that.
+- Rails skips parallelization below `test_parallelization_threshold` (default 50 tests). The full suite is well above that, but small selections (the 25-test long-running group, or a couple of files run locally) are not, and Rails then silently runs them in a single process. `ParallelHelper` therefore passes `threshold: 0` whenever `TEST_WORKERS` is greater than 1, since that variable is an explicit request to parallelize.
 
 ---
 
@@ -128,34 +128,19 @@ test:
 
 > **`auth_source` is required (found during implementation).** Without an explicit `auth_source`, the driver authenticates against the database it is connecting to. The test user is defined in the base test database, so connecting to a per-worker database fails with `AuthenticationFailed` even after roles have been granted on it. Pinning `auth_source` to the base database fixes this. Granting roles on the new databases (below) is still necessary; both are needed.
 
-In `test_helper.rb`, set it per worker after fork:
+The per-worker setup is in `test/parallel_helper.rb` and is enabled from `test_helper.rb` with `ParallelHelper.install!`, which does nothing unless `TEST_WORKERS` is greater than 1. In each forked worker (`parallelize_setup`) it:
 
-```ruby
-class ActiveSupport::TestCase
-  parallelize(workers: ENV.fetch('TEST_WORKERS', :number_of_processors).then { |w| w.to_s =~ /\A\d+\z/ ? w.to_i : w })
+1. disconnects inherited Mongo clients, sets the worker's database name in `Mongoid::Config` and `ENV['MONGO_DATABASE_NAME']` (so spawned processes inherit it), calls `Mongoid::Clients.clear`, and verifies the new name took effect;
+2. drops any leftover copy of that database, eager-loads models, and creates indexes with `Mongoid::Tasks::Database.create_indexes`;
+3. points `Rails.logger` at `log/test-<worker>.log` and starts and verifies the worker's Delayed::Job process (§5.2).
 
-  parallelize_setup do |worker|
-    db_name = "<test_db>-#{worker}"
-    ENV['MONGO_DATABASE_NAME'] = db_name            # inherited by anything we spawn (DJ worker, rake)
-    Mongoid.disconnect_clients                      # drop connections inherited from the parent
-    Mongoid::Config.clients['default']['database'] = db_name
-    Mongoid::Clients.clear                           # force re-creation with the new database name
-    Mongoid.default_client.database.name # sanity check; raise if it did not take
-    Rake::Task['db:mongoid:create_indexes'].reenable
-    Rake::Task['db:mongoid:create_indexes'].invoke
-  end
+In `parallelize_teardown` it stops the Delayed::Job process and drops the worker's database. Rails also runs teardown hooks in the parent with no worker id, so the hook ignores that case.
 
-  parallelize_teardown do |worker|
-    Mongoid.default_client.database.drop            # replaces `rake db:purge` for this worker
-  end
-end
-```
-
-(The shipped version lives in `test/parallel_helper.rb` (`ParallelHelper.configure_database!`): it disconnects inherited clients, sets the database name, calls `Mongoid::Clients.clear`, verifies the new name took, drops any leftover database, and creates indexes with `Mongoid::Tasks::Database.create_indexes` after `eager_load!`.)
+Database names are `<MONGO_DATABASE_BASE_NAME>-<TEST_DB_OFFSET + worker id>`. `TEST_DB_OFFSET` (default 0) lets concurrent CI jobs that share one MongoDB instance use disjoint databases (§7).
 
 Items to verify / handle:
 - **MongoDB user permissions.** The test user (defined in, and authenticating against, the base test database) must be granted `readWrite` and `dbAdmin` (needed for `dropDatabase`) on each per-worker database; roles can be granted on databases that do not exist yet. This must be done on **every MongoDB instance tests run against**, including the one used by CI. Older MongoDB shells lack some modern JavaScript (e.g. `flatMap`), so build the role list with a plain loop. This is an infrastructure change and should be done with whoever administers the Mongo instance. A role scoped by name pattern is not possible in MongoDB, so either grant a fixed set (`-0` .. `-7`) or grant on `admin`-scoped roles for the test instance only.
-- **Indexes.** Created once per worker DB (seconds each; run inside `parallelize_setup`).
+- **Indexes.** Created once per worker DB inside `parallelize_setup`. Measured total worker setup (database, Delayed::Job start, smoke job) is about 6 seconds.
 - **Teardown on crash.** If a run is killed, `-N` databases remain. Each worker drops *its own* database at startup, so leftovers are cleaned up the next time that worker number runs. A blanket "drop every `<test_db>-*`" before the run is deliberately **not** done: with two CI jobs sharing one MongoDB instance (§7) it would delete the other job's live databases.
 - **Seed data.** Anything the suite expects to exist at boot (taxa, search facets, feature flags, `AdminConfiguration` rows, the SA owner group lookup) must be seeded into *each* worker DB. Inventory what `rails test` currently depends on from earlier test files or `db:seed`-like steps. `run_tests.sh` comments note that "some tests change downstream behavior after they've run," so ordering dependencies must be found and removed.
 
@@ -180,7 +165,7 @@ Details:
 - `rake`/`runner` invocations in `run_tests.sh` that touch the DB (`db:mongoid:create_indexes`, `db:purge`) need the env var set per worker or be replaced by in-process equivalents as shown above.
 - `lib/delayed_job_accessor_test.rb`-style tests enqueue with a far-future `run_at` and `destroy` the job. They need no DJ worker and work unchanged.
 
-Verification test to add: enqueue a trivial `delay` job from each worker and assert it completes within N seconds, to catch DB/worker mismatch early.
+**Implemented as Option A.** Each worker starts `bin/delayed_job` as a child process (identifier `w<N>`, per-worker log `log/delayed_job.test.w<N>.log`, serving both queues) and, at the end of setup, enqueues a trivial job and fails the worker if it is not processed within 60 seconds (`ParallelHelper.verify_delayed_job!`), which catches database/worker mismatches before any test runs.
 
 ### 5.3 Study creation / Google Batch ingest (`study_creation_test.rb`)
 
@@ -234,13 +219,9 @@ Issues and proposed changes:
 
 8. **`Rails.cache`** is `:memory_store` (2 GB cap, *per process*). With N workers that is N × up to 2 GB virtual limit; lower the cap in parallel runs (e.g., 256 MB) to avoid memory pressure.
 
-9. **SimpleCov.** Each worker must set a unique `SimpleCov.command_name` and write its own result; merge before uploading to Codecov:
-   ```ruby
-   parallelize_setup { |w| SimpleCov.command_name "rails-test-#{w}" }
-   ```
-   `SimpleCov.use_merging true` plus the existing LCOV formatter, with a final `SimpleCov.collate` step in `run_tests.sh` before the codecov upload.
+9. **SimpleCov.** *(implemented, after a bug)* When `TEST_WORKERS` is greater than 1, `test/simplecov_helper.rb` enables `use_merging`, raises `merge_timeout` to an hour (the 10 minute default silently drops results from workers that finish early), and defines an `at_fork` handler that gives each worker a unique `command_name`. **SimpleCov only calls `at_fork` for `Process.fork`, but Rails' parallel workers use `Kernel#fork`, so the hook never ran.** Workers recorded no coverage and only the parent's (load-time) coverage was reported, which dropped Ruby coverage on Codecov from 76.5% to 41.8%. `ParallelHelper` now calls the handler explicitly at the start of each worker's setup, and each worker stores its result at teardown (`SimpleCov.result`) because SimpleCov's own exit handler did not reliably do so in a forked worker. The parent merges the stored results when it exits. A full local run then reproduced the serial figure (76.6% Ruby line coverage vs 76.5% serial; see §11).
 
-10. **Logging.** Per-worker log file (`log/test-#{worker}.log`) set in `parallelize_setup`, and update the upload-artifact step in the workflow (`log/test.log`, `log/delayed_job.test.log`) to glob `log/*.log`. `bin/run_tests.sh` currently does `rm ./log/test.log` and greps `rails_test.log` for failures; the summary step still works because the parent process prints the aggregated results.
+10. **Logging.** *(implemented)* Each worker writes `log/test-<worker>.log` and its Delayed::Job process writes `log/delayed_job.test.w<worker>.log`. The workflow's log artifact paths use globs (`log/test*.log`, `log/delayed_job.test*.log`) so they are included.
 
 ### 5.5 RestClient and other stubs
 
@@ -254,11 +235,11 @@ Under processes, `RestClient::Request.stub :execute` only affects the process th
 
 ## 6. Other considerations
 
-- **External rate limits and shared Terra namespace.** Many tests create/delete real workspaces (`study_creation_test`, `fire_cloud_client_test`, etc.). N workers means N× API traffic. Start at 2 workers and increase; watch for 429s from Terra/Sam/Rawls.
+- **External rate limits and shared Terra namespace.** Many tests create/delete real workspaces (`study_creation_test`, `fire_cloud_client_test`, etc.). N workers means N× API traffic, and with the CI split up to 7 workers can be creating workspaces at once. Local four-worker runs worked without rate-limit errors, but a Terra error was seen once during a period of general Terra instability ("Service account pet-... does not exist" while creating a workspace); it was judged external and not investigated further. Keep watching for 429s and similar errors from Terra/Sam/Rawls.
 - **Ordering dependencies.** `run_tests.sh` warns that "some tests change downstream behavior after they've run." Parallel + random distribution will expose these. Run the suite with `--seed` repeated and with `-n` per file to find tests that depend on global state; fix as discovered.
-- **Balancing.** Give `ingest_job_test.rb` (largest) and external integration tests their own queue priority (start long tests first) so the tail does not dominate. Rails' queue is FIFO by default; a custom order (longest-first, from recorded timings) helps a lot.
+- **Balancing.** *(partly implemented)* Classes are handed out largest first by test count, and the three slowest classes (which wait on real external services) run in their own CI job. Ordering by recorded duration, instead of test count, could improve balance a little further.
 - **Flaky tests.** Expect a burn-in period. Keep a switch (`TEST_WORKERS=1`) that preserves exact serial behavior for debugging.
-- **JS tests** (`yarn ui-test`) are independent of Rails and Mongo; run them in a separate parallel GitHub Actions job rather than serially before Rails tests.
+- **JS tests** (`yarn ui-test`) are independent of Rails and Mongo, and now run in their own concurrent GitHub Actions job (`JS-Tests`) instead of serially before the Rails tests.
 
 ---
 
@@ -270,26 +251,26 @@ Under processes, `RestClient::Request.stub :execute` only affects the process th
 > - Because the jobs run at the same time against **one MongoDB instance and one Terra namespace**, they are isolated from each other: `Run-All-Tests` uses databases `-0` to `-3`, and `Long-Running-Integration` uses `-4` to `-6` (`TEST_DB_OFFSET=4`); the long job has its own firewall rule name and artifact name; and the namespace-wide orphaned-workspace cleanup is restricted (see below).
 > - **Prerequisite:** the test user on the CI MongoDB instance needs `readWrite` + `dbAdmin` on per-worker databases `-0` through `-6`.
 > - **Orphaned workspace cleanup:** it runs **once, at the start of `Run-All-Tests`** (after the base database purge), never at the end and never in `Long-Running-Integration`. It finds orphans by looking for workspaces with no `Study` in the current database, which cannot see studies in other runs' per-worker databases, so grouped runs pass `min_age` (`ORPHAN_MIN_AGE_HOURS`, default 3) to `StudyCleanupTools.delete_all_orphaned_workspaces` and only delete workspaces created at least that long ago. In-flight workspaces from the sibling job or from other workflow runs are far younger. Workspaces without a parseable creation date are never deleted when `min_age` is set. Ungrouped runs (no `TEST_GROUP`) behave as before.
-> - Not done: items 2 to 4 below (relaxing the concurrency lock, runner sizing, building the image once).
+> - Not done: item 2 below (relaxing the concurrency lock) and runner sizing (item 3). Each Rails job still runs on a standard GitHub-hosted 4 vCPU runner.
 
 1. **Split into jobs that run concurrently** *(done: see the note above)*: (a) `yarn ui-test` (JS), (b) Rails unit/model/controller tests (parallel processes), (c) Rails external integration tests (study creation, FireCloud, etc.; slow, real services). Gate merges on all.
 2. **Revisit `concurrency: group: Run-All-Tests`.** It exists because all runs share one Mongo DB and Terra namespace. With a per-run DB name (e.g. `<test_db>-${{ github.run_id }}-${{ worker }}`) the group could be relaxed or per-PR (`cancel-in-progress: true` for superseded pushes). Workspace names already carry random suffixes. **This could be a larger saving than test parallelism itself** if CI queues are long; it needs a decision on shared-resource safety (Terra quotas, Mongo capacity).
-3. **Runner sizing.** More cores/RAM (larger GitHub runner or self-hosted) to match worker count.
-4. **Docker image build** and `assets:precompile` are done once, before forking. Keep it that way; workers must not each compile assets.
-5. **Artifacts:** upload per-worker logs and merged coverage.
-6. **Env.** Pass `TEST_WORKERS` through `bin/load_env_secrets.sh` into the container (currently it builds a fixed docker command).
+3. **Runner sizing.** GitHub-hosted `ubuntu-24.04` runners have 4 vCPUs, so 4 is the maximum worker count for `Run-All-Tests`; `Long-Running-Integration` uses 3 workers (one per class) because its classes wait on external services. A larger runner would only help `Run-All-Tests`.
+4. **Docker image build and `assets:precompile`.** Each Rails job runs on its own runner, so each builds the image and precompiles assets once, before forking. Workers do not compile assets. `JS-Tests` needs neither.
+5. **Artifacts.** *(done)* Per-worker logs are uploaded by each Rails job (`test-logs`, `test-logs-long-running`). Coverage is merged by SimpleCov in each Rails job (see §5.4 item 9 for the caveat) and uploaded to Codecov; `JS-Tests` uploads JS coverage.
+6. **Env.** *(done)* `TEST_WORKERS`, `TEST_CACHE_SIZE_MB`, `TEST_GROUP` and `TEST_DB_OFFSET` are passed into the test container by `bin/boot_docker` (not `bin/load_env_secrets.sh`, which only forwards what is exported).
 
 ---
 
-## 8. Proposed rollout
+## 8. Rollout (status)
 
-0. **Measure**: record per-file and per-test timings from a recent CI run (the `TestInstrumentor` output already has timings). Identify the long poles and the fraction that is pure external waiting.
-1. **Spike (1-2 days):** two workers, a local Mongo, a subset of model tests. Validate: per-worker DB switch after fork, index creation, DJ worker per DB, teardown. Decide on hook strategy (§5.4.1).
-2. **Infra:** Mongo user permissions for `<test_db>-*`; confirm Batch/Terra quotas.
-3. **Implement** the changes in §5 behind `TEST_WORKERS` (default `1` = today's behavior).
-4. **CI trial:** run parallel in a non-required workflow alongside the existing serial one for a week; compare failures.
-5. **Cut over**, then split jobs and revisit the concurrency lock (§7).
-6. **Follow-ups:** convert heavy `before(:all)` fixtures; consider WebMock/DI for stubs if threads are ever of interest.
+0. **Measure:** *done* (per-class timings from `TestInstrumentor` and the new `TIMING` output; §11).
+1. **Spike:** *done* (two workers on model tests; per-worker database switch, indexes, Delayed::Job per database, teardown). Hook strategy decided: per-class distribution (§5.4.1).
+2. **Infra:** *done* (Mongo grants for the numbered per-worker databases; the CI instance needs `-0` through `-6`).
+3. **Implement** behind `TEST_WORKERS` (default `1` = original behavior): *done*.
+4. **CI trial:** *skipped as a separate step*; the parallel jobs went straight into the main workflow.
+5. **Cut over and split jobs:** *done* (three concurrent jobs). The concurrency groups are kept, and relaxing `Run-All-Tests` (§7 item 2) is still a separate decision.
+6. **Follow-ups (not done):** convert heavy `before(:all)` fixtures to allow per-method distribution; order work by recorded durations; consider WebMock or dependency injection for stubs if threads are ever of interest.
 
 ---
 
@@ -298,43 +279,50 @@ Under processes, `RestClient::Request.stub :execute` only affects the process th
 | Risk | Likelihood | Mitigation |
 |---|---|---|
 | Hidden test-order dependencies surface | High | `TEST_WORKERS=1` fallback; fix tests incrementally |
-| Mongo permissions not granted for new DBs | Medium | Verify in spike before other work |
+| Mongo permissions not granted for new DBs | Medium | Verified locally and in CI; both `readWrite` and `dbAdmin`, plus `auth_source` (§5.1), are needed |
 | Delayed::Job/ingest writes to wrong DB | Medium | Env-var-driven DB name for every process; add the per-worker DJ smoke test |
 | Terra/Batch rate limits or quotas | Medium | Start with 2-4 workers; put external tests in own job |
 | Memory pressure on runner | Medium | Cap `memory_store`, size runner, limit workers |
 | Orphaned DBs/workspaces after crashed runs | Medium | Workers drop their own database at startup; orphaned workspaces are cleaned at the start of `Run-All-Tests`, only if older than `ORPHAN_MIN_AGE_HOURS` (§7), so recent orphans wait for a later run |
-| `before(:all)` duplicated across workers inflates time | Medium | Class-level distribution (§5.4.1a) |
+| `before(:all)` duplicated across workers inflates time | Medium | Class-level distribution (§5.4.1a); hooks skipped in the parent (§5.4.1b) |
+| Concurrent CI jobs interfere through shared MongoDB or Terra | Medium | Disjoint database ranges (`TEST_DB_OFFSET`), per-job firewall rule and artifact names, age-filtered orphan cleanup run once (§7) |
+| Flaky external-service tests (Batch ingest, Terra, DUOS) | High | Tests that wait on ingest wait for the terminal state they expect (a failing ingest briefly reports `parsed` before `failed`); a failing `before(:all)` is now reported as an error without hiding the test summary |
 
 ---
 
-## 10. Open questions for reviewers
+## 10. Questions raised in the proposal (status)
 
-1. Who administers the test MongoDB instance, and can we grant the test user rights on a numbered set of DBs (or a pattern)?
-2. What are our Terra/Batch quotas for concurrent workspace creates and Batch jobs from CI?
-3. Is it acceptable to run `study_creation_test` and the other real-service tests in a separate (possibly less frequent or path-filtered) job?
-4. Are we willing to drop the CI-wide concurrency lock once DBs are per-run?
-5. What runner size is available, and what is the CI minutes budget?
-6. Do we prefer distributing by test class (fewer duplicated `before(:all)`) or by test method (better balance, duplicated fixtures)?
-
----
-
-## Appendix: files touched (expected)
-
-- `test/test_helper.rb`: `parallelize`, `parallelize_setup` / `parallelize_teardown`, instrumentor prefix, SimpleCov naming
-- `config/mongoid.yml`: database name from env var (test only)
-- `config/environments/test.rb`: smaller `memory_store`, per-worker log path
-- `bin/run_tests.sh`: cleanup ordering, remove global purge, per-worker DJ lifecycle (or move into Ruby), `TEST_WORKERS`, coverage collate
-- `bin/delayed_job` / small helper: per-worker pid, identifier and log
-- `bin/load_env_secrets.sh`: pass `TEST_WORKERS`
-- `.github/workflows/run-all-tests.yml`: job split, log artifacts, concurrency
-- `test/factories/*.rb`: worker id in generated names
-- Possibly `test/**/*_test.rb`: tests with order or global-state dependencies discovered during burn-in
+1. *Who administers the test MongoDB instance, and can the test user be granted rights on a numbered set of DBs?* Resolved: yes, grants on a fixed numbered set (`-0` through `-6` for CI).
+2. *What are the Terra/Batch quotas for concurrent workspace creates and Batch jobs from CI?* Still open. No quota errors have been seen so far.
+3. *Is it acceptable to run the real-service tests in a separate job?* Resolved: yes, as `Long-Running-Integration`.
+4. *Are we willing to drop the CI-wide concurrency lock once DBs are per-run?* Not decided. The existing group is kept (and the new job has its own group).
+5. *What runner size is available?* GitHub-hosted, 4 vCPUs.
+6. *Distribute by test class or by test method?* Resolved: by class (§5.4.1).
 
 ---
 
-## 11. Measured results (first implementation, local machine, 4 workers)
+## Appendix: files touched
 
-Full Rails suite: 769 tests, 114 classes. Serial baseline reported from CI: **35 to 55 minutes** (includes work that the local runs did not: `yarn ui-test`, asset precompile).
+- `test/parallel_helper.rb` (new): per-worker databases and Delayed::Job processes, per-class work queue, hook skipping in the parent, timing output
+- `test/test_helper.rb`: loads and installs `ParallelHelper`, worker prefix on instrumentation output
+- `test/simplecov_helper.rb`: result merging across forked workers (merge timeout, `at_fork` handler started explicitly from `ParallelHelper`)
+- `test/factories/study.rb`, `test/factories/branding_group.rb`: worker token in generated names
+- `config/mongoid.yml`: database name and `auth_source` from environment variables (test only)
+- `config/environments/test.rb`: per-process cache size from `TEST_CACHE_SIZE_MB`
+- `config/initializers/delayed_job_config.rb`: per-worker Delayed::Job log file
+- `bin/run_tests.sh`: `-w`/`TEST_WORKERS`, `-g`/`TEST_GROUP` (`long`, `standard`, `js`), `LONG_RUNNING_TESTS`, cleanup changes (age-filtered orphan cleanup at the start of the standard job)
+- `bin/boot_docker`: passes `TEST_WORKERS`, `TEST_CACHE_SIZE_MB`, `TEST_GROUP`, `TEST_DB_OFFSET` into the container
+- `.github/workflows/run-all-tests.yml`: three concurrent jobs, per-job firewall rule, artifact names and database ranges
+- `lib/study_cleanup_tools.rb`: `min_age:` option for orphaned workspace cleanup
+- `test/lib/study_cleanup_tools_test.rb`: test for the age check
+- `test/integration/external/study_validation_test.rb`: waits for the expected `failed` state
+- `app/models/duos_client.rb`: fixed `rescue` in `api_available?` (`e.response_status`), found when a DUOS outage made `DuosClientTest` error in `before(:all)`
+
+---
+
+## 11. Measured results
+
+Full Rails suite: 769 tests, 114 classes. Serial baseline reported from CI: **35 to 55 minutes** (includes work that the local runs did not: `yarn ui-test`, asset precompile). The runs in the table were local (4 workers, one machine) and led to the final design; the CI result follows the table.
 
 | Run | Wall time | Notes |
 |---|---|---|
@@ -353,4 +341,10 @@ Full Rails suite: 769 tests, 114 classes. Serial baseline reported from CI: **35
   - `StudyCreationTest`: `cluster_group.points` was 0, expected 30. Not reproduced in an isolated re-run or in run 5; cause not determined (likely ordinary flakiness in a test that depends on real external jobs).
 - Run 5 (with the test fix) passed completely.
 - Note for other tests: during a failing ingest job `parse_status` is briefly `'parsed'`, so tests that expect a failure should wait for `'failed'` and not for "`'parsed'` or `'failed'`".
-- Timing output: each worker prints a `TIMING [wN] ...` line at teardown, and the parent prints enqueue and finish times (`grep TIMING`).
+- Timing output: each worker prints a `TIMING [wN] db=... ...` line at teardown, and the parent prints enqueue and finish times (`grep TIMING`).
+
+**CI result (final configuration).** With `Run-All-Tests`, `Long-Running-Integration` and `JS-Tests` running concurrently, all jobs passed and total workflow wall time was **about 10.5 minutes**, roughly **3.3x to 5.2x faster** than the 35 to 55 minute serial baseline. Local per-group test time was about 462 s for the standard group (4 workers), about 438 s for the long group (3 workers, bounded by `StudyValidationTest` at ~430 s), and about 15 s for the JS tests. Each Rails job also spends several minutes on setup (image build, secrets, asset precompile) that these numbers exclude, so the long-running job determines the wall time. Further gains would need that job's longest class (`StudyValidationTest`) to be split or shortened, or faster setup.
+
+**Problems found while getting the CI split working** (all fixed): a parent-process hook crash for runs below Rails' 50-test threshold; a failing `before(:all)` crashing Rails' shutdown and swallowing the whole test summary; a latent `DuosClient#api_available?` bug exposed by a DUOS outage; the `StudyValidationTest` race described above; and lost worker coverage (below).
+
+**Coverage regression (found via Codecov, fixed locally; to be confirmed in CI).** The first parallel PR reported 50.57% total coverage against a 72.13% base (Ruby lines 76.5% down to 41.8%, JS unchanged at 65.0%, `app/lib` 79% down to 14%). The drop appeared on the first parallel commit and did not change when the suite was split into jobs. Cause and fix are in §5.4 item 9: worker coverage was never recorded. After the fix, a full local 4-worker run gives 76.6% Ruby line coverage (`app/models` 75.6%, `app/controllers` 79.6%, `app/lib` 78.8%, `lib` 81.8%), matching the serial Codecov report to within a tenth of a percent in each area. In CI, `Run-All-Tests` and `Long-Running-Integration` each upload their own partial Rails coverage and Codecov combines the uploads (three sessions with `JS-Tests`), so check the Codecov report on the next PR rather than assuming the combined figure.
