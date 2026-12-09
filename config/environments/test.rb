@@ -22,7 +22,8 @@ Rails.application.configure do
   config.consider_all_requests_local = false
   config.assets.compile = false
   config.assets.prefix = '/single_cell/test_assets'
-  config.cache_store = :memory_store, {size: 2.gigabytes}
+  # each parallel test worker is a separate process with its own cache, so allow a smaller cap per worker
+  config.cache_store = :memory_store, { size: ENV['TEST_CACHE_SIZE_MB'].present? ? ENV['TEST_CACHE_SIZE_MB'].to_i.megabytes : 2.gigabytes }
 
   # Render exception templates for rescuable exceptions and raise for other exceptions.
   config.action_dispatch.show_exceptions = true

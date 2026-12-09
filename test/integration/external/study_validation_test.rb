@@ -116,7 +116,10 @@ class StudyValidationTest < ActionDispatch::IntegrationTest
     sleep seconds_slept
     sleep_increment = 15
     max_seconds_to_sleep = 300
-    until ( example_files.values.all? { |e| ['parsed', 'failed'].include? e[:object].parse_status } ) do
+    # all of these files are expected to fail, so wait for 'failed' specifically.  When a job fails, IngestJob sets
+    # parse_status to 'parsed' for a few seconds (while logging analytics, etc.) before setting it to 'failed', so
+    # treating 'parsed' as a terminal state here would race with the failure handling
+    until ( example_files.values.all? { |e| e[:object].parse_status == 'failed' } ) do
       puts "After #{seconds_slept} seconds, " + (example_files.values.map { |e| "#{e[:name]} is #{e[:object].parse_status}"}).join(", ") + '.'
       if seconds_slept >= max_seconds_to_sleep
         raise "Even after #{seconds_slept} seconds, not all files have been parsed."

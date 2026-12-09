@@ -45,13 +45,18 @@ module StudyCleanupTools
   # * *params*
   #   - +project_name+: (String) => Name of Terra billing project (defaults to FireCloudClient::PORTAL_NAMESPACE )
   #   - +allow_dev_env+: (Boolean) => allow execution of this method in development environment (default: false)
+  #   - +min_age+: (ActiveSupport::Duration) => only delete workspaces created at least this long ago (default: nil, no
+  #     age limit).  Studies are looked up in the current database only, so when other test runs may be using other
+  #     databases at the same time (e.g. parallel CI jobs), use this to leave their in-flight workspaces alone.
+  #     Workspaces without a parseable creation date are never deleted when this is set.
   #
   # * *raises*
   #   - (RuntimeError) => if command cannot be run for failing a security check (hostname, project, environment, etc)
   #
   # * *returns*
   #   - (Integer) => count of workspaces that were deleted
-  def self.delete_all_orphaned_workspaces(project_name = FireCloudClient::PORTAL_NAMESPACE, allow_dev_env: false)
+  def self.delete_all_orphaned_workspaces(project_name = FireCloudClient::PORTAL_NAMESPACE, allow_dev_env: false,
+                                          min_age: nil)
     raise_exception_unless_true('permit_environment?') { permit_environment?(allow_dev_env) }
     raise_exception_unless_true('permit_hostname?') { permit_hostname? }
     raise_exception_unless_true('permit_billing_project?') { permit_billing_project?(project_name) }
@@ -76,6 +81,8 @@ module StudyCleanupTools
         next
       elsif corrupted_workspace_names.include?(ws_name)
         puts "skipping #{ws_project}/#{ws_name} as it is corrupted"
+      elsif min_age.present? && !workspace_older_than?(workspace, min_age)
+        puts "skipping #{ws_project}/#{ws_name} as it was created less than #{min_age.inspect} ago"
       else
         begin
           if service_account_created_workspace?(workspace)
@@ -166,6 +173,22 @@ module StudyCleanupTools
   #   - (Boolean) => true/false if workspace was created by configured service account
   def self.service_account_created_workspace?(workspace_attributes)
     ApplicationController.firecloud_client.issuer == workspace_attributes.with_indifferent_access.dig(:workspace, :createdBy)
+  end
+
+  # check if a workspace was created at least the given length of time ago
+  #
+  # * *params*
+  #   - +workspace_attributes+: (Hash) => workspace JSON from Terra
+  #   - +min_age+: (ActiveSupport::Duration) => minimum age
+  #
+  # * *returns*
+  #   - (Boolean) => true if workspace is at least this old, false if it is newer or has no parseable creation date
+  def self.workspace_older_than?(workspace_attributes, min_age)
+    created = workspace_attributes.with_indifferent_access.dig(:workspace, :createdDate)
+    created_at = created.present? ? Time.zone.parse(created.to_s) : nil
+    created_at.present? && created_at <= min_age.ago
+  rescue ArgumentError
+    false
   end
 
   # ask for extra confirmation in development environment, will require user to enter text in prompt

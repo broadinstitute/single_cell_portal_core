@@ -164,7 +164,7 @@ class DuosClient
       status && status[:ok]
     rescue Faraday::Error => e
       Rails.logger.error "DUOS service unavailable: #{e.message}"
-      ErrorTracker.report_exception(e, nil, { method: :get, url: path, code: e.status })
+      ErrorTracker.report_exception(e, nil, { method: :get, url: path, code: e.response_status })
       false
     end
   end
