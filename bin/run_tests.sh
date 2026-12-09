@@ -12,7 +12,9 @@
 #               (default: $TEST_WORKERS, or 1 to run serially). See docs/parallel_ci_proposal.md
 # -g group      Run only part of the Rails suite, so that CI can run two jobs concurrently (default: $TEST_GROUP, or all)
 #               long      only the long-running integration tests listed in LONG_RUNNING_TESTS below (no JS tests)
-#               standard  all Rails tests except those in LONG_RUNNING_TESTS, plus the JS tests
+#               standard  all Rails tests except those in LONG_RUNNING_TESTS (no JS tests)
+#               js        only the JS tests (yarn ui-test); needs no database, Rails or Docker, only node & yarn
+#               unset     all Rails tests and the JS tests, as a single run
 
 LOCAL_SETUP="false"
 while getopts "t:R:lw:g:" OPTION; do
@@ -38,8 +40,8 @@ start=$(date +%s)
 RETURN_CODE=0
 export TEST_WORKERS="${TEST_WORKERS:-1}"
 TEST_GROUP="${TEST_GROUP:-}"
-if [[ "$TEST_GROUP" != "" && "$TEST_GROUP" != "long" && "$TEST_GROUP" != "standard" ]]; then
-  echo "Unknown test group '$TEST_GROUP', must be 'long' or 'standard'" >&2
+if [[ "$TEST_GROUP" != "" && "$TEST_GROUP" != "long" && "$TEST_GROUP" != "standard" && "$TEST_GROUP" != "js" ]]; then
+  echo "Unknown test group '$TEST_GROUP', must be 'long', 'standard' or 'js'" >&2
   exit 1
 fi
 
@@ -97,6 +99,30 @@ function clean_up {
   fi
   echo "...cleanup complete."
 }
+
+# JS tests only: none of the database, Delayed::Job, asset or Rails setup below is needed, so run them and stop
+if [[ "$TEST_GROUP" == "js" ]]; then
+  echo "Running JS tests only"
+  set -o pipefail
+  yarn ui-test 2>&1 | tee yarn_test.log
+  RETURN_CODE=$?
+  printf "*** Yarn test failures ***\n" > test_summary.txt
+  grep "FAIL\|✕" yarn_test.log >> test_summary.txt
+  if [[ "$CODECOV_TOKEN" != "" ]] && [[ "$CI" == "true" ]]; then
+    echo "uploading JS coverage data to codecov"
+    bash <(curl -s https://raw.githubusercontent.com/broadinstitute/codecov-bash-uploader/main/codecov-verified.bash)
+  fi
+  min=$((($(date +%s) - $start) / 60)); sec=$((($(date +%s) - $start) % 60))
+  echo "Total elapsed time: $min minutes, $sec seconds"
+  if [[ $RETURN_CODE -eq 0 ]]; then
+    printf "\n### JS tests PASSED ###\n\n"
+  else
+    printf "\n### JS test FAILURES and ERRORS ###\n"
+    sed 's/^[^\*]/  &/' test_summary.txt
+  fi
+  echo "Exiting with code: $RETURN_CODE"
+  exit $RETURN_CODE
+fi
 
 TMP_PIDS_DIR="$BASE_DIR/tmp/pids"
 rm ./log/test.log
@@ -160,8 +186,9 @@ echo "Running specified unit & integration tests..."
 # we're piping test results to other commands, so setting pipefail will preserve the failing exit code even if it
 # is not the last command in the pipe
 set -o pipefail
-# only run yarn ui-test if we haven't specified a single ruby test suite to run, or the long-running group
-if [[ "$TEST_FILEPATH" == "" && "$TEST_GROUP" != "long" ]]; then
+# only run yarn ui-test if we haven't specified a single ruby test suite or test group to run (in CI, the JS tests
+# run in their own job with TEST_GROUP=js)
+if [[ "$TEST_FILEPATH" == "" && "$TEST_GROUP" == "" ]]; then
   # "2>&1 | tee yarn_test.log" puts the output of the tests both into stdout and the yarn_test.log file
   yarn ui-test 2>&1 | tee yarn_test.log
   RETURN_CODE=$? # immediately capture exit code to prevent this from getting clobbered
@@ -186,6 +213,8 @@ code=$?
 printf "*** Yarn test failures ***\n" > test_summary.txt
 if [[ -f yarn_test.log ]]; then # not present if only Ruby tests were run
   grep "FAIL\|✕" yarn_test.log >> test_summary.txt
+else
+  printf "(JS tests were not run in this job)\n" >> test_summary.txt
 fi
 printf "\n" >> test_summary.txt
 printf "*** Rails test failures ***\n" >> test_summary.txt
