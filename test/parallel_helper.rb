@@ -29,13 +29,30 @@ module ParallelHelper
     worker_count > 1
   end
 
+  # true once the executor has actually decided to run tests in worker processes (see ClassParallelizeExecutor).
+  # Rails can still fall back to a single process, e.g. when there are no tests to run
+  def parallelized?
+    @parallelized == true
+  end
+
+  def parallelized=(value)
+    @parallelized = value
+  end
+
   # id of the current worker process, or nil when running serially (or in the parent process)
   def worker_id
     ActiveSupport::TestCase.parallel_worker_id
   end
 
+  # Offset added to the worker id when naming databases, so that several test runs (e.g. concurrent CI jobs) can share
+  # one MongoDB instance without using the same databases: a job with 4 workers uses -0..-3, and another job with
+  # TEST_DB_OFFSET=4 uses -4 and up.  Each worker drops its database at startup, so runs must never overlap.
+  def db_offset
+    ENV.fetch('TEST_DB_OFFSET', '0').to_i
+  end
+
   def database_name(worker = worker_id)
-    worker.nil? ? BASE_DB_NAME : "#{BASE_DB_NAME}-#{worker}"
+    worker.nil? ? BASE_DB_NAME : "#{BASE_DB_NAME}-#{worker + db_offset}"
   end
 
   # short token to make generated names unique across workers, e.g. "w2-"
@@ -58,7 +75,8 @@ module ParallelHelper
     actual = Mongoid.default_client.database.name
     raise "Worker #{worker} failed to switch databases: expected #{db_name}, got #{actual}" unless actual == db_name
 
-    # always start from a clean database, in case a previous run crashed
+    # always start from a clean database, in case a previous run crashed.  Only this worker's own database is dropped,
+    # as other test runs may be using other databases on the same MongoDB instance at the same time
     Mongoid.default_client.database.drop
     Mongoid::Clients.clear
     Rails.application.eager_load! # models must be loaded for index creation
@@ -69,16 +87,6 @@ module ParallelHelper
     Mongoid.default_client.database.drop
   rescue StandardError => e
     warn "Unable to drop #{Mongoid.default_client.database.name}: #{e.message}"
-  end
-
-  # drop any databases left behind by a crashed run.  Requires the listDatabases privilege, otherwise this is a no-op
-  def drop_stale_databases!
-    names = Mongoid.default_client.database_names
-    names.select { |n| n.start_with?("#{BASE_DB_NAME}-") }.each do |n|
-      Mongoid.default_client.use(n).database.drop
-    end
-  rescue StandardError => e
-    warn "Unable to list databases for cleanup (#{e.class}); relying on per-worker cleanup"
   end
 
   def dj_command(action, worker, *extra)
@@ -158,9 +166,9 @@ module ParallelHelper
       idle_after = lifetime - setup - wait - busy
       steps = state[:setup_steps].map { |k, v| "#{k}=#{v.round(1)}s" }.join(' ')
       top = state[:classes].max_by(3) { |c| c[2] }.map { |c| "#{c[0]}(#{c[2].round(0)}s)" }.join(', ')
-      report format('[w%<w>s] lifetime=%<l>.0fs setup=%<s>.1fs (%<steps>s) waiting_for_first_job=%<wait>.1fs ' \
+      report format('[w%<w>s] db=%<db>s lifetime=%<l>.0fs setup=%<s>.1fs (%<steps>s) waiting_for_first_job=%<wait>.1fs ' \
                     'busy=%<busy>.0fs (%<pct>.0f%%) idle_after_work/between=%<idle>.0fs classes=%<n>d top: %<top>s',
-                    w: worker, l: lifetime, s: setup, steps: steps, wait: wait, busy: busy,
+                    w: worker, db: ParallelHelper.database_name(worker), l: lifetime, s: setup, steps: steps, wait: wait, busy: busy,
                     pct: busy / lifetime * 100, idle: idle_after, n: state[:classes].size, top: top)
     end
   end
@@ -178,12 +186,26 @@ module ParallelHelper
         klass, _first, reporter, methods = job
         set_process_title(klass.to_s)
         started = Timing.now
+        recorded = []
         klass.with_info_handler reporter do
           methods.each do |method_name|
             safe_record(reporter, Minitest.run_one_method(klass, method_name))
+            recorded << method_name
           end
         end
+        # if before(:all) fails or is skipped, minitest-hooks reports that failure itself but never runs the tests.
+        # The server still considers those tests in flight, and (without a result for each) would crash at shutdown
+        # in a way that also swallows the whole test summary, so report each of them as skipped
+        (methods - recorded).each { |method_name| record_not_run(klass, method_name, reporter) }
         Timing.record_class(klass, methods, Timing.now - started)
+      end
+
+      private
+
+      def record_not_run(klass, method_name, reporter)
+        result = Minitest::Result.from(klass.new(method_name))
+        result.failures << Minitest::Skip.new("not run: before(:all) of #{klass} failed or was skipped")
+        safe_record(reporter, result)
       end
     end
 
@@ -222,7 +244,7 @@ module ParallelHelper
   # The parent only needs to enqueue, so skip the hooks there; workers (which have a worker id) run them as normal.
   module SkipHooksInParent
     def with_info_handler(reporter, &block)
-      return super unless ParallelHelper.parallel? && ParallelHelper.worker_id.nil?
+      return super unless ParallelHelper.parallelized? && ParallelHelper.worker_id.nil?
 
       yield
     end
@@ -234,6 +256,12 @@ module ParallelHelper
     def build_parallel_executor
       ClassParallelization.new(size)
     end
+
+    # remember that we are really running in parallel, so that SkipHooksInParent only applies then
+    def parallelize
+      ParallelHelper.parallelized = true
+      super
+    end
   end
 
   # install the executor & per-worker hooks.  Does nothing if TEST_WORKERS <= 1
@@ -242,13 +270,13 @@ module ParallelHelper
 
     Minitest::Hooks::ClassMethods.prepend(SkipHooksInParent)
     ActiveSupport.parallelize_test_databases = false # Rails' built-in support is ActiveRecord only
-    Minitest.parallel_executor = ClassParallelizeExecutor.new(size: worker_count, with: :processes,
-                                                              threshold: ActiveSupport.test_parallelization_threshold)
+    # TEST_WORKERS is an explicit request to parallelize, so ignore Rails' default threshold of 50 tests (which would
+    # otherwise silently run small selections, like the long-running integration tests, in a single process)
+    Minitest.parallel_executor = ClassParallelizeExecutor.new(size: worker_count, with: :processes, threshold: 0)
 
     # don't share the parent's MongoDB connections across fork
     ActiveSupport::TestCase.parallelize_before_fork do
       Mongoid.disconnect_clients
-      drop_stale_databases!
     end
 
     ActiveSupport::TestCase.parallelize_setup do |worker|

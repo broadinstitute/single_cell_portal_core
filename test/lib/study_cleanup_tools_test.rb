@@ -86,6 +86,18 @@ class StudyCleanupToolsTest < ActiveSupport::TestCase
     refute StudyCleanupTools.service_account_created_workspace?(not_owned_by_portal)
   end
 
+  test 'should only match workspaces older than minimum age' do
+    min_age = 3.hours
+    workspace_created = ->(time) { { workspace: { name: 'test-workspace', createdDate: time } } }
+
+    assert StudyCleanupTools.workspace_older_than?(workspace_created.call(5.hours.ago.iso8601), min_age)
+    assert StudyCleanupTools.workspace_older_than?(workspace_created.call(5.hours.ago.in_time_zone), min_age)
+    refute StudyCleanupTools.workspace_older_than?(workspace_created.call(10.minutes.ago.iso8601), min_age)
+    # missing or unparseable dates are never considered old enough, so those workspaces are not deleted
+    refute StudyCleanupTools.workspace_older_than?({ workspace: { name: 'test-workspace' } }, min_age)
+    refute StudyCleanupTools.workspace_older_than?(workspace_created.call('not a date'), min_age)
+  end
+
   test 'should raise error on validation failure' do
 
     # positive tests - known goods should return nil as there is no declared return value

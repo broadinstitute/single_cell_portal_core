@@ -156,7 +156,7 @@ end
 Items to verify / handle:
 - **MongoDB user permissions.** The test user (defined in, and authenticating against, the base test database) must be granted `readWrite` and `dbAdmin` (needed for `dropDatabase`) on each per-worker database; roles can be granted on databases that do not exist yet. This must be done on **every MongoDB instance tests run against**, including the one used by CI. Older MongoDB shells lack some modern JavaScript (e.g. `flatMap`), so build the role list with a plain loop. This is an infrastructure change and should be done with whoever administers the Mongo instance. A role scoped by name pattern is not possible in MongoDB, so either grant a fixed set (`-0` .. `-7`) or grant on `admin`-scoped roles for the test instance only.
 - **Indexes.** Created once per worker DB (seconds each; run inside `parallelize_setup`).
-- **Teardown on crash.** If a run is killed, `-N` databases remain. Add a pre-run `drop` of any `<test_db>-*` and keep the existing "purge before run" behavior in CI.
+- **Teardown on crash.** If a run is killed, `-N` databases remain. Each worker drops *its own* database at startup, so leftovers are cleaned up the next time that worker number runs. A blanket "drop every `<test_db>-*`" before the run is deliberately **not** done: with two CI jobs sharing one MongoDB instance (§7) it would delete the other job's live databases.
 - **Seed data.** Anything the suite expects to exist at boot (taxa, search facets, feature flags, `AdminConfiguration` rows, the SA owner group lookup) must be seeded into *each* worker DB. Inventory what `rails test` currently depends on from earlier test files or `db:seed`-like steps. `run_tests.sh` comments note that "some tests change downstream behavior after they've run," so ordering dependencies must be found and removed.
 
 ### 5.2 Delayed::Job: making sure queued jobs are still picked up
@@ -226,7 +226,7 @@ Issues and proposed changes:
 
 4. **`TestInstrumentor`** prints start/finish per test to stdout. Interleaved output from N workers is hard to read; prefix with the worker id: `"[w#{ActiveSupport::TestCase.parallel_worker_id}] ..."`. `around(:all)` prints once per worker per class; fine.
 
-5. **`rake db:purge` in `clean_up`** (in `run_tests.sh`) drops the base DB. Replace with: drop `<test_db>-*` before the run, and per-worker drop in `parallelize_teardown`.
+5. **`rake db:purge` in `clean_up`** (in `run_tests.sh`) purges the base DB, which parallel workers do not use. Per-worker databases are dropped at worker startup and again in `parallelize_teardown`.
 
 6. **Files on disk.** `Study#data_dir` and `public/single_cell/data/<url_safe_name>` are derived from study names; factories add `SecureRandom.alphanumeric(5)` to names, so collisions are unlikely but not impossible for hand-named studies (`"Test Study #{@random_seed}"` is per-process-unique because `@random_seed` is a UUID). Add the worker id to factory name prefixes to be safe. Uploaded fixture files are read from `test/test_data` (read-only), fine.
 
@@ -264,9 +264,15 @@ Under processes, `RestClient::Request.stub :execute` only affects the process th
 
 ## 7. CI workflow changes
 
-> **Implemented so far:** `TEST_WORKERS: 4` and `TEST_CACHE_SIZE_MB: 256` are set on the test step of `.github/workflows/run-all-tests.yml` and forwarded into the test container by `bin/boot_docker`; log artifacts now use globs (`log/test*.log`, `log/delayed_job.test*.log`) to include per-worker logs. The `Run-All-Tests` **concurrency group is intentionally kept** (item 2 below remains a separate decision). Items 1, 3 and 4 are not done. **Prerequisite:** the test user on the CI MongoDB instance needs `readWrite` + `dbAdmin` on per-worker databases `-0` through `-3`.
+> **Implemented so far:**
+> - `TEST_WORKERS`, `TEST_CACHE_SIZE_MB`, `TEST_GROUP` and `TEST_DB_OFFSET` are set on the test step in `.github/workflows/run-all-tests.yml` and forwarded into the test container by `bin/boot_docker`. Log artifacts use globs (`log/test*.log`, `log/delayed_job.test*.log`) to include per-worker logs.
+> - **Two concurrent jobs** in the same workflow: `Run-All-Tests` (4 workers; all Rails tests except the long-running ones, plus the JS tests) and `Long-Running-Integration` (3 workers; `StudyValidationTest`, `StudyCreationTest`, `FireCloudClientTest`). The split is defined by `LONG_RUNNING_TESTS` in `bin/run_tests.sh` (`-g long|standard` or `TEST_GROUP`; unset runs everything as before). Each job has its own concurrency group (`Run-All-Tests`, `Long-Running-Integration`, both kept); the existing group was not removed.
+> - Because the jobs run at the same time against **one MongoDB instance and one Terra namespace**, they are isolated from each other: `Run-All-Tests` uses databases `-0` to `-3`, and `Long-Running-Integration` uses `-4` to `-6` (`TEST_DB_OFFSET=4`); the long job has its own firewall rule name and artifact name; and the namespace-wide orphaned-workspace cleanup is restricted (see below).
+> - **Prerequisite:** the test user on the CI MongoDB instance needs `readWrite` + `dbAdmin` on per-worker databases `-0` through `-6`.
+> - **Orphaned workspace cleanup:** it runs **once, at the start of `Run-All-Tests`** (after the base database purge), never at the end and never in `Long-Running-Integration`. It finds orphans by looking for workspaces with no `Study` in the current database, which cannot see studies in other runs' per-worker databases, so grouped runs pass `min_age` (`ORPHAN_MIN_AGE_HOURS`, default 3) to `StudyCleanupTools.delete_all_orphaned_workspaces` and only delete workspaces created at least that long ago. In-flight workspaces from the sibling job or from other workflow runs are far younger. Workspaces without a parseable creation date are never deleted when `min_age` is set. Ungrouped runs (no `TEST_GROUP`) behave as before.
+> - Not done: items 2 to 4 below (relaxing the concurrency lock, runner sizing, building the image once).
 
-1. **Split into jobs that run concurrently:** (a) `yarn ui-test` (JS), (b) Rails unit/model/controller tests (parallel processes), (c) Rails external integration tests (study creation, FireCloud, etc.; slow, real services). Gate merges on all.
+1. **Split into jobs that run concurrently** *(partly done: see the note above; the JS tests stay in `Run-All-Tests`)*: (a) `yarn ui-test` (JS), (b) Rails unit/model/controller tests (parallel processes), (c) Rails external integration tests (study creation, FireCloud, etc.; slow, real services). Gate merges on all.
 2. **Revisit `concurrency: group: Run-All-Tests`.** It exists because all runs share one Mongo DB and Terra namespace. With a per-run DB name (e.g. `<test_db>-${{ github.run_id }}-${{ worker }}`) the group could be relaxed or per-PR (`cancel-in-progress: true` for superseded pushes). Workspace names already carry random suffixes. **This could be a larger saving than test parallelism itself** if CI queues are long; it needs a decision on shared-resource safety (Terra quotas, Mongo capacity).
 3. **Runner sizing.** More cores/RAM (larger GitHub runner or self-hosted) to match worker count.
 4. **Docker image build** and `assets:precompile` are done once, before forking. Keep it that way; workers must not each compile assets.
@@ -296,7 +302,7 @@ Under processes, `RestClient::Request.stub :execute` only affects the process th
 | Delayed::Job/ingest writes to wrong DB | Medium | Env-var-driven DB name for every process; add the per-worker DJ smoke test |
 | Terra/Batch rate limits or quotas | Medium | Start with 2-4 workers; put external tests in own job |
 | Memory pressure on runner | Medium | Cap `memory_store`, size runner, limit workers |
-| Orphaned DBs/workspaces after crashed runs | Medium | Pre-run drop of `<test_db>-*`; run orphan-workspace cleanup once up front |
+| Orphaned DBs/workspaces after crashed runs | Medium | Workers drop their own database at startup; orphaned workspaces are cleaned at the start of `Run-All-Tests`, only if older than `ORPHAN_MIN_AGE_HOURS` (§7), so recent orphans wait for a later run |
 | `before(:all)` duplicated across workers inflates time | Medium | Class-level distribution (§5.4.1a) |
 
 ---
