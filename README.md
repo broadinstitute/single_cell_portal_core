@@ -393,6 +393,22 @@ running this command, simply retry until it succeeds, as it usually only takes o
 
 ## TESTS
 
+### FRONTEND TESTS
+Javascript tests can be run via `yarn` with the following commands from the project root directory:
+
+```
+yarn install
+yarn ui-test
+```
+
+Individual test suites can also be run:
+
+```
+yarn test test/js/lib/validate-file-content.test.js
+```
+
+Coverage statistics will be reported along with test results.
+
 ### UNIT & INTEGRATION TESTS
 There is a unit & integration test framework for the Single Cell Portal that is run using the built-in test Rails
 harness, which uses [Test::Unit](https://github.com/test-unit/test-unit) and [minitest-rails](https://github.com/blowmage/minitest-rails).
@@ -444,6 +460,32 @@ It is also possible to pass a fully-qualified single-quoted name to run only a s
 run only the test called `'test_workspaces'` in `test/integration/fire_cloud_client_test.rb`
 
     bin/boot_docker -e test -t test/integration/fire_cloud_client_test.rb -R 'test_workspaces' (... rest of parameters)
+
+### PARALLEL TESTING
+
+Tests can also be run in parallel for improved runtimes.  This is done by default in pull requests via a Github action which 
+additionally splits tests into 3 separate jobs (all configured in the `.github/run-all-tests.yml` workflow):
+
+* `JS-Tests`: React and JS frontend tests run via `yarn ui-test`
+* `Long-Running-Integration`: 3 Rails-based integration tests, covering Terra API and `scp-ingest-pipeline` integration
+* `Run-All-Tests`: remaining Rails-based unit & integration tests
+
+Any of the aforementioned test commands can be prepended with the following arguments to run in parallel:
+
+    TEST_WORKERS=n PARALLEL_WORKERS=n TEST_CACHE_SIZE_MB=<size_mb> [test command...]
+
+* **TEST_WORKERS** Number of parallel processes to split tests across
+* **PARELLEL_WORKERS** Threshold for number of tests for parallelizatin (Rails default is 50, so lowering this ensure parallel execution)
+* **TEST_CACHE_SIZE_MB** Size in MB for each worker cache (since the test env uses the `:memory_store` cache option)
+
+This will start all the necessary services and configure the tests to run in parallel.  Each worker will have an isolated database 
+schema so that transactions do not collide with eachother.  Timing information as well as worker utilization will be printed at the 
+end of test runs for better insights.
+
+**NOTE**: The `single_cell` user in your test schema in MongoDB will need to be updated to have both the `readWrite` and `dbAdmin` 
+roles for the new test schemas so that it can authenticate and perform normal operations.  This can be done directly in the Mongo 
+shell once you have authenticated into and loaded the test database.  See `db/mongo-test-db-user-roles.js` for information on how 
+to grant the correct roles for the additional schemas.
 
 ## GOOGLE DEPLOYMENT
 
