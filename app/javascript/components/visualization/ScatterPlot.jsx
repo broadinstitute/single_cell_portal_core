@@ -590,7 +590,8 @@ function RawScatterPlot({
     jqScatterGraph.on('plotly_selected', plotPointsSelected)
     return () => {
       jqScatterGraph.off('plotly_selected')
-      Plotly.purge(graphElementId)
+      // element may already be removed from the DOM when cleanup runs (React 18)
+      if (document.getElementById(graphElementId)) {Plotly.purge(graphElementId)}
     }
   }, [])
 

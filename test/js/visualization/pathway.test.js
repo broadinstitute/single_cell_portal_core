@@ -38,6 +38,7 @@ describe('Pathway expression overlay library', () => {
       geneCache: {
         interestingNames
       },
+      getPathwayOntologies() { return '' },
       drawPathway() {
         document.dispatchEvent(new Event('ideogramDrawPathway'))
       }
