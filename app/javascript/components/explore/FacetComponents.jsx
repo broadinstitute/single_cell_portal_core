@@ -108,6 +108,8 @@ function includesSortIconClass(domClasses) {
   return (
     domClasses.includes('fa-sort-alpha-down') ||
     domClasses.includes('fa-sort-amount-down') ||
+    domClasses.includes('fa-arrow-down-a-z') ||
+    domClasses.includes('fa-arrow-down-wide-short') ||
     domClasses.includes('sort-filters')
   )
 }
