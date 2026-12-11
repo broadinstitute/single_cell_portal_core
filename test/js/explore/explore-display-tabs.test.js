@@ -30,7 +30,7 @@ jest.mock('lib/plot', () => {
 })
 
 import React from 'react'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, act } from '@testing-library/react'
 import * as UserProvider from '~/providers/UserProvider'
 import ExploreDisplayTabs, {
   getEnabledTabs, handleClusterSwitchForFiltering, getSubsampleThreshold
@@ -484,14 +484,16 @@ describe('explore tabs are activated based on study info and parameters', () => 
       'tab': 'genome'
     }
 
-    render((
+    await act(async () => {
+      render((
       <ExploreDisplayTabs
         studyAccession={'SCP123'}
         exploreParams={newExplore}
         exploreParamsWithDefaults={newExplore}
         exploreInfo={exploreInfoIgv}
       />
-    ))
+      ))
+    })
 
     expect(screen.getByTestId('cell-filtering-button')).toHaveTextContent('Filter plotted cells')
   })
@@ -515,14 +517,16 @@ describe('explore tabs are activated based on study info and parameters', () => 
       'tab': 'scatter',
       'facets': ''
     }
-    render((
+    await act(async () => {
+      render((
       <ExploreDisplayTabs
         studyAccession={'SCP123'}
         exploreParams={newExplore}
         exploreParamsWithDefaults={newExplore}
         exploreInfo={exploreInfoDe}
       />
-    ))
+      ))
+    })
     expect(screen.getByTestId('cell-filtering-button')).toHaveTextContent('Filter plotted cells')
   })
 

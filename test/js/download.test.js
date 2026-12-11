@@ -2,9 +2,8 @@
 // ESLint unexpectedly converts use `done` in `it` to a Promise, so disable it
 
 import React from 'react'
-import { render, fireEvent, screen } from '@testing-library/react'
+import { render, fireEvent, screen, act } from '@testing-library/react'
 import '@testing-library/jest-dom'
-// import { act } from 'react-dom/test-utils';
 
 const fetch = require('node-fetch')
 
@@ -66,7 +65,9 @@ describe('Download components for faceted search', () => {
     ))
     const button = container.querySelector('#download-button')
     expect(button.disabled).toEqual(false)
-    fireEvent.click(button)
+    await act(async () => {
+      fireEvent.click(button)
+    })
     // bootstrap puts
     expect(screen.getAllByRole('dialog')).toHaveLength(2)
   })

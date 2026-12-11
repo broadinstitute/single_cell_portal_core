@@ -427,6 +427,7 @@ export function CellFilteringPanel({
           const domClasses = Array.from(event.target.classList)
           if (
             domClasses.includes('fa-undo') ||
+            domClasses.includes('fa-arrow-rotate-left') ||
             domClasses.length === 0
           ) {
             // Don't toggle facet collapse on "Reset filters" button click

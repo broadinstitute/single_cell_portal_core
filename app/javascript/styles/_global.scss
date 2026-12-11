@@ -778,7 +778,8 @@ ul.pager li.dimmed {
 .notification-banner {
   padding: 5px;
   background: $warning-background-color;
-  .fa-exclamation-triangle {
+  .fa-exclamation-triangle,
+  .fa-triangle-exclamation {
     color: $warning-icon-color;
   }
   #close-notification-banner {
