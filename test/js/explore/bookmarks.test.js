@@ -5,7 +5,7 @@
 
 import * as Reach from '@reach/router'
 import React from 'react'
-import { render, fireEvent, screen } from '@testing-library/react'
+import { render, fireEvent, screen, waitFor } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import * as UserProvider from '~/providers/UserProvider'
 import BookmarkManager from 'components/bookmarks/BookmarkManager'
@@ -67,8 +67,10 @@ describe('Bookmarks manager', () => {
     fireEvent.click(bookmarkManager)
     const allBookarks = await screen.getByText('All bookmarks')
     fireEvent.click(allBookarks)
-    const modal = await screen.getByTestId('bookmarks-list-modal')
+    const modal = await screen.findByTestId('bookmarks-list-modal')
     expect(modal).toBeVisible()
-    expect(modal.querySelectorAll('.bookmarks-list-item').length).toBe(1)
+    await waitFor(() => {
+      expect(modal.querySelectorAll('.bookmarks-list-item').length).toBe(1)
+    })
   })
 })

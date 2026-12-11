@@ -1,7 +1,7 @@
 import React from 'react'
 import _cloneDeep from 'lodash/cloneDeep'
 import jquery from 'jquery'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import Plotly from 'plotly.js-dist'
 
@@ -183,6 +183,7 @@ describe('getNewContextMap correctly assigns contexts', () => {
     ))
 
     await screen.findByTestId('study-scatter-1')
+    await waitFor(() => expect(screen.getAllByText('130 cells')).toHaveLength(2))
     const plotTitles = screen.getAllByRole('heading')
 
     expect(plotTitles).toHaveLength(4)

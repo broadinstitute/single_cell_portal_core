@@ -26,11 +26,12 @@ describe('Results Export Test', () => {
   it('disables button when exporting', async () => {
     jest.spyOn(ScpApi, 'exportSearchResultsText').mockImplementation(params => {
       const response = "Exported data"
-      return Promise.resolve(response)
+      // keep export pending so the 'Exporting...' state remains observable
+      return new Promise(() => {})
     })
-    act(async () => {
-      render(<ResultsExport studySearchState={hasResults} />)
-      const exportButton = screen.getByTestId('export-search-results-tsv')
+    render(<ResultsExport studySearchState={hasResults} />)
+    const exportButton = screen.getByTestId('export-search-results-tsv')
+    await act(async () => {
       fireEvent.click(exportButton)
     })
     const exportingText = screen.getByText('Exporting...')

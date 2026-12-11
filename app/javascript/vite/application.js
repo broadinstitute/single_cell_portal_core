@@ -1,5 +1,5 @@
 import React from 'react'
-import ReactDOM from 'react-dom'
+import { createRoot } from 'react-dom/client'
 import morpheus from 'morpheus-app'
 import { Spinner } from 'spin.js'
 
@@ -96,9 +96,10 @@ function renderComponent(target, componentName, props) {
   if (typeof target === 'string' || target instanceof String) {
     targetEl = document.getElementById(target)
   }
-  ReactDOM.unmountComponentAtNode(targetEl)
-  ReactDOM.render(React.createElement(componentsToExport[componentName], props),
-    targetEl)
+  // unmount any prior root so each call mounts fresh, as the old unmount + render did
+  if (targetEl._reactRoot) {targetEl._reactRoot.unmount()}
+  targetEl._reactRoot = createRoot(targetEl)
+  targetEl._reactRoot.render(React.createElement(componentsToExport[componentName], props))
 }
 
 

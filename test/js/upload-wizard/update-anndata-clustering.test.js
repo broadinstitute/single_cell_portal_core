@@ -47,6 +47,26 @@ describe('it allows clustering updates on AnnData file', () => {
     // the test file has only one clustering so cannot delete it
     expect(screen.queryByTestId('file-delete')).toBeNull()
   })
+
+  it('removes only the unsaved additional clustering form when its X button is clicked', async () => {
+    const { container } = await renderWizardWithStudyOnClusteringStep({
+      featureFlags: { ingest_anndata_file: true }, studyInfo: ANNDATA_FILE_STUDY
+    })
+    fireEvent.click(screen.getByText('Clustering'))
+
+    const formCount = () => container.querySelectorAll('form').length
+    const initialFormCount = formCount()
+    expect(initialFormCount).toBeGreaterThan(0)
+
+    fireEvent.click(screen.getByTestId('add-file-button'))
+    expect(formCount()).toBe(initialFormCount + 1)
+
+    fireEvent.click(screen.getByLabelText('remove-additional-clustering'))
+
+    // regression: removing the new form used to empty all wizard forms
+    expect(formCount()).toBe(initialFormCount)
+    expect(screen.queryByLabelText('remove-additional-clustering')).toBeNull()
+  })
 })
 
 // TODO (SCP-5126)

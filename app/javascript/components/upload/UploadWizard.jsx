@@ -513,8 +513,10 @@ export function RawUploadWizard({ studyAccession, name }) {
   function deleteFileFromForm(fileId) {
     setFormState(prevFormState => {
       const newFormState = _cloneDeep(prevFormState)
-      if (isAnnDataExperience) {
-        // AnnData UX delete should empty all forms
+      const deletedFile = newFormState.files.find(f => f._id === fileId)
+      if (isAnnDataExperience && deletedFile?.file_type === 'AnnData') {
+        // deleting the AnnData file itself should empty all forms, but removing a
+        // single fragment (e.g. an unsaved additional clustering) should not
         newFormState.files = []
       } else {
         newFormState.files = newFormState.files.filter(f => f._id != fileId)
