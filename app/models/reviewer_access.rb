@@ -34,34 +34,6 @@ class ReviewerAccess
     uuid.present? && uuid.match?(UUID_V4_REGEX)
   end
 
-  # determine if the access_code and pin are valid
-  def authenticate?(access_code_value, pin_value)
-    begin
-      fixed_length_secure_compare(access_code, access_code_value) &&
-        authenticate_pin?(pin_value)
-    rescue ArgumentError
-      false
-    end
-  end
-
-  # determine if the access_code is valid
-  def authenticate_access_code?(access_code_value)
-    begin
-      fixed_length_secure_compare(access_code, access_code_value)
-    rescue ArgumentError
-      false
-    end
-  end
-
-  # determine if the pin is valid
-  def authenticate_pin?(pin_value)
-    begin
-      fixed_length_secure_compare(pin, sanitize_pin(pin_value))
-    rescue ArgumentError
-      false
-    end
-  end
-
   # determine if user-supplied pin is valid
   def authenticate_pin?(pin_value)
     begin
