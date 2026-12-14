@@ -8,7 +8,7 @@ describe('<KeywordSearch/> rendering>', () => {
   it('should render </KeywordSearch> elements', () => {
     const { container } = render(<KeywordSearch/>)
     expect(container.getElementsByClassName('study-keyword-search')).toHaveLength(1)
-    expect(container.getElementsByClassName('fa-search')).toHaveLength(1)
+    expect(container.getElementsByClassName('fa-magnifying-glass')).toHaveLength(1)
   })
 
   it('should show the clear button after text is entered', () => {
@@ -17,9 +17,9 @@ describe('<KeywordSearch/> rendering>', () => {
         <KeywordSearch/>
       </PropsStudySearchProvider>
     )
-    expect(container.getElementsByClassName('fa-times')).toHaveLength(0)
+    expect(container.getElementsByClassName('fa-xmark')).toHaveLength(0)
     const input = container.querySelector('input[name="keywordText"]')
     fireEvent.change(input, { target: { value: 'test123' } })
-    expect(container.getElementsByClassName('fa-times')).toHaveLength(1)
+    expect(container.getElementsByClassName('fa-xmark')).toHaveLength(1)
   })
 })

@@ -8,7 +8,6 @@ import { UserContext } from 'providers/UserProvider'
 import { RawUploadWizard } from 'components/upload/UploadWizard'
 import * as ScpApi from 'lib/scp-api'
 import { EMPTY_STUDY, GENERIC_EXPLORE_INFO } from './file-info-responses'
-import ClusteringStep from '~/components/upload/ClusteringStep'
 
 /** gets a pointer to the react-select node based on label text
  * This is non-trivial since our labels contain the select,
@@ -81,9 +80,7 @@ export async function renderWizardWithStudyOnClusteringStep({
     <UserContext.Provider value={{ featureFlagsWithDefaults: featureFlags }}>
       <ReactNotifications/>
       <MockRouter initialSearch={initialSearch}>
-        <RawUploadWizard studyAccession={studyAccession} name={studyName}>
-          <ClusteringStep></ClusteringStep>
-        </RawUploadWizard>
+        <RawUploadWizard studyAccession={studyAccession} name={studyName}/>
       </MockRouter>
     </UserContext.Provider>)
   await waitForElementToBeRemoved(() => screen.getByTestId('upload-wizard-spinner'))

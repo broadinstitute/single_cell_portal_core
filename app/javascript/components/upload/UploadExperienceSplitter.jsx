@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 
 import { withErrorBoundary } from '~/lib/ErrorBoundary'
 import { navigate } from '@reach/router'
@@ -8,9 +8,11 @@ function RawUploadExperienceSplitter({
   setIsAnnDataExperience, setOverrideExperienceMode
 }) {
   const splitterPath = '?tab=fileuploadchoice'
-  if (window.location.search !== splitterPath) {
-    navigate(splitterPath)
-  }
+  useEffect(() => {
+    if (window.location.search !== splitterPath) {
+      navigate(splitterPath)
+    }
+  }, [])
 
 
   return <div className="top-margin margin-left">

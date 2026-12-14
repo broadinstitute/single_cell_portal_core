@@ -15,7 +15,7 @@ import _cloneDeep from 'lodash/cloneDeep'
 describe('Bookmarks manager', () => {
   const bookmarks = [
     {
-      'id' : '65c5571794ec8f2b83bb7640',
+      '_id': '65c5571794ec8f2b83bb7640',
       'name': 'tSNE',
       'path': '/single_cell/study/SCP1234?cluster=tSNE&annotation=louvain--group--study&subsample=all',
       'description': 'Default annotation'
