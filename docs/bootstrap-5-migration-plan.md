@@ -38,18 +38,20 @@ Optional, separate or folded into PRs 2–5: extract repeated markup (panel, lab
 ### PR 0: Prep
 - `test/visual/` Playwright setup: `save-auth.js`, `pages.js` (~25 pages × desktop 1440 and tablet 768), `screenshots.spec.js`; `yarn visual`; Jest ignores `test/visual`.
 - Capture the `before-bs3` baseline.
-- Replace the 4 Glyphicon usages with Font Awesome.
-- Audit to confirm: Vite vs Sprockets script load order in the layout, `data-remote` modals (removed in BS5), JS that toggles `.in`/`.active`, `li.active` tab markup.
+- Replace the Glyphicon usages with Font Awesome (done: 2 refresh buttons; the only remaining references are in the minified Morpheus bundle and the unused font files, removed in 1b/6).
+- Audit of load order, `data-remote`, `.in`/`.active` toggling, and tab markup: done, see "Audit findings" below.
 
 ### PR 1a: Change delivery only
-- Remove the `bootstrap-sass` git gem; load Bootstrap 3.4.1 from npm via Vite.
-- Proves the Sass compile path, jQuery-before-Bootstrap load order, CSP, and the Docker build with no visual change. Verify against the PR 0 screenshots.
+- Remove the `bootstrap-sass` git gem; add the `bootstrap-sass` npm package (same Bootstrap 3.4.1 sources, so the output is identical) and keep delivery **through Sprockets**, using the `node_modules` asset path that already exists in `config/initializers/assets.rb`. Bootstrap JS must stay a synchronous Sprockets script (see audit finding 1); moving it to Vite would break inline view scripts. Skip the Glyphicon partial and font path, since nothing uses Glyphicons any more.
+- Proves the Sass compile path, jQuery-before-Bootstrap load order, CSP, and the Docker build (`yarn install` runs in the image; `assets:precompile` runs at container start) with no visual change. Verify with `compare.js before-bs3 after-1a`.
+- Note this revises the earlier "via Vite" idea: moving CSS compilation to Vite happens in 1b, when Dart Sass becomes necessary.
 
 ### PR 1b: The flip (largest, riskiest)
-- Install `bootstrap@^5.3` (verify the latest 5.3.x at start) and `@popperjs/core`. jQuery stays loaded, so `$(el).modal()` and `shown.bs.modal` events keep working.
-- Add `_bs3-compat.scss` shim aliasing removed classes: `col-xs-*`, `col-*-offset-*`, `panel*`, `well`, `label-*`, `pull-*`, `btn-default`, `help-block`, `form-group`, `table-condensed`, `text-left`/`text-right`, `hidden`, `navbar-inverse`, `.in` → `.show`.
+- Install `bootstrap@^5.3` (verify the latest 5.3.x at start) and `@popperjs/core`. Load the Bootstrap 5 **bundle** JS through Sprockets after jQuery, so the jQuery plugins (`$(el).modal()`, `.tooltip()`) register and `shown.bs.modal` events keep working. Compile the Bootstrap 5 CSS with Dart Sass via Vite; Vite CSS loads after the Sprockets CSS (datatables, morpheus, slick, animate), so check cascade order against the screenshots.
+- Add `_bs3-compat.scss` shim aliasing removed classes: `col-xs-*`, `col-*-offset-*`, `panel*`, `well`, `label-*`, `pull-*`, `btn-default`, `help-block`, `form-group`, `table-condensed`, `text-left`/`text-right`, `hidden`, `btn-block`, `btn-xs`, `navbar-inverse`, `.in` → `.show`.
 - Mechanical `data-*` → `data-bs-*` rewrite across views and JS.
-- Replace plugins: `dataTables.bootstrap5`, a wizard replacement, `bootstrap-select` 1.14+, a Bootstrap 5 `will_paginate` renderer.
+- Replace plugins: `dataTables.bootstrap5` (DataTables used in ~4 admin/billing/report views), a Bootstrap 5 `will_paginate` renderer (2 views). `jquery.bootstrap.wizard` and `bootstrap-select` appear to be unused (see audit finding 8): delete rather than port, after confirming with screenshots.
+- Rename `tooltip('destroy')` → `dispose`, and update the two `.tooltip.fade.top.in` selectors to the Bootstrap 5 classes.
 - Upgrade `react-bootstrap` to 2.x in all ~36 files (`Panel` → `Card`/`Accordion`, `Popover`/`OverlayTrigger` API, `variant="default"` → `secondary`, import paths); update Jest tests.
 - Silence Dart Sass `@import` deprecation warnings in the Vite config (Bootstrap 5.3 still uses `@import`).
 - Hand-fix what the shim can't cover: tab/dropdown/input-group structure, modal close buttons, JS behavior.
@@ -84,3 +86,16 @@ PR 0: 2–3 days · PR 1a: 1–2 days · PR 1b: 1–2 weeks · PRs 2–5: 2–4 
 - Pipeline problems may appear only in the Docker build or production precompile (relevant to PR 1a).
 - Bootstrap 6 may be in development; confirm the target version at the start of PR 1a.
 - Sass `@import` deprecation warnings under Dart Sass 1.77+.
+
+## Audit findings (Dec 2026, excluding sync views, minified and vendored files)
+
+1. **Load order.** `application.html.erb` loads Sprockets `application.js` synchronously in `<head>` (jQuery, jquery_ujs, DataTables, `bootstrap-sprockets`), then the Vite entry as a deferred module. Inline view scripts use `$` and Bootstrap plugins at parse time, so Bootstrap JS cannot move into Vite. Sprockets already has `node_modules` on its asset path. CSS: Bootstrap is compiled by Sprockets before the Vite CSS today.
+2. **`data-remote` modals: none.** The 40 `remote: true` hits are Rails UJS, unrelated to Bootstrap 3's modal remote loading (removed in 5).
+3. **`.in` class handling is minimal.** No `hasClass/addClass('in')` calls. Only `_explore.scss:110` (`.panel-collapse.in`) and two selectors that remove stuck tooltips (`.tooltip.fade.top.in` in `DifferentialExpressionPanel.jsx:539` and `vite/application.js:40`) need updating to `.show`.
+4. **Tabs.** 5 ERB files use `<li class="active"><a data-toggle="tab">` (`site/_study_tabs_nav`, `site/_study_settings_form`, `profiles/show`, `admin_configurations/index`, `ab_tests/_ab_test_form`), plus `application.js:692` (`.tab('show')`) and `li.active` selectors in `_global`, `_uploadWizard`, `_forms`, `_explore` SCSS. Bootstrap 5 puts `.active` on the `a.nav-link`, and its markup needs `nav-item`/`nav-link`. React tabs in `PlotTabs.jsx` also use `nav-tabs`.
+5. **Tooltips and popovers are the biggest JS surface.** A global delegated init at `application.js:239`, hover popovers at `application.js:305`, 103 `data-toggle="tooltip|popover"`, 46 `data-original-title`, 18 `data-content/trigger/html`, 31 `data-placement`, 23 `.tooltip(`/`.popover(` calls, and one `tooltip('destroy')` (`studies/_initialize_expression_form`, now `dispose`). Bootstrap 5's sanitizer also affects `html: true` popovers.
+6. **Modals and events.** 28 `.modal(` calls in 22 files (1 with an options object, in `admin_configurations/index`). The 14 `*.bs.*` event handlers, mostly `shown`/`hidden.bs.modal`, keep working under jQuery.
+7. **Removed Bootstrap 3 APIs: none used.** No `.button('loading')`, affix, scrollspy, or carousel. `jquery-ui` is only in `package.json` (no code uses it), so there is no `$.fn.tooltip` clash.
+8. **Likely dead code.** No calls to `bootstrapWizard` and no `selectpicker` usage outside the vendored files, so `jquery.bootstrap.wizard.js` and `bootstrap-select.min.css` are probably removable. (Morpheus bundles its own copies.)
+9. **Class-change surface (files / hits):** `form-group` 85/222, `panel*` 34/178, `btn-xs` + `btn-block` 25/88 (46 and 42), `badge` 25/74, `col-xs-*` 33/63, `well` 31/50, `help-block` 25/39, `btn-default` 24/39, `label-*` 20/38, `pull-left/right` 19/26, `table-condensed` 15/19, `.close` buttons 13/17, `col-*-offset/push/pull` 12/19, `text-left/right` 8/11, `sr-only` 4/14, `form-inline` 5/6, `input-group-addon/btn` 3/3, `dropdown-menu-right/divider` 3/8, `navbar-*` BS3-only 3/8, `caret` 1/2.
+10. **Library dependencies of Bootstrap 3 markup:** `will_paginate` renderer in 2 views (`user_annotations/index`, `admin_configurations/index`); DataTables in `billing_projects/*` and `reports/index`.
