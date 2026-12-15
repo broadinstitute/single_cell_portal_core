@@ -478,8 +478,8 @@ export default function ExploreDisplayPanelManager({
                           disabled="disabled"
                           className={`btn btn-primary`}
                           data-testid="cell-filtering-button"
-                          data-toggle="tooltip"
-                          data-original-title={`Cell filtering cannot be displayed for this selection: ${filterErrorText}.`}
+                          data-bs-toggle="tooltip"
+                          data-bs-title={`Cell filtering cannot be displayed for this selection: ${filterErrorText}.`}
                         >Filtering unavailable</button>
                       </div>
                     </div>
@@ -493,8 +493,8 @@ export default function ExploreDisplayPanelManager({
                           disabled="disabled"
                           className={`btn btn-primary`}
                           data-testid="cell-filtering-button-disabled"
-                          data-toggle="tooltip"
-                          data-original-title={`Cell filtering cannot be applied in this context (only scatter or distribution tabs) - visible plots are unfiltered`}
+                          data-bs-toggle="tooltip"
+                          data-bs-title={`Cell filtering cannot be applied in this context (only scatter or distribution tabs) - visible plots are unfiltered`}
                         >Filtering unavailable</button>
                       </div>
                     </div>
@@ -541,7 +541,7 @@ export default function ExploreDisplayPanelManager({
                   <FontAwesomeIcon icon={faUndo}/> Reset view</button>
                 <button onClick={copyLink}
                   className="action action-with-bg"
-                  data-toggle="tooltip"
+                  data-bs-toggle="tooltip"
                   title="Copy a link to this visualization to the clipboard">
                   <FontAwesomeIcon icon={faLink}/> Get link</button>
                 {exploreInfo?.bookmarks &&

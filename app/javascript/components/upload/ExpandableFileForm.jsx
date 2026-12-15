@@ -1,11 +1,11 @@
 import React, { useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faChevronDown, faChevronUp, faTimes } from '@fortawesome/free-solid-svg-icons'
-import Modal from 'react-bootstrap/lib/Modal'
+import Modal from 'react-bootstrap/Modal'
 import { Popover, OverlayTrigger } from 'react-bootstrap'
 import LoadingSpinner from '~/lib/LoadingSpinner'
 import FileUploadControl from './FileUploadControl'
-import Button from 'react-bootstrap/lib/Button'
+import Button from 'react-bootstrap/Button'
 
 /** renders its children inside an expandable form with a header for file selection */
 export default function ExpandableFileForm({
@@ -130,7 +130,7 @@ export function SaveDeleteButtons({
     />
   // if it is AnnDataExperience and is a fresh unparsed clustering allow "x"-ing out
   } else if (isAnnDataExperience && file.status === 'new') {
-    deleteButtonToShow = <Button className="terra-secondary-btn"
+    deleteButtonToShow = <Button variant='default' className="terra-secondary-btn"
       type='button'
       onClick={() => deleteFile(file)} aria-label='remove-additional-clustering' >
       <FontAwesomeIcon icon={faTimes} />
@@ -234,16 +234,16 @@ function SaveButton({ file, saveFile, allFiles, validationMessages = {}, isAnnDa
 
   // if saving is disabled, wrap the disabled button in a popover that will show the errors
   if (saveDisabled && validationMessageKeys.length > 0) {
-    const validationPopup = <Popover id={`save-invalid-${file._id}`} className="tooltip-wide">
+    const validationPopup = <Popover id={`save-invalid-${file._id}`} className="tooltip-wide"><Popover.Body>
       {Object.keys(validationMessages).map(key => <div key={key}>{validationMessages[key]}</div>)}
-    </Popover>
+    </Popover.Body></Popover>
     saveButton = <OverlayTrigger trigger={['hover', 'focus']} rootClose placement="left" overlay={validationPopup}>
       <div>{saveButton}</div>
     </OverlayTrigger>
   } else if (useMainSaveButton) { // for AnnData UX, force user to click save in AnnData tab to prevent saving fragments as undefined files
-    const mainSavePopup = <Popover id={`save-invalid-${file._id}`} className="tooltip-wide">
+    const mainSavePopup = <Popover id={`save-invalid-${file._id}`} className="tooltip-wide"><Popover.Body>
       {<div key='use-main-save'>Please use save button in AnnData tab</div>}
-    </Popover>
+    </Popover.Body></Popover>
     saveButton = <OverlayTrigger trigger={['hover', 'focus']} rootClose placement="left" overlay={mainSavePopup}>
       <div>{saveButton}</div>
     </OverlayTrigger>
@@ -313,10 +313,10 @@ function getIsUploadEnabled(isAnnDataExperience, file) {
   return !((isClustering || isExpressionMatrix) && isAnnDataExperience)
 }
 
-const parsingPopup = <Popover id="parsing-tooltip" className="tooltip-wide">
+const parsingPopup = <Popover id="parsing-tooltip" className="tooltip-wide"><Popover.Body>
   <div>This file is currently being parsed on the server.  <br />
     You will receive an email when the parse is complete (typically within 5-30 minutes, depending on file size). <br />
     You can continue to upload other files during this time. <br />
     You cannot delete files while they are being parsed.
   </div>
-</Popover>
+</Popover.Body></Popover>

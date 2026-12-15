@@ -39,10 +39,10 @@ export default function ConsensusSelector({
 }
 
 const consensusPopover = (
-  <Popover id="consensus-by-genes-helptext">
+  <Popover id="consensus-by-genes-helptext"><Popover.Body>
     Selecting one of the &quot;violin&quot; options will combine expression scores of multiple genes
     for each cell using the selected metric.
-  </Popover>
+  </Popover.Body></Popover>
 )
 
 
@@ -79,9 +79,9 @@ export function ExploreConsensusSelector({
 }
 
 const exploreConsensusPopover = (
-  <Popover id="consensus-by-genes-helptext">
+  <Popover id="consensus-by-genes-helptext"><Popover.Body>
     Selecting mean or median will combine expression scores of multiple genes
     for each cell using the selected metric, and allow scatter and violin plot visualization.
-  </Popover>
+  </Popover.Body></Popover>
 )
 

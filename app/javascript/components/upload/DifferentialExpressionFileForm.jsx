@@ -296,8 +296,8 @@ export default function DifferentialExpressionFileForm({
           <label className="labeled-select">Group header
             <span
               className="info-icon"
-              data-toggle="tooltip"
-              data-original-title='Column header that specifies the group of cells of interest for DE comparison.'
+              data-bs-toggle="tooltip"
+              data-bs-title='Column header that specifies the group of cells of interest for DE comparison.'
             >
               <FontAwesomeIcon icon={faInfoCircle}/>
             </span>
@@ -316,8 +316,8 @@ export default function DifferentialExpressionFileForm({
           <label className="labeled-select">Comparison group header
             <span
               className="info-icon"
-              data-toggle="tooltip"
-              data-original-title='Column header that specifies another group of cells to use in comparisons.  Leave as "N/A" if your DE file only has one-vs-rest comparisons.'
+              data-bs-toggle="tooltip"
+              data-bs-title='Column header that specifies another group of cells to use in comparisons.  Leave as "N/A" if your DE file only has one-vs-rest comparisons.'
             >
               <FontAwesomeIcon icon={faInfoCircle}/>
             </span>

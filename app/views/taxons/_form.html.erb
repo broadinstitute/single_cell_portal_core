@@ -29,7 +29,7 @@
       <%= f.text_field :aliases, class: 'form-control' %>
     </div>
     <div class="col-sm-2">
-      <%= f.label :restricted, "Restricted? <i class='fas fa-question-circle' data-toggle='tooltip' title='Prevent adding
+      <%= f.label :restricted, "Restricted? <i class='fas fa-question-circle' data-bs-toggle='tooltip' title='Prevent adding
       primary sequence data to the portal from this species?'></i>".html_safe %>
       <%= f.select :restricted, options_for_select([['Yes', true],['No', false]], taxon.restricted), {}, class: 'form-control' %>
     </div>

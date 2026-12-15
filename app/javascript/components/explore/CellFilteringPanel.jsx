@@ -128,8 +128,8 @@ function getQuantitiesTooltip(baselineCount, passedCount, hasNondefaultSelection
     tooltipContent = 'All cells passed'.replace(/ /g, '&nbsp;')
   }
   const quantitiesTooltip = {
-    'data-original-title': tooltipContent,
-    'data-html': true,
+    'data-bs-title': tooltipContent,
+    'data-bs-html': true,
     ...tooltipAttrs
   }
 
@@ -440,7 +440,7 @@ export function CellFilteringPanel({
           className="filter-section-name"
           style={{ 'fontWeight': 'bold' }}
           {...tooltipAttrs}
-          data-original-title="Use checkboxes to show or hide cells in plots.  Deselected values are
+          data-bs-title="Use checkboxes to show or hide cells in plots.  Deselected values are
         assigned to the '--Filtered--' group. Hover over this legend entry to highlight."
         >Filter by</span>
         <FacetTools
@@ -522,7 +522,7 @@ export function CellFilteringPanel({
   const filterSectionHeightProp = `${filterSectionHeight}px`
 
   // Apply custom delay to tooltips added after initial pageload
-  if (window.$) {window.$('[data-toggle="tooltip"]').tooltip()}
+  if (window.$) {window.$('[data-bs-toggle="tooltip"]').tooltip()}
 
   const hasNondefaultSelection = getHasNondefaultSelection(selectionMap, facets)
 
@@ -533,7 +533,7 @@ export function CellFilteringPanel({
           <span
             className="cell-filtering-color-by"
             {...tooltipAttrs}
-            data-original-title="Color the plot by an annotation"
+            data-bs-title="Color the plot by an annotation"
           >
           Color by
           </span>

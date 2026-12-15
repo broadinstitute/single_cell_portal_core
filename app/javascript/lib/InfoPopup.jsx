@@ -19,9 +19,9 @@ export default function InfoPopup({
   id // needs to have a unique id for popover to render. if none is provided, a default unique string will be made
 }) {
   id = id || _uniqueId('help-popup-')
-  const popoverContent = <Popover id={id} className={className}>
+  const popoverContent = <Popover id={id} className={className}><Popover.Body>
     {content}
-  </Popover>
+  </Popover.Body></Popover>
   return <OverlayTrigger rootClose trigger={trigger} placement={placement} overlay={popoverContent}>
     <span className="log-click" data-analytics-name={dataAnalyticsName}>{target}</span>
   </OverlayTrigger>

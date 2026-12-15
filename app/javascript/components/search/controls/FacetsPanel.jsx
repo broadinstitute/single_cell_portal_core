@@ -1,7 +1,7 @@
 import React, { useContext, useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faQuestionCircle } from '@fortawesome/free-solid-svg-icons'
-import Modal from 'react-bootstrap/lib/Modal'
+import Modal from 'react-bootstrap/Modal'
 
 import { closeModal } from '~/components/search/controls/SearchPanel'
 import FacetControl from './FacetControl'
@@ -77,7 +77,7 @@ export default function FacetsPanel() {
         show={showSearchHelpModal}
         onHide={() => closeModal(setShowSearchHelpModal)}
         animation={false}
-        bsSize='large'>
+        size='lg'>
         <Modal.Body className="">
           { helpModalContent }
         </Modal.Body>

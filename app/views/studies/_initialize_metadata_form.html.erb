@@ -41,8 +41,8 @@
         <% if convention_required %>
 
           <a href="#/" style="color:#999" id="convention-decline-label-<%= f.object.id.to_s %>"
-             data-content="The convention is required.  If this is a problem for your study, please <a data-analytics-name='exemption-contact-us-link' href='<%= exemption_form %>'>contact us</a>."
-             data-toggle="popover"
+             data-bs-content="The convention is required.  If this is a problem for your study, please <a data-analytics-name='exemption-contact-us-link' href='<%= exemption_form %>'>contact us</a>."
+             data-bs-toggle="popover"
              data-analytics-name="convention-decline-label">
             <%= f.radio_button :use_metadata_convention, false, checked: false, disabled: true %>
             No
@@ -54,8 +54,8 @@
         <% end %>
       <% end %>
       &nbsp; &nbsp; <a href="#/" id="convention-decline-helplink-<%= f.object.id.to_s %>"
-        data-toggle="popover"
-        data-content="Please use this <a data-analytics-name='exemption-contact-us-link' href='<%= exemption_form %>'>contact form</a> so we can assist you with your metadata."
+        data-bs-toggle="popover"
+        data-bs-content="Please use this <a data-analytics-name='exemption-contact-us-link' href='<%= exemption_form %>'>contact form</a> so we can assist you with your metadata."
         data-analytics-name="convention-decline-helplink">
         Using conventional names is an issue for my study
       </a>
@@ -89,7 +89,7 @@
 				</div>
 				<div class="col-xs-6">
           <% if study_file.parsing? || study_file.upload_file_name.nil? %>
-            <%= link_to 'Delete', '#/', class: 'btn btn-block btn-danger disabled-delete', disabled: 'disabled', title: 'You must wait until the file has finished uploading & parsing before deleting', data: {toggle: 'tooltip'} %>
+            <%= link_to 'Delete', '#/', class: 'btn btn-block btn-danger disabled-delete', disabled: 'disabled', title: 'You must wait until the file has finished uploading & parsing before deleting', data: {bs_toggle: 'tooltip'} %>
           <% else %>
             <%= link_to 'Delete', delete_study_file_study_path(@study._id, study_file._id, target: '#metadata_form'), method: :delete, class: 'btn btn-block btn-danger delete-file', data: {remote: true} %>
           <% end %>

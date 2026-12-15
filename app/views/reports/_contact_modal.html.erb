@@ -16,12 +16,12 @@
           </div>
           <div class="form-group">
             <%= f.submit 'Send request', class: 'btn btn-lg btn-success', id: 'send-report-request' %>
-            <%= link_to 'Cancel', '#/', class: 'btn btn-lg btn-warning pull-right', data: {dismiss: 'modal'} %>
+            <%= link_to 'Cancel', '#/', class: 'btn btn-lg btn-warning pull-right', data: {bs_dismiss: 'modal'} %>
           </div>
         <% end %>
       </div>
       <div class="modal-footer">
-        <button class="close" aria-label='Close' data-dismiss="modal">×</button>
+        <button class="close" aria-label='Close' data-bs-dismiss="modal">×</button>
       </div>
     </div>
   </div>

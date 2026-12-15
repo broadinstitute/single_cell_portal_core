@@ -7,13 +7,13 @@
   <% else %>
       <% if study_file.generation && DownloadQuotaService.download_exceeds_quota?(current_user, study_file.upload_file_size) %>
         <span class="btn btn-sm btn-danger disabled-download"
-              data-content="This file exceeds your daily download quota of <%= number_to_human_size(@download_quota) %>.
+              data-bs-content="This file exceeds your daily download quota of <%= number_to_human_size(@download_quota) %>.
                             <%= DownloadQuotaService::QUOTA_HELP_EMAIL %>"
-              data-toggle="popover" data-placement="left"><i class="fas fa-times"></i> Exceeds Quota</span>
+              data-bs-toggle="popover" data-bs-placement="left"><i class="fas fa-times"></i> Exceeds Quota</span>
       <% elsif !study_file.generation %>
             <span class="label label-warning no-download-available"
                   title="You will be able to download this file once it has been uploaded to our remote data store.  Check back soon."
-                  data-toggle="tooltip"><i class="fas fa-ban"></i> Awaiting remote file</span>
+                  data-bs-toggle="tooltip"><i class="fas fa-ban"></i> Awaiting remote file</span>
       <% else %>
         <%= link_to "<span class='fas fa-download'></span> #{number_to_human_size(study_file.upload_file_size, prefix: :si)}".html_safe,
                   study_file.download_path, class: "btn btn-primary dl-link #{study_file.file_type_class}",

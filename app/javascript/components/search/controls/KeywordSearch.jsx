@@ -1,10 +1,10 @@
 import React, { useContext, useRef, useState } from 'react'
-import Button from 'react-bootstrap/lib/Button'
-import InputGroup from 'react-bootstrap/lib/InputGroup'
-import Form from 'react-bootstrap/lib/Form'
+import Button from 'react-bootstrap/Button'
+import InputGroup from 'react-bootstrap/InputGroup'
+import Form from 'react-bootstrap/Form'
 import { faQuestionCircle, faSearch, faTimes } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import Modal from 'react-bootstrap/lib/Modal'
+import Modal from 'react-bootstrap/Modal'
 
 import { SearchSelectionContext } from '~/providers/SearchSelectionProvider'
 import { closeModal } from '~/components/search/controls/SearchPanel'
@@ -84,12 +84,12 @@ export default function KeywordSearch({ keywordPrompt }) {
           placeholder={placeholder}
           name="keywordText"/>
         <div className="input-group-append">
-          <Button type='submit' aria-label='Search keywords'>
+          <Button variant='default' type='submit' aria-label='Search keywords'>
             <FontAwesomeIcon icon={faSearch} />
           </Button>
         </div>
         { showClear &&
-          <Button className="keyword-clear"
+          <Button variant='default' className="keyword-clear"
             type='button'
             onClick={handleClear} aria-label='Clear' >
             <FontAwesomeIcon icon={faTimes} />
@@ -99,7 +99,7 @@ export default function KeywordSearch({ keywordPrompt }) {
         show={showTextSearchHelpModal}
         onHide={() => closeModal(setTextShowSearchHelpModal)}
         animation={false}
-        bsSize='large'>
+        size='lg'>
         <Modal.Body className="">
           { textSearchModalContent }
         </Modal.Body>

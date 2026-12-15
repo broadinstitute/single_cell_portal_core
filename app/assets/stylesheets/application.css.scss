@@ -10,22 +10,24 @@
  * defined in the other CSS/SCSS files in this directory. It is generally better to create a new
  * file per style scope.
  *
- *= require dataTables/bootstrap/3/jquery.dataTables.bootstrap
  *= require jquery.fileupload
  *= require jquery.fileupload-ui
  *= require morpheus
  *= require morpheus.grid
  *= require slick.grid
  *= require animate
- *= require bootstrap-select.min
  *= require_self
  */
 
-// Bootstrap 3.4.1 from the bootstrap-sass npm package (resolved via the node_modules Sprockets asset path)
-$icon-font-path: "bootstrap-sass/assets/fonts/bootstrap/";
-@import "bootstrap-sass/assets/stylesheets/bootstrap-sprockets";
-@import "bootstrap-sass/assets/stylesheets/bootstrap";
+// Bootstrap 5 and the DataTables Bootstrap theme are compiled by Vite (app/javascript/styles/_bootstrap.scss)
 @import "font-awesome-sprockets";
 @import "font-awesome";
 
-
+// The vendored Morpheus bundle emits Bootstrap 3 "glyphicon glyphicon-ok" menu checkmarks. Glyphicons are gone
+// with Bootstrap 3, so render that one icon with Font Awesome. Remove once Morpheus is modernized (SCP-3249).
+.glyphicon {
+  @extend .fas;
+}
+.glyphicon-ok {
+  @extend .fa-check;
+}

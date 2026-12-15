@@ -106,7 +106,7 @@
           <p class="text-danger text-center" id="alert-content"><strong></strong></p>
         </div>
         <div class="modal-footer">
-          <button class="close" aria-label='Close' data-dismiss="modal">×</button>
+          <button class="close" aria-label='Close' data-bs-dismiss="modal">×</button>
         </div>
       </div>
     </div>
@@ -140,7 +140,7 @@
         <div id="spinner_target"></div>
       </div>
       <div class="modal-footer">
-        <button class="close" aria-label='Close' data-dismiss="modal">×</button>
+        <button class="close" aria-label='Close' data-bs-dismiss="modal">×</button>
       </div>
     </div>
   </div>
@@ -155,7 +155,7 @@
 				<div class="spinner-target" id="delete-modal-spinner"></div>
 			</div>
 			<div class="modal-footer">
-				<button class="close" aria-label='Close' data-dismiss="modal">×</button>
+				<button class="close" aria-label='Close' data-bs-dismiss="modal">×</button>
 			</div>
 		</div>
 	</div>
@@ -170,7 +170,7 @@
         <div class="spinner-target" id="generic-modal-spinner"></div>
       </div>
       <div class="modal-footer" id="generic-modal-footer">
-        <button class="close" aria-label='Close' data-dismiss="modal">×</button>
+        <button class="close" aria-label='Close' data-bs-dismiss="modal">×</button>
       </div>
     </div>
   </div>
@@ -189,7 +189,7 @@
       <%= scp_link_to 'Privacy Policy', privacy_policy_path %>&nbsp;
       <%= scp_link_to 'Terms of Service', terms_of_service_path %>&nbsp;
       <%= scp_link_to 'Portal whitepaper', "https://www.biorxiv.org/content/10.1101/2023.07.13.548886v1",
-                      id: 'whitepaper-btn', data: { toggle: 'tooltip', placement: 'top' },
+                      id: 'whitepaper-btn', data: { bs_toggle: 'tooltip', bs_placement: 'top' },
                       title: 'Read the Single Cell Portal whitepaper!', target: :_blank %>
 
       <% if @selected_branding_group.present? %>

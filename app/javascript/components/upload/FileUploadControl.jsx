@@ -44,17 +44,17 @@ export default function FileUploadControl({
   const uploadToggle = <span
     className='btn btn-default margin-left'
     onClick={ToggleUploadButton}
-    data-toggle="tooltip"
-    data-original-title={toggleTooltip}>{toggleText}
+    data-bs-toggle="tooltip"
+    data-bs-title={toggleTooltip}>{toggleText}
   </span>
 
-  const bucketPopover = <Popover id={`bucket-upload-help-${file._id}`}>
+  const bucketPopover = <Popover id={`bucket-upload-help-${file._id}`}><Popover.Body>
     <a href='https://singlecell.zendesk.com/hc/en-us/articles/360061006011' target='_blank'>
       Learn how to upload large files
     </a>
-  </Popover>
+  </Popover.Body></Popover>
   const googleBucketLink =
-    <OverlayTrigger trigger={['hover', 'focus']} rootClose placement="top" overlay={bucketPopover} delayHide={1500}>
+    <OverlayTrigger trigger={['hover', 'focus']} rootClose placement="top" overlay={bucketPopover} delay={{ show: 0, hide: 1500 }}>
       <a className='btn btn-default margin-left'
          href={`https://accounts.google.com/AccountChooser?continue=https://console.cloud.google.com/storage/browser/${bucketName}`}
          target='_blank'><FontAwesomeIcon icon={faExternalLinkSquareAlt} /> Browse bucket</a>

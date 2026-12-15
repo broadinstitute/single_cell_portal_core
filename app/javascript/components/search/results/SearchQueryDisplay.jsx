@@ -1,7 +1,7 @@
 import React, { useContext } from 'react'
 import { faSearch } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import Button from 'react-bootstrap/lib/Button'
+import Button from 'react-bootstrap/Button'
 import _flatten from 'lodash/flatten'
 
 import { getDisplayNameForFacet } from '~/providers/SearchFacetProvider'
@@ -85,7 +85,7 @@ export const ClearAllButton = () => {
     selectionContext.updateSelection(emptySearchParams, true)
   }
   return (
-    <Button onClick = {clearSearch}>Clear All</Button>)
+    <Button variant='default' onClick = {clearSearch}>Clear All</Button>)
 }
 
 /** displays a summary of an executed search.

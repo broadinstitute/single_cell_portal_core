@@ -8,7 +8,7 @@ closeModalSpinner('#delete-modal-spinner', '#delete-modal', function() {
         $("<%= params[:target] %>").replaceWith("<%= escape_javascript( render partial: @partial, locals: {study_file: @study_file, allow_only: @allow_only}) %>");
         var wizForm = $('.<%= @partial %>').slice(-1)[0];
 
-        $(wizForm).find('[data-toggle="tooltip"]').tooltip({container: 'body'});
+        $(wizForm).find('[data-bs-toggle="tooltip"]').tooltip({container: 'body'});
 
     } else {
         $("<%= params[:target] %>").remove();

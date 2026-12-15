@@ -8,9 +8,9 @@ import {
   faFileUpload,
   faGlobe, faFileDownload
 } from '@fortawesome/free-solid-svg-icons'
-import Modal from 'react-bootstrap/lib/Modal'
+import Modal from 'react-bootstrap/Modal'
 import { HexColorPicker, HexColorInput } from 'react-colorful'
-import Button from 'react-bootstrap/lib/Button'
+import Button from 'react-bootstrap/Button'
 import { getFeatureFlagsWithDefaults } from '~/providers/UserProvider'
 import debounce from 'lodash.debounce'
 
@@ -142,7 +142,7 @@ function LegendEntry({
           show={showColorPicker}
           onHide={() => setShowColorPicker(false)}
           animation={false}
-          bsSize='small'>
+          size='sm'>
           <Modal.Body>
             <div className="flexbox-align-center flexbox-column">
               <span>Select color</span>
@@ -381,7 +381,7 @@ export default function ScatterPlotLegend({
 
   const globalSwitch =
     <label htmlFor="global-color-update"
-           data-toggle="tooltip"
+           data-bs-toggle="tooltip"
            className="color-update-toggle"
            title="Apply color changes globally for this annotation">
       <span className={globalColorUpdate ? 'text-info' : 'text-muted'} onClick={handleToggleGlobalColor}>Global&nbsp;
@@ -401,8 +401,8 @@ export default function ScatterPlotLegend({
             className="cluster-external-link"
             href={externalLink.url}
             target="blank"
-            data-toggle="tooltip"
-            data-original-title={externalLink.description}
+            data-bs-toggle="tooltip"
+            data-bs-title={externalLink.description}
           >
             {externalLink.title}&nbsp;&nbsp;<FontAwesomeIcon icon={faExternalLinkAlt}/>
           </a>
@@ -463,7 +463,7 @@ export default function ScatterPlotLegend({
                 </a>
                 {globalSwitch}
                 <label htmlFor="color-manifest-upload"
-                       data-toggle="tooltip"
+                       data-bs-toggle="tooltip"
                        className="icon-button"
                        title="Upload a manifest of annotation labels to color hex codes">
                   <input id="color-manifest-upload"
@@ -472,7 +472,7 @@ export default function ScatterPlotLegend({
                   <FontAwesomeIcon className="action fa-lg" icon={faFileUpload} />
                 </label>
                 <label htmlFor="color-manifest-export"
-                       data-toggle="tooltip"
+                       data-bs-toggle="tooltip"
                        title="Export current color manifest"
                        onClick={exportColors}
                 >
@@ -516,7 +516,7 @@ export default function ScatterPlotLegend({
             value={filter}
             onChange={event => setFilter(event.target.value)}
           />
-          { showClear && <Button
+          { showClear && <Button variant='default'
             type='button'
             data-analytics-name='clear-legend-search'
             className='legend-search-icon'

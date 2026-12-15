@@ -100,3 +100,24 @@ PR 0: 2–3 days · PR 1a: 1–2 days · PR 1b: 1–2 weeks · PRs 2–5: 2–4 
 8. **Likely dead code.** No calls to `bootstrapWizard` and no `selectpicker` usage outside the vendored files, so `jquery.bootstrap.wizard.js` and `bootstrap-select.min.css` are probably removable. (Morpheus bundles its own copies.)
 9. **Class-change surface (files / hits):** `form-group` 85/222, `panel*` 34/178, `btn-xs` + `btn-block` 25/88 (46 and 42), `badge` 25/74, `col-xs-*` 33/63, `well` 31/50, `help-block` 25/39, `btn-default` 24/39, `label-*` 20/38, `pull-left/right` 19/26, `table-condensed` 15/19, `.close` buttons 13/17, `col-*-offset/push/pull` 12/19, `text-left/right` 8/11, `sr-only` 4/14, `form-inline` 5/6, `input-group-addon/btn` 3/3, `dropdown-menu-right/divider` 3/8, `navbar-*` BS3-only 3/8, `caret` 1/2.
 10. **Library dependencies of Bootstrap 3 markup:** `will_paginate` renderer in 2 views (`user_annotations/index`, `admin_configurations/index`); DataTables in `billing_projects/*` and `reports/index`.
+
+## PR 1b learnings
+
+- **Stale `public/assets`**: a precompiled `public/assets/` (gitignored) is served by the dev server through the Sprockets manifest, masking
+  any pipeline change. Move or clobber it (`rails assets:clobber`) before verifying asset changes in a browser. PR 1a's in-browser check was
+  done against stale assets; its compile-level equivalence check stands, but spot-check 1a on staging.
+- **DataTables** moved from the `jquery-datatables-rails` gem to npm `datatables.net` / `datatables.net-bs5` (1.13.x line).
+- **`will_paginate-bootstrap-style`** already emits Bootstrap 4/5 pagination markup; no change needed.
+- **Bootstrap JS stays in Sprockets** (`app/assets/javascripts/bootstrap_jquery.js`): inline view scripts call `$().modal()` etc. at parse time.
+  Bootstrap 5 only registers its jQuery plugins on DOMContentLoaded, so that file registers them immediately.
+- **Compat shim** `app/javascript/styles/_bs3-compat.scss` carries Bootstrap 3 classes/behaviors (grid offsets, panels, labels, wells, tabs, etc.).
+  It is temporary: PRs 2-5 migrate markup area by area and delete shim sections; PR 6 removes it.
+- **Navbar** is now portal-owned (`_navbar.scss`, `scp-navbar-*` classes) rather than Bootstrap's navbar.
+- **Tabs**: markup needs `nav-item` on each `li`, `role="tab"` on each anchor, and `active` on the initially-active anchor (Bootstrap 5 Tab JS).
+- **`.row` / `.input-group`** wrap in Bootstrap 5; the shim and `.wizard-content` undo this to keep Bootstrap 3 layouts.
+- Removed in Bootstrap 5 and handled: `data-toggle="buttons"` (now `btn-check`), `data-loading-text`, `.collapse.in` -> `.show`,
+  `tooltip('destroy')` -> `dispose`, `.data('bs.modal')` -> `bootstrap.Modal.getInstance`.
+- react-bootstrap 2: `Panel`/`PanelGroup` removed (plain markup), `OverlayTrigger` has no imperative hide (controlled `show`), custom overlay
+  children need `forwardRef`.
+- Visual comparison (`after-1b` vs `before-bs3`): layout heights within a few px on nearly all pages; remaining drift is the intended
+  look refresh (button colors, form control radii, pill sizes).

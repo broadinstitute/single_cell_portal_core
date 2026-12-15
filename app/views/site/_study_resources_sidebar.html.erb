@@ -5,7 +5,7 @@
       <%= link_to '#',
                   class: 'corresponding-author',
                   data: {
-                    email: author.base_64_email, placement: 'top',
+                    email: author.base_64_email, bs_placement: 'top',
                     name: author.first_name + ' ' + author.last_name
                   },
                   title: "Send email to #{author.first_name} #{author.last_name}" do %>
@@ -18,7 +18,7 @@
     <% @study.publications.each do |publication| %>
       <%= link_to publication.url, target: :_blank, rel: 'noopener',
                       'data-analytics-name' => 'publication-link-journal', title: "View in #{publication.journal}",
-                      data: { toggle: 'tooltip' } do %>
+                      data: { bs_toggle: 'tooltip' } do %>
         <span class="underline"><%= publication.title %></span> <span class="fas fa-external-link-alt"></span>
       <% end %>
       <% unless publication.citation.blank? %>
@@ -39,7 +39,7 @@
       <p>
         <%= link_to resource.url, class: 'navigation-form external-resource-link',
                     target: :_blank, rel: 'noopener', title: resource.description,
-                    data: { toggle: 'tooltip', 'analytics-name' => 'external-resource-link' } do %>
+                    data: { bs_toggle: 'tooltip', 'analytics-name' => 'external-resource-link' } do %>
           <%= resource.title %> <span class="fas fa-external-link-alt"></span>
         <% end %>
 
@@ -51,7 +51,7 @@
             @study.duos_study_url,
             class: 'navigation-form external-resource-link',
             target: :_blank, rel: 'noopener', title: "View study in DUOS",
-            data: { toggle: 'tooltip', 'analytics-name' => 'duos-link' } %>
+            data: { bs_toggle: 'tooltip', 'analytics-name' => 'duos-link' } %>
       </p>
     <% end %>
   <% end %>

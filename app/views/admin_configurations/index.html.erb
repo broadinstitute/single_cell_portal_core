@@ -3,9 +3,9 @@
 <h1>Admin control panel</h1>
 <div class="container-fluid" id="tab-root">
   <ul class="nav nav-tabs" role="tablist" id="study-tabs">
-    <li role="presentation" class="admin-nav active" id="admin-config-nav"><a href="#admin-config" data-toggle="tab">Configuration Options<i class="fas fa-fw fa-cog"></i></a></li>
-    <li role="presentation" class="admin-nav" id="users-nav"><a href="#users" data-toggle="tab">User Actions<i class="fas fa-fw fa-user"></i></a></li>
-    <li role="presentation" class="admin-nav" id="deployment-nav"><a href="#deployment" data-toggle="tab">Deployment<i class="fas fa-fw fa-ship"></i></a></li>
+    <li role="presentation" class="nav-item admin-nav active" id="admin-config-nav"><a href="#admin-config" role="tab" data-bs-toggle="tab" class="active">Configuration Options<i class="fas fa-fw fa-cog"></i></a></li>
+    <li role="presentation" class="nav-item admin-nav" id="users-nav"><a href="#users" role="tab" data-bs-toggle="tab">User Actions<i class="fas fa-fw fa-user"></i></a></li>
+    <li role="presentation" class="nav-item admin-nav" id="deployment-nav"><a href="#deployment" role="tab" data-bs-toggle="tab">Deployment<i class="fas fa-fw fa-ship"></i></a></li>
   </ul>
   <div class="tab-content top-pad">
     <div class="tab-pane active" id="admin-config">
@@ -86,25 +86,25 @@
                   <%= f.hidden_field :status, value: @current_firecloud_status %>
                   <div class="form-group row">
                     <div class="col-md-offset-2 col-md-4">
-                      <%= link_to "Disable All Access".html_safe, '#/', class: "btn btn-lg btn-block btn-danger #{@current_firecloud_status == 'off' ? 'disabled' : 'firecloud-status'}", id: 'disable-firecloud-access', data: {dismiss: @current_firecloud_status == 'off' ? nil : 'modal', status: 'off'} %>
+                      <%= link_to "Disable All Access".html_safe, '#/', class: "btn btn-lg btn-block btn-danger #{@current_firecloud_status == 'off' ? 'disabled' : 'firecloud-status'}", id: 'disable-firecloud-access', data: {bs_dismiss: @current_firecloud_status == 'off' ? nil : 'modal', status: 'off'} %>
                     </div>
                     <div class="col-md-4">
-                      <%= link_to "Disable Local Access".html_safe, '#/', class: "btn btn-lg btn-block btn-danger #{@current_firecloud_status == 'off' ? 'disabled' : 'firecloud-status'}", id: 'disable-local-access', data: {dismiss: @current_firecloud_status == 'off' ? nil : 'modal', status: 'local-off'} %>
+                      <%= link_to "Disable Local Access".html_safe, '#/', class: "btn btn-lg btn-block btn-danger #{@current_firecloud_status == 'off' ? 'disabled' : 'firecloud-status'}", id: 'disable-local-access', data: {bs_dismiss: @current_firecloud_status == 'off' ? nil : 'modal', status: 'local-off'} %>
                     </div>
                   </div>
                   <div class="form-group row">
                     <div class="col-md-offset-2 col-md-4">
-                      <%= link_to "Disable Compute Access".html_safe, '#/', class: "btn btn-lg btn-block btn-warning #{@current_firecloud_status == 'readonly' ? 'disabled' : 'firecloud-status'}", id: 'disable-compute-access', data: {dismiss: @current_firecloud_status == 'readonly' ? nil : 'modal', status: 'readonly'} %>
+                      <%= link_to "Disable Compute Access".html_safe, '#/', class: "btn btn-lg btn-block btn-warning #{@current_firecloud_status == 'readonly' ? 'disabled' : 'firecloud-status'}", id: 'disable-compute-access', data: {bs_dismiss: @current_firecloud_status == 'readonly' ? nil : 'modal', status: 'readonly'} %>
                     </div>
                     <div class="col-md-4">
-                      <%= link_to "Enable all access".html_safe, '#/', class: "btn btn-lg btn-block btn-success #{@current_firecloud_status == 'on' ? 'disabled' : 'firecloud-status'}", id: 'enable-firecloud-access', data: {dismiss: @current_firecloud_status == 'on' ? nil : 'modal', status: 'on'} %>
+                      <%= link_to "Enable all access".html_safe, '#/', class: "btn btn-lg btn-block btn-success #{@current_firecloud_status == 'on' ? 'disabled' : 'firecloud-status'}", id: 'enable-firecloud-access', data: {bs_dismiss: @current_firecloud_status == 'on' ? nil : 'modal', status: 'on'} %>
                     </div>
                   </div>
                 <% end %>
               </div>
             </div>
             <div class="modal-footer">
-              <button class="close" data-dismiss="modal">×</button>
+              <button class="close" data-bs-dismiss="modal">×</button>
             </div>
           </div>
         </div>
@@ -120,7 +120,7 @@
               <div class="spinner-target" id="working-modal-spinner"></div>
             </div>
             <div class="modal-footer">
-              <button class="close" data-dismiss="modal">×</button>
+              <button class="close" data-bs-dismiss="modal">×</button>
             </div>
           </div>
         </div>

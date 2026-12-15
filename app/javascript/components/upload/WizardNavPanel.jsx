@@ -104,22 +104,22 @@ function NonVizHelpMessage() {
 
 /** gets the popup message based on whether there are files parsing */
 function nonVizHelpContent() {
-  return <Popover id="cluster-viz-upload-info" className="tooltip-wide">
+  return <Popover id="cluster-viz-upload-info" className="tooltip-wide"><Popover.Body>
     <div>These files will not be part of the visualization in the Explore tab.
       They should only be added as supplemental items that would be useful for download.
     </div>
-  </Popover>
+  </Popover.Body></Popover>
 }
 
 /** gets the popup message to describe .obsm keys */
 function annDataUploadInfoContent() {
-  return <Popover id="anndata-upload-info-popover" className="tooltip-wide">
+  return <Popover id="anndata-upload-info-popover" className="tooltip-wide"><Popover.Body>
     <div>
       AnnData upload requires you to fill out the necessary information in the
       tabs for `&quot;`Expression matrices`&quot;` and `&quot;`Clustering`&quot;`.
       You will then upload the single AnnData file in the AnnData tab.
     </div>
-  </Popover>
+  </Popover.Body></Popover>
 }
 
 /** create the tooltip and message for the AnnData section */
@@ -192,20 +192,20 @@ function VisualizationStatuses({ serverState }) {
 
 /** gets the popup message based on whether there are files parsing */
 function expressionHelpContent(isExpressionParsing) {
-  return <Popover id="expression-viz-upload-info" className="tooltip-wide">
+  return <Popover id="expression-viz-upload-info" className="tooltip-wide"><Popover.Body>
     <div>
       A processed matrix file, metadata file, and clustering file are required for gene expression visualization.
     </div>
     { isExpressionParsing && parsingMessage }
-  </Popover>
+  </Popover.Body></Popover>
 }
 
 /** gets the popup message based on whether there are files parsing */
 function clusteringHelpContent(isClusteringParsing) {
-  return <Popover id="cluster-viz-upload-info" className="tooltip-wide">
+  return <Popover id="cluster-viz-upload-info" className="tooltip-wide"><Popover.Body>
     <div>A metadata file and clustering file are required for cluster visualization.</div>
     { isClusteringParsing && parsingMessage }
-  </Popover>
+  </Popover.Body></Popover>
 }
 
 /**

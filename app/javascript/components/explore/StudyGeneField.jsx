@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faSearch, faFileUpload } from '@fortawesome/free-solid-svg-icons'
-import Button from 'react-bootstrap/lib/Button'
-import Modal from 'react-bootstrap/lib/Modal'
+import Button from 'react-bootstrap/Button'
+import Modal from 'react-bootstrap/Modal'
 import CreatableSelect from 'react-select/creatable'
 
 import {
@@ -279,7 +279,7 @@ export default function StudyGeneField({
       <div className="flexbox align-center">
         <div className="input-group">
           <div className="input-group-append">
-            <Button
+            <Button variant='default'
               type="button"
               aria-label="Search genes"
               aria-disabled={searchDisabled}
@@ -325,7 +325,7 @@ export default function StudyGeneField({
           />
         </div>
         {!searchDisabled && !isPathway && <label htmlFor="gene-list-upload"
-          data-toggle="tooltip"
+          data-bs-toggle="tooltip"
           className="icon-button"
           title="Upload a list of genes to search from a file">
           <input id="gene-list-upload" type="file" onChange={e => readGeneListFile(e.target.files[0])}/>
@@ -336,7 +336,7 @@ export default function StudyGeneField({
         show={showNotPresentGeneChoice}
         onHide={() => {setShowNotPresentGeneChoice(false)}}
         animation={false}
-        bsSize='small'>
+        size='sm'>
         <Modal.Body className="text-center">
           <p>
             Invalid search. &quot;{Array.from(notPresentQueries).join('", "')}&quot;
@@ -354,7 +354,7 @@ export default function StudyGeneField({
         show={showTooManyGenesModal}
         onHide={() => {setShowTooManyGenesModal(false)}}
         animation={false}
-        bsSize='small'>
+        size='sm'>
         <Modal.Body className="text-center">
           {window.MAX_GENE_SEARCH_MSG}
         </Modal.Body>

@@ -1,5 +1,4 @@
 import React from 'react'
-import Panel from 'react-bootstrap/lib/Panel'
 import { Slider, Rail, Handles, Tracks, Ticks } from 'react-compound-slider'
 
 import Select from '~/lib/InstrumentedSelect'
@@ -62,12 +61,12 @@ export default function RenderControls({ shownTab, exploreParams, updateExploreP
   const showExpressionFilter = ENABLE_EXPRESSION_FILTER && exploreParams.genes.length && showScatter
   const showExpressionSort = exploreParams.genes.length > 0 && showScatter
 
-  const expressionSortPopover = <Popover id={`expression-sort-popover`}>
+  const expressionSortPopover = <Popover id={`expression-sort-popover`}><Popover.Body>
     Specify which cells to bring to the front of expression-based scatter plots based on expression value.&nbsp;
     <a href="https://singlecell.zendesk.com/hc/en-us/articles/31772258040475" target="_blank">Learn more</a>.
-  </Popover>
+  </Popover.Body></Popover>
   const sortDocumentationLink =
-    <OverlayTrigger trigger={['hover', 'focus']} rootClose placement="left" overlay={expressionSortPopover} delayHide={1500}>
+    <OverlayTrigger trigger={['hover', 'focus']} rootClose placement="left" overlay={expressionSortPopover} delay={{ show: 0, hide: 1500 }}>
         <a className="action help-icon"><FontAwesomeIcon icon={faInfoCircle}/></a>
     </OverlayTrigger>
 
@@ -166,13 +165,13 @@ export default function RenderControls({ shownTab, exploreParams, updateExploreP
         </Slider>
         <br/><br/><br/>
       </div> }
-      <Panel className={shownTab === 'distribution' ? '' : 'hidden'}>
-        <Panel.Heading>
-          <Panel.Title>
+      <div className={`panel panel-default ${shownTab === 'distribution' ? '' : 'hidden'}`}>
+        <div className="panel-heading">
+          <div className="panel-title">
             Distribution
-          </Panel.Title>
-        </Panel.Heading>
-        <Panel.Body>
+          </div>
+        </div>
+        <div className="panel-body">
           <label className="labeled-select">Plot type
             <Select data-analytics-name="distribution-plot-picker"
               options={DISTRIBUTION_PLOT_OPTIONS}
@@ -195,15 +194,15 @@ export default function RenderControls({ shownTab, exploreParams, updateExploreP
                 distributionPoints: option.value
               })}/>
           </label>
-        </Panel.Body>
-      </Panel>
-      <Panel className={['heatmap', 'geneListHeatmap'].includes(shownTab) ? '' : 'hidden'}>
-        <Panel.Heading>
-          <Panel.Title>
+        </div>
+      </div>
+      <div className={`panel panel-default ${['heatmap', 'geneListHeatmap'].includes(shownTab) ? '' : 'hidden'}`}>
+        <div className="panel-heading">
+          <div className="panel-title">
             Heatmap
-          </Panel.Title>
-        </Panel.Heading>
-        <Panel.Body>
+          </div>
+        </div>
+        <div className="panel-body">
           <label className="labeled-select">Row centering
             <Select data-analytics-name="row-centering-picker"
               options={ROW_CENTERING_OPTIONS}
@@ -220,8 +219,8 @@ export default function RenderControls({ shownTab, exploreParams, updateExploreP
               isSearchable={false}
               onChange={option => updateExploreParams({ heatmapFit: option.value })}/>
           </label>
-        </Panel.Body>
-      </Panel>
+        </div>
+      </div>
     </div>
   )
 }

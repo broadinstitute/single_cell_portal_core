@@ -36,7 +36,7 @@
   <div class="form-group row">
     <div class="col-sm-2">
       <%= f.label :file_type %>
-      <i class='fas fa-question-circle' data-toggle="tooltip"
+      <i class='fas fa-question-circle' data-bs-toggle="tooltip"
          title="You cannot change the file type of synced files.  Please delete and re-sync the file to change this.">
       </i><br />
       <%= f.select :file_type, options_for_select(StudyFile::STUDY_FILE_TYPE_NAME_HASH.invert, study_file.file_type), {}, class: 'form-control file-type' %>
@@ -62,9 +62,9 @@
         </div>
         <div class="col-xs-6 col-sm-12 col-md-6">
           <% if study_file.parsing? %>
-            <%= link_to 'Delete', '#/', class: 'btn btn-block btn-danger disabled-delete', disabled: 'disabled', title: 'You must wait until the file has finished parsing before deleting', data: {toggle: 'tooltip'} %>
+            <%= link_to 'Delete', '#/', class: 'btn btn-block btn-danger disabled-delete', disabled: 'disabled', title: 'You must wait until the file has finished parsing before deleting', data: {bs_toggle: 'tooltip'} %>
           <% else %>
-            <%= link_to "Delete", unsync_study_file_study_path(@study._id, study_file._id), method: :delete, title: "This will delete all database records associated with #{study_file.name} but leave the remote file in the workspace.", class: 'btn btn-block btn-danger delete-file-sync delete-study-file', data: {remote: true, toggle: 'tooltip'} %>
+            <%= link_to "Delete", unsync_study_file_study_path(@study._id, study_file._id), method: :delete, title: "This will delete all database records associated with #{study_file.name} but leave the remote file in the workspace.", class: 'btn btn-block btn-danger delete-file-sync delete-study-file', data: {remote: true, bs_toggle: 'tooltip'} %>
           <% end %>
         </div>
       </div>

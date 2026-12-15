@@ -3,4 +3,4 @@ $('<%= params[:target] %>').append("<div class='bs-callout bs-callout-info' id='
 // get instance of new form as ID has changed
 var wizForm = $('.<%= params[:form] %>').slice(-1)[0];
 
-$(wizForm).find('[data-toggle="tooltip"]').tooltip({container: 'body'});
+$(wizForm).find('[data-bs-toggle="tooltip"]').tooltip({container: 'body'});

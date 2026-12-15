@@ -15,6 +15,7 @@
   }
   .wizard-content {
     display: flex;
+    flex-wrap: nowrap; // Bootstrap 5 .row wraps by default
   }
 }
 

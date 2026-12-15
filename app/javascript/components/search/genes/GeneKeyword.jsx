@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faSearch } from '@fortawesome/free-solid-svg-icons'
-import Button from 'react-bootstrap/lib/Button'
+import Button from 'react-bootstrap/Button'
 import CreatableSelect from 'react-select/creatable'
 
 import { GeneSearchContext, buildParamsFromQuery } from '~/providers/GeneSearchProvider'
@@ -105,7 +105,7 @@ export default function GeneKeyword({ placeholder, helpTextContent }) {
           placeholder={placeholder}
         />
         <div className="input-group-append">
-          <Button type="submit" aria-label="Search genes">
+          <Button variant='default' type="submit" aria-label="Search genes">
             <FontAwesomeIcon icon={faSearch} />
           </Button>
         </div>

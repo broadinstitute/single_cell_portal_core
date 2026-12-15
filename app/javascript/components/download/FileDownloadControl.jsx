@@ -29,7 +29,7 @@ export default function FileDownloadControl({ file }) {
   if (!file.serverFile?.generation) {
     // the file does not yet exist in the Terra workspace
     return <span className="form-group">
-      <span className="detail no-download-available margin-left" data-toggle="tooltip"
+      <span className="detail no-download-available margin-left" data-bs-toggle="tooltip"
         title='You can download this file once it has been fully uploaded. Check back soon.'>
         Awaiting remote file <LoadingSpinner/>
       </span>

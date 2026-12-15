@@ -3,13 +3,11 @@
     <div class="col-md-3">
       <% access_enabled = f.object.persisted? %>
       <%= label_tag :enable, 'Access enabled?' %><br />
-      <div class="btn-group btn-toggle" data-toggle="buttons">
-        <label class="btn btn-default <%= access_enabled ? 'active' : nil %>">
-          <%= radio_button_tag 'reviewer_access_actions[enable]', :yes, access_enabled %> Yes
-        </label>
-        <label class="btn btn-default <%= access_enabled ? nil : 'active' %>">
-          <%= radio_button_tag 'reviewer_access_actions[enable]', :no, !access_enabled %> No
-        </label>
+      <div class="btn-group" role="group">
+        <%= radio_button_tag 'reviewer_access_actions[enable]', :yes, access_enabled, class: 'btn-check', autocomplete: 'off' %>
+        <%= label_tag 'reviewer_access_actions_enable_yes', 'Yes', class: 'btn btn-default' %>
+        <%= radio_button_tag 'reviewer_access_actions[enable]', :no, !access_enabled, class: 'btn-check', autocomplete: 'off' %>
+        <%= label_tag 'reviewer_access_actions_enable_no', 'No', class: 'btn btn-default' %>
       </div>
     </div>
     <div class="col-md-3">
@@ -18,13 +16,11 @@
     </div>
     <div class="col-md-6">
       <%= label_tag :reset, 'Reset access credentials?' %><br />
-      <div class="btn-group btn-toggle" data-toggle="buttons">
-        <label class="btn btn-default">
-          <%= radio_button_tag 'reviewer_access_actions[reset]', :yes, false %> Yes
-        </label>
-        <label class="btn btn-default active">
-          <%= radio_button_tag 'reviewer_access_actions[reset]', :no, true %> No
-        </label>
+      <div class="btn-group" role="group">
+        <%= radio_button_tag 'reviewer_access_actions[reset]', :yes, false, class: 'btn-check', autocomplete: 'off' %>
+        <%= label_tag 'reviewer_access_actions_reset_yes', 'Yes', class: 'btn btn-default' %>
+        <%= radio_button_tag 'reviewer_access_actions[reset]', :no, true, class: 'btn-check', autocomplete: 'off' %>
+        <%= label_tag 'reviewer_access_actions_reset_no', 'No', class: 'btn btn-default' %>
       </div>
     </div>
   </div>
@@ -32,7 +28,7 @@
   <div class="form-group row">
     <div class="col-md-12">
       <h4>Current reviewer access credentials <a id="copy-reviewer-creds" class="btn btn-default btn-sm btn-copy"
-                                             data-toggle="tooltip" title="" data-original-title="Show PIN & copy to clipboard">
+                                             data-bs-toggle="tooltip" title="" data-bs-title="Show PIN & copy to clipboard">
                                              <i class="far fa-copy"></i></a>
       </h4>
       <% if access_enabled %>
@@ -50,10 +46,6 @@
 </div>
 
 <script type="text/javascript" nonce="<%= content_security_policy_script_nonce %>">
-
-  $('#reviewer-access-controls > .btn-toggle').click(function() {
-    $(this).find('.btn').toggleClass('active');
-  });
 
   $('#copy-reviewer-creds').on('click', function() {
     let accessPin = '<%= f.object.pin ? Base64.encode64(f.object.pin).strip : '' %>';

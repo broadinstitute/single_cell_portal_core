@@ -1,0 +1,284 @@
+@use 'sass:math';
+
+// TEMPORARY Bootstrap 3 -> 5 compatibility layer.
+//
+// Re-creates Bootstrap 3 classes that Bootstrap 5 removed or renamed, so existing markup keeps working while
+// each area of the app is migrated to native Bootstrap 5 classes. When an area is migrated, delete the rules
+// it no longer needs. Delete this file when nothing references it (see docs/bootstrap-5-migration-plan.md).
+
+// ---------- vertical rhythm (Bootstrap 3 reboot) ----------
+h1, h2, h3 { margin-top: 20px; }
+h4, h5, h6 { margin-top: 10px; }
+ul, ol, dl { margin-bottom: 10px; }
+
+// ---------- grid ----------
+// Bootstrap 3 `col-xs-*` is Bootstrap 5 `col-*`; `col-{bp}-offset-N` is `offset-{bp}-N`.
+@each $bp, $min in $grid-breakpoints {
+  @include media-breakpoint-up($bp) {
+    $infix: breakpoint-infix($bp, $grid-breakpoints);
+    @for $i from 1 through $grid-columns {
+      @if $bp == xs {
+        .col-xs-#{$i} { @include make-col($i, $grid-columns); }
+      }
+      .col#{if($bp == xs, '-xs', $infix)}-offset-#{$i} { margin-left: percentage(math.div($i, $grid-columns)); }
+    }
+  }
+}
+
+// ---------- utilities ----------
+.pull-left { float: left !important; }
+.pull-right { float: right !important; }
+.text-left { text-align: left !important; }
+.text-right { text-align: right !important; }
+.hidden, .hide { display: none !important; }
+.sr-only { @extend .visually-hidden; }
+.center-block { display: block; margin-right: auto; margin-left: auto; }
+.img-responsive { @extend .img-fluid; }
+
+// ---------- forms ----------
+.form-group { margin-bottom: 15px; }
+.help-block {
+  display: block;
+  margin-top: 5px;
+  margin-bottom: 10px;
+  color: $form-text-color;
+}
+.control-label { @extend .col-form-label; }
+.input-group-addon { @extend .input-group-text; }
+@include media-breakpoint-up(sm) {
+  .form-inline {
+    .form-group { display: inline-block; margin-bottom: 0; vertical-align: middle; }
+    .form-control { display: inline-block; width: auto; vertical-align: middle; }
+  }
+}
+
+// ---------- buttons ----------
+.btn-default {
+  --bs-btn-color: #{$body-color};
+  --bs-btn-bg: #fff;
+  --bs-btn-border-color: #ccc;
+  --bs-btn-hover-color: #{$body-color};
+  --bs-btn-hover-bg: #e6e6e6;
+  --bs-btn-hover-border-color: #adadad;
+  --bs-btn-active-color: #{$body-color};
+  --bs-btn-active-bg: #d4d4d4;
+  --bs-btn-active-border-color: #8c8c8c;
+  --bs-btn-disabled-color: #{$body-color};
+  --bs-btn-disabled-bg: #fff;
+  --bs-btn-disabled-border-color: #ccc;
+  --bs-btn-focus-shadow-rgb: 204, 204, 204;
+}
+.btn-xs {
+  --bs-btn-padding-y: 1px;
+  --bs-btn-padding-x: 5px;
+  --bs-btn-font-size: 12px;
+  --bs-btn-border-radius: 3px;
+}
+.btn-block {
+  display: block;
+  width: 100%;
+  & + .btn-block { margin-top: 5px; }
+}
+
+// ---------- labels and badges ----------
+.label {
+  display: inline;
+  padding: 0.2em 0.6em 0.3em;
+  font-size: 75%;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  text-align: center;
+  white-space: nowrap;
+  vertical-align: baseline;
+  border-radius: 0.25em;
+  background-color: $secondary;
+}
+$_label-colors: (default: $secondary, primary: $primary, success: $success, info: $info, warning: $warning, danger: $danger);
+@each $name, $color in $_label-colors {
+  .label-#{$name} { background-color: $color; }
+}
+// Bootstrap 3 badge: neutral gray pill unless a bg-* / text-bg-* utility is applied
+.badge:where(:not([class*='bg-']):not([class*='text-bg-'])) {
+  padding: 3px 7px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  background-color: $secondary;
+  border-radius: 10px;
+}
+
+// ---------- panels (-> cards) and wells ----------
+.panel {
+  margin-bottom: 20px;
+  background-color: #fff;
+  border: 1px solid transparent;
+  border-radius: $border-radius;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
+}
+.panel-body { padding: 15px; }
+.panel-heading {
+  padding: 10px 15px;
+  border-bottom: 1px solid transparent;
+  border-top-left-radius: calc(#{$border-radius} - 1px);
+  border-top-right-radius: calc(#{$border-radius} - 1px);
+}
+.panel-title {
+  margin-top: 0;
+  margin-bottom: 0;
+  font-size: 16px;
+  color: inherit;
+}
+.panel-footer {
+  padding: 10px 15px;
+  background-color: $light;
+  border-top: 1px solid $border-color;
+  border-bottom-right-radius: calc(#{$border-radius} - 1px);
+  border-bottom-left-radius: calc(#{$border-radius} - 1px);
+}
+.panel-group {
+  margin-bottom: 20px;
+  .panel { margin-bottom: 0; }
+  .panel + .panel { margin-top: 5px; }
+  .panel-heading + .panel-collapse > .panel-body { border-top: 1px solid $border-color; }
+}
+.panel-default { border-color: $border-color; > .panel-heading { color: $body-color; background-color: $light; border-color: $border-color; } }
+@each $name in (primary, success, info, warning, danger) {
+  $c: map-get($theme-colors, $name);
+  .panel-#{$name} {
+    border-color: $c;
+    > .panel-heading {
+      color: color-contrast($c);
+      background-color: $c;
+      border-color: $c;
+    }
+  }
+}
+.well {
+  min-height: 20px;
+  padding: 19px;
+  margin-bottom: 20px;
+  background-color: $light;
+  border: 1px solid $border-color;
+  border-radius: $border-radius;
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.05);
+}
+.well-lg { padding: 24px; border-radius: $border-radius-lg; }
+.well-sm { padding: 9px; border-radius: $border-radius-sm; }
+
+// ---------- tables ----------
+.table-condensed { @extend .table-sm; }
+
+// ---------- modals / alerts / close ----------
+.close {
+  float: right;
+  padding: 0;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1;
+  color: #000;
+  background: transparent;
+  border: 0;
+  opacity: 0.2;
+  cursor: pointer;
+  &:hover, &:focus { color: #000; text-decoration: none; opacity: 0.5; }
+}
+.modal-header .close {
+  order: 2;
+  margin: -2px -2px -2px auto;
+}
+.caret {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  margin-left: 2px;
+  vertical-align: middle;
+  border-top: 4px solid;
+  border-right: 4px solid transparent;
+  border-left: 4px solid transparent;
+}
+
+// ---------- dropdowns (Bootstrap 3 markup: ul.dropdown-menu > li > a) ----------
+.dropdown-menu > li > a { @extend .dropdown-item; }
+.dropdown-menu > li.active > a {
+  color: var(--#{$prefix}dropdown-link-active-color);
+  background-color: var(--#{$prefix}dropdown-link-active-bg);
+}
+.dropdown-menu > li.disabled > a {
+  color: var(--#{$prefix}dropdown-link-disabled-color);
+  pointer-events: none;
+  background-color: transparent;
+}
+.dropdown-menu > .divider { height: 0; margin: 0.5rem 0; overflow: hidden; border-top: 1px solid $dropdown-divider-bg; }
+.dropdown-menu-right { --#{$prefix}position: end; right: 0; left: auto; }
+.dropdown-menu-left { --#{$prefix}position: start; right: auto; left: 0; }
+
+// ---------- progress ----------
+.progress-striped .progress-bar { @extend .progress-bar-striped; }
+
+// ---------- Bootstrap 3 form / button details that Bootstrap 5 dropped ----------
+label { margin-bottom: 5px; font-weight: 700; }
+.form-check-label, .btn-check + .btn { font-weight: inherit; }
+.form-control[readonly], .form-control:disabled { background-color: $input-disabled-bg; }
+select.form-control { appearance: auto; padding-right: 12px; background-image: none; }
+.btn { white-space: nowrap; }
+.input-group-append { display: flex; margin-left: -1px; }
+.input-group-append > .btn { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+
+// ---------- Bootstrap 3 tabs: ul.nav.nav-tabs > li(.active) > a ----------
+.nav { padding-left: 0; margin-bottom: 0; list-style: none; }
+.nav > li > a {
+  position: relative;
+  display: block;
+  padding: 10px 15px;
+  &:hover, &:focus { text-decoration: none; background-color: #eee; }
+}
+.nav > li.disabled > a {
+  color: #777;
+  &:hover, &:focus { color: #777; text-decoration: none; cursor: not-allowed; background-color: transparent; }
+}
+.nav-tabs {
+  display: block;
+  border-bottom: 1px solid #ddd;
+  &::after { display: table; clear: both; content: ' '; }
+  > li {
+    float: left;
+    margin-bottom: -1px;
+    > a {
+      margin-right: 2px;
+      line-height: 1.428571429;
+      border: 1px solid transparent;
+      border-radius: 4px 4px 0 0;
+      &:hover { border-color: #eee #eee #ddd; }
+    }
+    &.active > a, > a.active {
+      &, &:hover, &:focus {
+        color: #555;
+        cursor: default;
+        background-color: #fff;
+        border: 1px solid #ddd;
+        border-bottom-color: transparent;
+      }
+    }
+  }
+}
+
+// Bootstrap 3 containers were clearfixed, which also stopped child margins collapsing through them
+.container, .container-fluid {
+  &::before, &::after { display: table; content: ' '; }
+  &::after { clear: both; }
+}
+
+// Bootstrap 3 rows only pulled in negative margins; Bootstrap 5 rows are flex containers that force every child
+// to 100% width with gutter padding. Undo that for children that aren't grid columns.
+.row > :not([class*='col-']):not(.col) {
+  flex-shrink: 1;
+  width: auto;
+  max-width: none;
+  padding-right: 0;
+  padding-left: 0;
+}
+
+// Bootstrap 5 input groups wrap; Bootstrap 3 never did
+.input-group { flex-wrap: nowrap; }

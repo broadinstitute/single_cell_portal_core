@@ -16,9 +16,9 @@ $('#study-file-<%= study_file.id %>').on('change', '.file-type', async function(
 
     $(`#sync-study-file-${fileId}`)
       .prop('disabled', null)
-      .attr('data-toggle', null)
-      .attr('data-original-title', null)
-      .attr('data-placement', null)
+      .attr('data-bs-toggle', null)
+      .attr('data-bs-title', null)
+      .attr('data-bs-placement', null)
 
     // render fields & process entries based on file type
     if (fileType === 'Cluster') {
@@ -142,9 +142,9 @@ $('#study-file-<%= study_file.id %>').on('change', '.file-type', async function(
       // Disable the "Sync" button
       $(`#sync-study-file-${fileId}`)
         .prop('disabled', true)
-        .attr('data-toggle', 'tooltip')
-        .attr('data-original-title', 'Fix validation errors, then refresh')
-        .attr('data-placement', 'left')
+        .attr('data-bs-toggle', 'tooltip')
+        .attr('data-bs-title', 'Fix validation errors, then refresh')
+        .attr('data-bs-placement', 'left')
     }
 
 });

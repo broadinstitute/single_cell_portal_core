@@ -28,7 +28,7 @@
 }
 
 @media screen and (max-width: 768px) {
-  ul.nav.navbar-nav.pull-right {
+  ul.scp-navbar-nav.pull-right {
     margin-top: -7.5px;
     background-color: #344563 !important;
   }
@@ -37,7 +37,7 @@
   }
 }
 
-.nav.navbar-nav > li > a {
+.scp-navbar-nav > li > a {
   padding-left: 12px;
   padding-right: 12px;
 }

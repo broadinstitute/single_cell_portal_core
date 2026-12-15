@@ -8,7 +8,7 @@ $("#study-files-notice-target").html("<%= escape_javascript( render partial: 'st
 // get instance of new form as ID has changed
 var wizForm = $('.<%= params[:partial] %>').slice(-1)[0];
 
-$(wizForm).find('[data-toggle="tooltip"]').tooltip({container: 'body'});
+$(wizForm).find('[data-bs-toggle="tooltip"]').tooltip({container: 'body'});
 
 // emit event to trigger updates to all raw count select inputs if this file was a raw counts matrix
 if (<%= @study_file.is_raw_counts_file? %>) {

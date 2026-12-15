@@ -14,13 +14,12 @@
 //
 //= require jquery
 //= require jquery_ujs
-//= require dataTables/jquery.dataTables
-//= require dataTables/bootstrap/3/jquery.dataTables.bootstrap
-//= require jquery.bootstrap.wizard
+//= require datatables.net/js/jquery.dataTables
+//= require datatables.net-bs5/js/dataTables.bootstrap5
 //= require jquery-fileupload
 //= require jquery-fileupload/basic-plus
 //= require jquery_nested_form
-//= require bootstrap-sass/assets/javascripts/bootstrap-sprockets
+//= require bootstrap_jquery
 //= require jquery.actual.min
 //= require papaparse.min
 //= require StackBlur
@@ -236,7 +235,7 @@ function enableDefaultActions() {
         toggleGlyph($(this).prev().find('span.toggle-glyph'));
     });
 
-    $('body').tooltip({selector: '[data-toggle="tooltip"]', container: 'body', trigger: 'hover'});
+    $('body').tooltip({selector: '[data-bs-toggle="tooltip"]', container: 'body', trigger: 'hover'});
 
     enableHoverPopovers();
 
@@ -302,7 +301,7 @@ function enableDefaultActions() {
 
 }
 
-function enableHoverPopovers(selector='[data-toggle="popover"]') {
+function enableHoverPopovers(selector='[data-bs-toggle="popover"]') {
     $(selector).popover({container: 'body', html: true, trigger: 'manual'})
         .on("mouseenter", function () {
             var _this = this;
@@ -359,9 +358,10 @@ function showMessageModal(notice=null, alert=null) {
     // close any open modals
     if (OPEN_MODAL) {
         var modalTarget = $('#' + OPEN_MODAL);
-        var modalData = modalTarget.data('bs.modal');
-        if ( typeof modalData !== 'undefined' && modalData.isShown) {
-            modalTarget.modal("hide");
+        // Bootstrap 5 keeps plugin instances in its own store (not jQuery .data); hide() is a no-op if not shown
+        var modalInstance = bootstrap.Modal.getInstance(modalTarget[0]);
+        if (modalInstance) {
+            modalInstance.hide();
         }
     }
 

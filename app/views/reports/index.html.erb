@@ -15,8 +15,7 @@
           <td>Study Data</td>
           <td>Study-level info about owners, sharing, metadata & expression</td>
           <td>
-            <%= link_to 'View', '#', class: 'btn btn-primary view-report', id: 'view-study-data',
-                        data: {'loading-text' => 'Loading... ', toggle: 'button' } %>
+            <%= link_to 'View', '#', class: 'btn btn-primary view-report', id: 'view-study-data' %>
             <%= link_to 'Export', api_v1_report_url('studies'), class: 'btn btn-default' %>
           </td>
         </tr>
@@ -25,8 +24,7 @@
         <td>Differential Expression Results</td>
         <td>Breakdown of differential expression results</td>
         <td>
-          <%= link_to 'View', '#', class: 'btn btn-primary view-report', id: 'view-de-data',
-                      data: {'loading-text' => 'Loading... ', toggle: 'button' } %>
+          <%= link_to 'View', '#', class: 'btn btn-primary view-report', id: 'view-de-data' %>
           <%= link_to 'Export', api_v1_report_url('differential_expression'), class: 'btn btn-default' %>
         </td>
       </tr>

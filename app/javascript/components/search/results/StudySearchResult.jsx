@@ -128,7 +128,7 @@ function facetMatchBadges(study) {
       return (
         <span key={index}
           className="badge badge-secondary facet-match"
-          data-toggle="tooltip"
+          data-bs-toggle="tooltip"
           title={helpText}>
           {
             matches[key].map(filter => {
@@ -158,7 +158,7 @@ export function inferredBadge(study, termMatches) {
   if (study.inferred_match) {
     const helpText = `${termMatches.join(', ')} was not found in study metadata,
      only in study title or description`
-    return <span className="badge soft-badge match-badge" data-toggle="tooltip" title={helpText}>text match only</span>
+    return <span className="badge soft-badge match-badge" data-bs-toggle="tooltip" title={helpText}>text match only</span>
   }
 }
 
@@ -166,7 +166,7 @@ export function inferredBadge(study, termMatches) {
 function studyTypeBadge(study) {
   if (study.study_source === 'HCA') {
     // Display a badge indicating this result came from Azul
-    return <span className="badge badge-secondary study-type" data-toggle="tooltip"
+    return <span className="badge badge-secondary study-type" data-bs-toggle="tooltip"
       title={'Study from Human Cell Atlas'}> Human Cell Atlas </span>
   }
 }
@@ -191,7 +191,7 @@ export default function StudySearchResult({ study, logProps }) {
       target="_blank"
       dangerouslySetInnerHTML={displayStudyTitle}
       title="View in HCA Data Browser"
-      data-toggle="tooltip"
+      data-bs-toggle="tooltip"
       onClick={() => {logSelectSearchResult(study, logProps)}}
     ></a>
   }

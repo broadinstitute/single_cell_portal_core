@@ -38,8 +38,8 @@ function ScaledMeanExpressionLegend() {
         <FontAwesomeIcon
           className="action help-icon"
           icon={faInfoCircle}
-          data-toggle="tooltip"
-          data-original-title={scaledMeanHelpText}
+          data-bs-toggle="tooltip"
+          data-bs-title={scaledMeanHelpText}
         />
       </div>
       <div className="gradient-bar"></div>
@@ -91,9 +91,9 @@ function handleGeneNodeHover(event, diagramGeneName) {
     </div>
     `
 
-  node.setAttribute('data-toggle', 'tooltip')
-  node.setAttribute('data-html', 'true')
-  node.setAttribute('data-original-title', content)
+  node.setAttribute('data-bs-toggle', 'tooltip')
+  node.setAttribute('data-bs-html', 'true')
+  node.setAttribute('data-bs-title', content)
 
   const pathwayId = window.Ideogram.pathwayJson.pathway.id
   const pathwayName = window.Ideogram.pathwayJson.pathway.name
@@ -117,9 +117,9 @@ function handleGeneNodeHover(event, diagramGeneName) {
  */
 function configurePathwayTooltips() {
   document.querySelectorAll('g.Pathway').forEach(node => {
-    node.setAttribute('data-toggle', 'tooltip')
-    node.setAttribute('data-html', 'true')
-    node.setAttribute('data-original-title', 'Click for expression in pathway')
+    node.setAttribute('data-bs-toggle', 'tooltip')
+    node.setAttribute('data-bs-html', 'true')
+    node.setAttribute('data-bs-title', 'Click for expression in pathway')
   })
 
   document.querySelector('#_ideogramPathwayContainer').style.zIndex = ''
@@ -264,29 +264,29 @@ export default function Pathway({
   const descriptionHeight = diagramHeight - descriptionPad
 
   const GeneListPopover =
-    <Popover id="pathway-genes-popover">
+    <Popover id="pathway-genes-popover"><Popover.Body>
       Genes in this pathway:
       <br/><br/>
       {naturalSort(geneList).join(', ')}
-    </Popover>
+    </Popover.Body></Popover>
 
   const CellTypesPopover =
-    <Popover id="pathway-cell-types-popover">
+    <Popover id="pathway-cell-types-popover"><Popover.Body>
       Cell types in this pathway:
       <br/><br/>
       <div
         dangerouslySetInnerHTML={{ __html: cellTypes }}
       />
-    </Popover>
+    </Popover.Body></Popover>
 
   const DiseasesPopover =
-    <Popover id="pathway-cell-types-popover">
+    <Popover id="pathway-cell-types-popover"><Popover.Body>
       Diseases in this pathway:
       <br/><br/>
       <div
         dangerouslySetInnerHTML={{ __html: diseases }}
       />
-    </Popover>
+    </Popover.Body></Popover>
 
   return (
     <>

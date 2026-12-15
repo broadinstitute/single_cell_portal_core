@@ -1,7 +1,7 @@
 
 import React, { useEffect, useState } from 'react'
 import { useTable, usePagination, useSortBy, useFilters } from 'react-table'
-import Modal from 'react-bootstrap/lib/Modal'
+import Modal from 'react-bootstrap/Modal'
 
 import LoadingSpinner from '~/lib/LoadingSpinner'
 import { fetchEditableStudies } from '~/lib/scp-api'
