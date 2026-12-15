@@ -21,8 +21,10 @@
  *= require_self
  */
 
-@import "bootstrap-sprockets";
-@import "bootstrap";
+// Bootstrap 3.4.1 from the bootstrap-sass npm package (resolved via the node_modules Sprockets asset path)
+$icon-font-path: "bootstrap-sass/assets/fonts/bootstrap/";
+@import "bootstrap-sass/assets/stylesheets/bootstrap-sprockets";
+@import "bootstrap-sass/assets/stylesheets/bootstrap";
 @import "font-awesome-sprockets";
 @import "font-awesome";
 
