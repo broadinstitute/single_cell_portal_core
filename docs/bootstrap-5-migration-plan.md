@@ -38,13 +38,14 @@ Optional, separate or folded into PRs 2–5: extract repeated markup (panel, lab
 ### PR 0: Prep
 - `test/visual/` Playwright setup: `save-auth.js`, `pages.js` (~25 pages × desktop 1440 and tablet 768), `screenshots.spec.js`; `yarn visual`; Jest ignores `test/visual`.
 - Capture the `before-bs3` baseline.
-- Replace the Glyphicon usages with Font Awesome (done: 2 refresh buttons; the only remaining references are in the minified Morpheus bundle and the unused font files, removed in 1b/6).
+- Replace the Glyphicon usages with Font Awesome (done: 2 refresh buttons). **Glyphicons CSS and font must stay for now:** the minified Morpheus bundle (`morpheus-external-r.js`) emits `glyphicon glyphicon-ok` for menu checkmarks. Either keep a tiny `.glyphicon-ok` shim through 1b, or leave it until Morpheus is modernized (SCP-3249).
 - Audit of load order, `data-remote`, `.in`/`.active` toggling, and tab markup: done, see "Audit findings" below.
 
 ### PR 1a: Change delivery only
-- Remove the `bootstrap-sass` git gem; add the `bootstrap-sass` npm package (same Bootstrap 3.4.1 sources, so the output is identical) and keep delivery **through Sprockets**, using the `node_modules` asset path that already exists in `config/initializers/assets.rb`. Bootstrap JS must stay a synchronous Sprockets script (see audit finding 1); moving it to Vite would break inline view scripts. Skip the Glyphicon partial and font path, since nothing uses Glyphicons any more.
+- Remove the `bootstrap-sass` git gem; add the `bootstrap-sass` npm package (same Bootstrap 3.4.1 sources, so the output is identical) and keep delivery **through Sprockets**, using the `node_modules` asset path that already exists in `config/initializers/assets.rb`. Bootstrap JS must stay a synchronous Sprockets script (see audit finding 1); moving it to Vite would break inline view scripts. Glyphicons stay in the build for now (Morpheus needs `glyphicon-ok`), with `$icon-font-path` pointed at the npm package's fonts.
 - Proves the Sass compile path, jQuery-before-Bootstrap load order, CSP, and the Docker build (`yarn install` runs in the image; `assets:precompile` runs at container start) with no visual change. Verify with `compare.js before-bs3 after-1a`.
 - Note this revises the earlier "via Vite" idea: moving CSS compilation to Vite happens in 1b, when Dart Sass becomes necessary.
+- **Verified:** compiled `application.js` is byte-identical to the gem build; compiled `application.css` is identical after stripping debug source comments, except the Glyphicon font URLs (new path prefix, same content hashes). Also drops `autoprefixer-rails` and an unused ruby-platform `nokogiri` entry from `Gemfile.lock` (platform builds for arm64/x86_64 darwin and x86_64-linux remain).
 
 ### PR 1b: The flip (largest, riskiest)
 - Install `bootstrap@^5.3` (verify the latest 5.3.x at start) and `@popperjs/core`. Load the Bootstrap 5 **bundle** JS through Sprockets after jQuery, so the jQuery plugins (`$(el).modal()`, `.tooltip()`) register and `shown.bs.modal` events keep working. Compile the Bootstrap 5 CSS with Dart Sass via Vite; Vite CSS loads after the Sprockets CSS (datatables, morpheus, slick, animate), so check cascade order against the screenshots.

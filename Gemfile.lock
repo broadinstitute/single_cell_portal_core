@@ -21,14 +21,6 @@ GIT
   specs:
     nested_form (0.3.2)
 
-GIT
-  remote: https://github.com/twbs/bootstrap-sass
-  revision: b34765d8a6aa775816c59012b2d6b30c4c66a8e9
-  specs:
-    bootstrap-sass (3.4.1)
-      autoprefixer-rails (>= 5.2.1)
-      sassc (>= 2.0.0)
-
 GEM
   remote: https://rubygems.org/
   specs:
@@ -114,8 +106,6 @@ GEM
     ast (2.4.2)
     auth-sanitizer (0.2.3)
       version_gem (~> 1.1, >= 1.1.14)
-    autoprefixer-rails (10.2.4.0)
-      execjs
     base64 (0.3.0)
     bcrypt (3.1.22)
     benchmark (0.5.0)
@@ -619,7 +609,6 @@ DEPENDENCIES
   benchmark
   bigdecimal
   bootsnap
-  bootstrap-sass!
   brakeman
   browser
   bson_ext

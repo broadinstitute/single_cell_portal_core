@@ -20,7 +20,7 @@
 //= require jquery-fileupload
 //= require jquery-fileupload/basic-plus
 //= require jquery_nested_form
-//= require bootstrap-sprockets
+//= require bootstrap-sass/assets/javascripts/bootstrap-sprockets
 //= require jquery.actual.min
 //= require papaparse.min
 //= require StackBlur

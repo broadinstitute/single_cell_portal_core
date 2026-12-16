@@ -29,6 +29,7 @@
     "@tanstack/react-table": "^8.8.5",
     "@vitejs/plugin-react": "^5.2.0",
     "babel-plugin-transform-react-remove-prop-types": "^0.4.24",
+    "bootstrap-sass": "3.4.1",
     "camelcase-keys": "^6.1.2",
     "core-js": "^3.6.4",
     "crossfilter2": "^1.5.4",

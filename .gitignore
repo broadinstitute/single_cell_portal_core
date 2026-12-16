@@ -61,3 +61,4 @@ gha-creds-*.json
 # Playwright visual baselines: saved login sessions and screenshots
 test/visual/.auth/
 test/visual/screenshots/
+test/visual/.results/
