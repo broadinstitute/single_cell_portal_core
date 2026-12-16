@@ -79,12 +79,13 @@ e.g. `curl -k "https://singlecell...."`
               <i className='far fa-copy'></i>
             </button>
             <button
-              className='download-refresh-button btn btn-default btn-refresh glyphicon glyphicon-refresh' // eslint-disable-line max-len
+              className='download-refresh-button btn btn-default btn-refresh'
               data-analytics-name='download-command-refresh'
               data-toggle='tooltip'
               title='Refresh download command'
               onClick={() => setRefreshNum(refreshNum + 1)}
             >
+              <i className='fas fa-sync-alt'></i>
             </button>
           </span>
         </div>

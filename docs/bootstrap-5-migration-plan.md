@@ -1,0 +1,101 @@
+# Bootstrap 3 → 5.3 migration plan
+
+Status: planning (branch `jb-bootstrap-update`). Last updated 2026-12-15.
+
+## Goal
+
+Move from Bootstrap 3.4.1 (`bootstrap-sass` gem, git-sourced) to the latest stable Bootstrap 5.3.x, delivered via yarn and Vite. This includes upgrading `react-bootstrap` (0.33 → 2.x), replacing Bootstrap 3-specific plugins, and migrating ERB/JS markup to Bootstrap 5 classes and `data-bs-*` attributes. A look refresh is in scope, but overall layout spacing should not change much.
+
+## Decisions made
+
+- **Source:** yarn + Vite (`bootstrap`, `@popperjs/core`). No CDN, no gem. Dart Sass compiles it, because Sprockets' sassc cannot compile Bootstrap 5.
+- **Look:** the update includes a visual refresh. There is no legacy-look toggle. Keep layout spacing roughly stable.
+- **Strategy:** multiple PRs, not one. The version flip (PR 1b) cannot be split, because Bootstrap 3 and 5 class names collide and `react-bootstrap` 2 requires Bootstrap 5 CSS. Everything around it is split into small, individually deployable PRs.
+- **Regression net:** Playwright before/after screenshots (there is no other automated coverage for ERB/CSS).
+- **Auth for screenshots:** saved Playwright storage state (Google OAuth cannot be scripted).
+
+- **Sync is out of scope.** The study sync feature (`studies#sync_study` and its views: `sync_study.html.erb`, `_synced_*_form.html.erb`, `_sync_notice_modal.html.erb`, `sync_*.js.erb`, `update_study_file_from_sync.js.erb`) will be retired, so it is excluded from the screenshot baseline and from markup migration. Shared partials (e.g. `_study_file_form`, `_taxon_fields`) that sync reuses are still migrated as part of their other uses. Delete the sync-only views from the migration checklist and don't spend effort on them; if the feature is still live at PR 6, run a quick smoke check only.
+
+## Scope snapshot (from grep, Dec 2026)
+
+- 237 ERB views; `data-toggle` in 44 views and 28 JS files; `form-group` in 65 views; `col-xs-*` in 30; `btn-default` in 21; `label label-*` in 22; `well` in 21; `pull-left`/`pull-right` in 15; `panel-*` in 3 views and 9 JS files.
+- `react-bootstrap` 0.33 used in ~36 JSX files (`Modal`, `Button`, `Popover`/`OverlayTrigger`, `Tooltip`, `Panel`, `PanelGroup`, `InputGroup`, `FormControl`, `Form`).
+- Bootstrap 3-specific third-party pieces: `dataTables/bootstrap/3`, `jquery.bootstrap.wizard` (vendored), `bootstrap-select` 1.x, `will_paginate-bootstrap-style` gem.
+- Glyphicons appear in only 4 files; Font Awesome is already in use.
+
+## PR sequence
+
+| # | PR | Visual change | Deployable alone |
+|---|----|---------------|------------------|
+| 0 | Prep: Playwright baseline tooling + Glyphicon → Font Awesome | None | Yes |
+| 1a | Serve Bootstrap **3.4.1** from yarn/Vite; remove git-sourced gem | None | Yes |
+| 1b | The flip to 5.3 + compat shim + `react-bootstrap` 2 | Refresh | Yes, after staging QA |
+| 2–5 | Area-by-area markup migration (shim shrinks) | Minor | Yes, each |
+| 6 | Remove shim, add lint guard, docs | None | Yes |
+
+Optional, separate or folded into PRs 2–5: extract repeated markup (panel, label, modal, form-group) into helpers/partials.
+
+### PR 0: Prep
+- `test/visual/` Playwright setup: `save-auth.js`, `pages.js` (~25 pages × desktop 1440 and tablet 768), `screenshots.spec.js`; `yarn visual`; Jest ignores `test/visual`.
+- Capture the `before-bs3` baseline.
+- Replace the Glyphicon usages with Font Awesome (done: 2 refresh buttons; the only remaining references are in the minified Morpheus bundle and the unused font files, removed in 1b/6).
+- Audit of load order, `data-remote`, `.in`/`.active` toggling, and tab markup: done, see "Audit findings" below.
+
+### PR 1a: Change delivery only
+- Remove the `bootstrap-sass` git gem; add the `bootstrap-sass` npm package (same Bootstrap 3.4.1 sources, so the output is identical) and keep delivery **through Sprockets**, using the `node_modules` asset path that already exists in `config/initializers/assets.rb`. Bootstrap JS must stay a synchronous Sprockets script (see audit finding 1); moving it to Vite would break inline view scripts. Skip the Glyphicon partial and font path, since nothing uses Glyphicons any more.
+- Proves the Sass compile path, jQuery-before-Bootstrap load order, CSP, and the Docker build (`yarn install` runs in the image; `assets:precompile` runs at container start) with no visual change. Verify with `compare.js before-bs3 after-1a`.
+- Note this revises the earlier "via Vite" idea: moving CSS compilation to Vite happens in 1b, when Dart Sass becomes necessary.
+
+### PR 1b: The flip (largest, riskiest)
+- Install `bootstrap@^5.3` (verify the latest 5.3.x at start) and `@popperjs/core`. Load the Bootstrap 5 **bundle** JS through Sprockets after jQuery, so the jQuery plugins (`$(el).modal()`, `.tooltip()`) register and `shown.bs.modal` events keep working. Compile the Bootstrap 5 CSS with Dart Sass via Vite; Vite CSS loads after the Sprockets CSS (datatables, morpheus, slick, animate), so check cascade order against the screenshots.
+- Add `_bs3-compat.scss` shim aliasing removed classes: `col-xs-*`, `col-*-offset-*`, `panel*`, `well`, `label-*`, `pull-*`, `btn-default`, `help-block`, `form-group`, `table-condensed`, `text-left`/`text-right`, `hidden`, `btn-block`, `btn-xs`, `navbar-inverse`, `.in` → `.show`.
+- Mechanical `data-*` → `data-bs-*` rewrite across views and JS.
+- Replace plugins: `dataTables.bootstrap5` (DataTables used in ~4 admin/billing/report views), a Bootstrap 5 `will_paginate` renderer (2 views). `jquery.bootstrap.wizard` and `bootstrap-select` appear to be unused (see audit finding 8): delete rather than port, after confirming with screenshots.
+- Rename `tooltip('destroy')` → `dispose`, and update the two `.tooltip.fade.top.in` selectors to the Bootstrap 5 classes.
+- Upgrade `react-bootstrap` to 2.x in all ~36 files (`Panel` → `Card`/`Accordion`, `Popover`/`OverlayTrigger` API, `variant="default"` → `secondary`, import paths); update Jest tests.
+- Silence Dart Sass `@import` deprecation warnings in the Vite config (Bootstrap 5.3 still uses `@import`).
+- Hand-fix what the shim can't cover: tab/dropdown/input-group structure, modal close buttons, JS behavior.
+- Fallback if the shim leaks too much: run this as a long-lived integration branch with sub-PRs.
+
+### PRs 2–5: Markup by area (highest traffic first)
+1. Layout, navbar, footer, global partials.
+2. Study overview and explore pages + associated JS.
+3. Study settings and upload wizard (`form-group`, `form-horizontal`, `checkbox`/`radio` → `form-check`, `input-group-addon`, `btn-block`).
+4. Admin/site-admin pages, DataTables, mailers.
+
+Each PR converts markup to native Bootstrap 5 and deletes the corresponding shim rules.
+
+### PR 6: Cleanup
+Delete the shim and old vendored plugin files; add a CI grep/stylelint guard banning Bootstrap 3-only classes; update docs.
+
+## Visual regression workflow
+
+- Local server: `https://localhost:3000/single_cell`; public study `SCP193` (`/study/SCP193/lungmap-de-test`), private study `SCP194` (`/study/SCP194/scanvi-test-outputs`).
+- One-time login: `node test/visual/save-auth.js` (sign in by hand; session saved to gitignored `test/visual/.auth/user.json`; re-run when it expires).
+- Capture: `VISUAL_LABEL=before-bs3 yarn visual` → `test/visual/screenshots/<label>/<viewport>/<page>.png` (gitignored). Use labels such as `before-bs3`, `after-1a`, `after-1b`.
+- Pages: home/search, gene search, study overview, explore (cluster, gene scatter, dot plot, heatmap), DE and cell-filtering modals, info popover, download tab, private study, my studies, study settings/upload wizard/sync/usage stats, new study, user annotations, admin lists.
+
+## Rough effort (estimates, not measured)
+
+PR 0: 2–3 days · PR 1a: 1–2 days · PR 1b: 1–2 weeks · PRs 2–5: 2–4 days each · PR 6: 1 day. About 4–6 weeks total.
+
+## Risks
+
+- The shim hides class-level breakage but not JS behavior or structural markup changes; only QA catches those.
+- Bootstrap 5 resets base styles (font size, line-height, link underlines, headings). Expect drift to tune per area since we are not preserving the Bootstrap 3 look exactly.
+- Pipeline problems may appear only in the Docker build or production precompile (relevant to PR 1a).
+- Bootstrap 6 may be in development; confirm the target version at the start of PR 1a.
+- Sass `@import` deprecation warnings under Dart Sass 1.77+.
+
+## Audit findings (Dec 2026, excluding sync views, minified and vendored files)
+
+1. **Load order.** `application.html.erb` loads Sprockets `application.js` synchronously in `<head>` (jQuery, jquery_ujs, DataTables, `bootstrap-sprockets`), then the Vite entry as a deferred module. Inline view scripts use `$` and Bootstrap plugins at parse time, so Bootstrap JS cannot move into Vite. Sprockets already has `node_modules` on its asset path. CSS: Bootstrap is compiled by Sprockets before the Vite CSS today.
+2. **`data-remote` modals: none.** The 40 `remote: true` hits are Rails UJS, unrelated to Bootstrap 3's modal remote loading (removed in 5).
+3. **`.in` class handling is minimal.** No `hasClass/addClass('in')` calls. Only `_explore.scss:110` (`.panel-collapse.in`) and two selectors that remove stuck tooltips (`.tooltip.fade.top.in` in `DifferentialExpressionPanel.jsx:539` and `vite/application.js:40`) need updating to `.show`.
+4. **Tabs.** 5 ERB files use `<li class="active"><a data-toggle="tab">` (`site/_study_tabs_nav`, `site/_study_settings_form`, `profiles/show`, `admin_configurations/index`, `ab_tests/_ab_test_form`), plus `application.js:692` (`.tab('show')`) and `li.active` selectors in `_global`, `_uploadWizard`, `_forms`, `_explore` SCSS. Bootstrap 5 puts `.active` on the `a.nav-link`, and its markup needs `nav-item`/`nav-link`. React tabs in `PlotTabs.jsx` also use `nav-tabs`.
+5. **Tooltips and popovers are the biggest JS surface.** A global delegated init at `application.js:239`, hover popovers at `application.js:305`, 103 `data-toggle="tooltip|popover"`, 46 `data-original-title`, 18 `data-content/trigger/html`, 31 `data-placement`, 23 `.tooltip(`/`.popover(` calls, and one `tooltip('destroy')` (`studies/_initialize_expression_form`, now `dispose`). Bootstrap 5's sanitizer also affects `html: true` popovers.
+6. **Modals and events.** 28 `.modal(` calls in 22 files (1 with an options object, in `admin_configurations/index`). The 14 `*.bs.*` event handlers, mostly `shown`/`hidden.bs.modal`, keep working under jQuery.
+7. **Removed Bootstrap 3 APIs: none used.** No `.button('loading')`, affix, scrollspy, or carousel. `jquery-ui` is only in `package.json` (no code uses it), so there is no `$.fn.tooltip` clash.
+8. **Likely dead code.** No calls to `bootstrapWizard` and no `selectpicker` usage outside the vendored files, so `jquery.bootstrap.wizard.js` and `bootstrap-select.min.css` are probably removable. (Morpheus bundles its own copies.)
+9. **Class-change surface (files / hits):** `form-group` 85/222, `panel*` 34/178, `btn-xs` + `btn-block` 25/88 (46 and 42), `badge` 25/74, `col-xs-*` 33/63, `well` 31/50, `help-block` 25/39, `btn-default` 24/39, `label-*` 20/38, `pull-left/right` 19/26, `table-condensed` 15/19, `.close` buttons 13/17, `col-*-offset/push/pull` 12/19, `text-left/right` 8/11, `sr-only` 4/14, `form-inline` 5/6, `input-group-addon/btn` 3/3, `dropdown-menu-right/divider` 3/8, `navbar-*` BS3-only 3/8, `caret` 1/2.
+10. **Library dependencies of Bootstrap 3 markup:** `will_paginate` renderer in 2 views (`user_annotations/index`, `admin_configurations/index`); DataTables in `billing_projects/*` and `reports/index`.
