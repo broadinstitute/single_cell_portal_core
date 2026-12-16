@@ -13,19 +13,26 @@ class ReviewerAccess
   # regex to strip all non-alphanumeric characters from a user-supplied pin value
   PIN_SANITIZER = /(\W|_)/.freeze
 
+  # regex to validate a UUID v4 string
+  UUID_V4_REGEX = /\A[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z/i
+
   belongs_to :study
   has_many :reviewer_access_sessions, dependent: :delete_all do
     def by_session_key(session_key = '')
       return nil if session_key.nil?
 
       sanitized_key = session_key[0...36].to_s
-      UUID.validate(sanitized_key) ? find_by(session_key: sanitized_key) : nil
+      ReviewerAccess.validate_uuid(sanitized_key) ? find_by(session_key: sanitized_key) : nil
     end
   end
 
   before_validation :generate_credentials, on: :create
   validates :access_code, :pin, :expires_at, presence: true
   validates :study_id, uniqueness: true, presence: true
+
+  def self.validate_uuid(uuid)
+    uuid.present? && uuid.match?(UUID_V4_REGEX)
+  end
 
   # determine if user-supplied pin is valid
   def authenticate_pin?(pin_value)

@@ -24,7 +24,7 @@ class ReviewerAccessSessionTest < ActiveSupport::TestCase
   test 'should initialize session' do
     assert @session.persisted?
     assert @session.session_key.present?
-    assert UUID.validate(@session.session_key)
+    assert ReviewerAccess.validate_uuid(@session.session_key)
   end
 
   test 'should show expiration date' do
