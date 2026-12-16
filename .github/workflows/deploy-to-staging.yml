@@ -6,6 +6,11 @@ on:
       - completed
     branches: [development]
   workflow_dispatch:
+    inputs:
+      docker_image_tag:
+        description: 'Docker image tag to deploy'
+        default: 'development'
+        required: true
 env:
   DOCKER_IMAGE_NAME: 'gcr.io/broad-singlecellportal-staging/single-cell-portal'
   CONFIG_FILENAME: 'scp_config.env'
@@ -55,4 +60,9 @@ jobs:
       - name: Run deploy script
         shell: bash
         run: |
-          bin/deploy-github.sh -b ${{ github.ref_name }} -e staging -g ${{ env.GOOGLE_CLOUD_PROJECT }} -h ${{ env.REMOTE_HOST }} -p ${{ env.CONFIG_FILENAME }} -s ${{ env.DEFAULT_SA_KEYFILE }} -r ${{ env.READONLY_SA_KEYFILE }}
+          # ensure version tag is set properly
+          VERSION_TAG="${{ github.event.inputs.docker_image_tag }}"
+          if [[ -z "${VERSION_TAG}" ]]; then
+            VERSION_TAG="development"
+          fi
+          bin/deploy-github.sh -b ${{ github.ref_name }} -v "${VERSION_TAG}" -e staging -g ${{ env.GOOGLE_CLOUD_PROJECT }} -h ${{ env.REMOTE_HOST }} -p ${{ env.CONFIG_FILENAME }} -s ${{ env.DEFAULT_SA_KEYFILE }} -r ${{ env.READONLY_SA_KEYFILE }}
