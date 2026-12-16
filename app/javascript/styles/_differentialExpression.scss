@@ -1,8 +1,10 @@
 .de-modal-row-wrapper {
+  width: 100%; // as a child of a .row, it would otherwise shrink to its content and wrap the info icon
   height: 32px;
   margin-bottom: 16px;
 
   .de-modal-row {
+    white-space: nowrap;
     a.de-info-help-icon {
       margin-left: 10px;
       vertical-align: middle;

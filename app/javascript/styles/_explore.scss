@@ -243,6 +243,11 @@
       background: lighten($action-color, 10%);
     }
   }
+  // selectable (enabled, not active) tabs: white text on the blue tab
+  li:not(.active):not(.disabled) > a,
+  li:not(.active):not(.disabled) > a:hover {
+    color: #fff;
+  }
   li.active > a {
     border-left: 1px solid $action-color;
     border-right: 1px solid $action-color;
