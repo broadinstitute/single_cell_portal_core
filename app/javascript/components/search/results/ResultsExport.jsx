@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import Button from 'react-bootstrap/lib/Button'
+import Button from 'react-bootstrap/Button'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faFileExport } from '@fortawesome/free-solid-svg-icons'
 import { exportSearchResultsText } from '~/lib/scp-api'
@@ -17,13 +17,13 @@ export default function ResultsExport({ studySearchState }) {
   }
 
   return (
-    <Button
+    <Button variant='default'
       onClick={async () => {await exportResults()}}
       disabled={exporting || !hasResults}
       data-testid="export-search-results-tsv"
       data-analytics-name="export-search-results-tsv"
-      data-original-title="Export search results to TSV file"
-      data-toggle="tooltip"
+      data-bs-title="Export search results to TSV file"
+      data-bs-toggle="tooltip"
     >
       <FontAwesomeIcon icon={faFileExport} /> {exporting ? 'Exporting...' : 'Export'}
     </Button>

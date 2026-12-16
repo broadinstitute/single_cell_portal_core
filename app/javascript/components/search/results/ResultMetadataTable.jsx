@@ -28,8 +28,8 @@ function metadataList(values, accession, header) {
   if (moreValues.length > 0) {
     list.push(<span key={`${accession}-${header}-entry-extra`}
                     className="badge badge-secondary facet-match study-metadata-entry more-metadata-entries"
-                    data-toggle="tooltip"
-                    data-original-title={`${moreValues.map(v => {return sanitizeMetadataLabel(v)}).join(', ')}`}
+                    data-bs-toggle="tooltip"
+                    data-bs-title={`${moreValues.map(v => {return sanitizeMetadataLabel(v)}).join(', ')}`}
     >{moreValues.length} more...</span>)
   }
   if (list.length === 0) {

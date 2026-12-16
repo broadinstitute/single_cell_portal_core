@@ -3,7 +3,7 @@
     <%= scp_link_to "<span class='badge btn-warning-scp-icon'>#{FeatureAnnouncement.latest.count}</span> " \
                     "#{pluralize_without_count(FeatureAnnouncement.latest.count, "New feature")}".html_safe,
                     latest_feature_announcements_path, class: 'btn btn-warning-scp', id: 'latest-features-btn',
-                    data: { toggle: 'tooltip', placement: 'left' }, title: 'Learn about new Single Cell Portal features!' %>
+                    data: { bs_toggle: 'tooltip', bs_placement: 'left' }, title: 'Learn about new Single Cell Portal features!' %>
   <% end %>
   <% if @home_page_link.present? %>
     <%= render partial: 'home_page_link' %>

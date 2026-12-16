@@ -1,7 +1,7 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faInfoCircle } from '@fortawesome/free-solid-svg-icons'
 import React, { useState } from 'react'
-import Modal from 'react-bootstrap/lib/Modal'
+import Modal from 'react-bootstrap/Modal'
 import { closeModal } from '~/components/search/controls/SearchPanel'
 
 /** Show modal box with information on differential expression in SCP */
@@ -23,8 +23,8 @@ export default function CellFilteringModal() {
     <a
       onClick={() => setShowCellFacetModall(true)}
       data-analytics-name="cell-filtering-info-help-icon"
-      data-toggle="tooltip"
-      data-original-title="Click to learn about cell filtering"
+      data-bs-toggle="tooltip"
+      data-bs-title="Click to learn about cell filtering"
       className="cell-filtering-info-help-icon"
     >
       <FontAwesomeIcon className="action help-icon" icon={faInfoCircle} />

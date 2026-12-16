@@ -3,7 +3,7 @@
 <h1 class="bottom-pad">My Terra billing projects
   <%= scp_link_to "Create a billing project <i class='fas fa-external-link-alt'></i>".html_safe, 'https://app.terra.bio/#billing',
                   class: 'btn btn-default pull-right', target: :_blank, rel: 'noopener noreferrer',
-                  data: { toggle: 'tooltip', placement: 'left' },
+                  data: { bs_toggle: 'tooltip', bs_placement: 'left' },
                   title: 'Please visit the Terra Billing Console to create a new billing project' %>
 </h1>
 
@@ -31,7 +31,7 @@
                 <% email = member['email'] == @portal_service_account ? 'SCP Service Account' : member['email'] %>
                 <p><big><label class="label label-<%= get_billing_member_class(member['role']) %>" id="<%= project_name %>-<%= email_as_id(email) %>"><%= email %></label></big>
                   <% if ![current_user.email, @portal_service_account].include? member['email'] %>
-                    <%= scp_link_to "<i class='fas fa-fw fa-times'></i>".html_safe, delete_billing_project_user_path(project_name: project_name, role: member['role'].downcase, email: email), class: 'btn btn-xs btn-danger delete-billing-project-user', method: :delete, title: 'Remove this user?', data: {toggle: 'tooltip', email: email} %></p>
+                    <%= scp_link_to "<i class='fas fa-fw fa-times'></i>".html_safe, delete_billing_project_user_path(project_name: project_name, role: member['role'].downcase, email: email), class: 'btn btn-xs btn-danger delete-billing-project-user', method: :delete, title: 'Remove this user?', data: {bs_toggle: 'tooltip', email: email} %></p>
                   <% end %>
               <% end %>
             <% else %>

@@ -1,6 +1,4 @@
 import React from 'react'
-import PanelGroup from 'react-bootstrap/lib/PanelGroup'
-
 import FacetControl from './FacetControl'
 
 /**
@@ -8,7 +6,7 @@ import FacetControl from './FacetControl'
  */
 export default function FacetsAccordion(props) {
   return (
-    <PanelGroup accordion id='facets-accordion'>
+    <div className='panel-group' id='facets-accordion'>
       {
         props.facets.map((facet, i) => {
           return (
@@ -16,6 +14,6 @@ export default function FacetsAccordion(props) {
           )
         })
       }
-    </PanelGroup>
+    </div>
   )
 }

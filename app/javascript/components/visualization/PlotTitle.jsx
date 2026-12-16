@@ -18,7 +18,7 @@ export function formatGeneList(genes) {
   if (hidden.length === 0) {
     return formattedGenes
   }
-  const hiddenGenes = <Popover id="genes-tooltip" className="tooltip-wide">{makeGeneBadges(hidden)}</Popover>
+  const hiddenGenes = <Popover id="genes-tooltip" className="tooltip-wide"><Popover.Body>{makeGeneBadges(hidden)}</Popover.Body></Popover>
   const hiddenOverlay = <OverlayTrigger trigger={['hover', 'focus']} key='hidden-genes' rootClose placement="right"
     overlay={hiddenGenes}>
     <span className='badge'>and {hidden.length} more</span>
@@ -74,8 +74,8 @@ export default function PlotTitle({
       </span>
       <span
         data-analytics-name="bulk-correlation-tooltip"
-        data-toggle="tooltip"
-        data-original-title={tooltipText}
+        data-bs-toggle="tooltip"
+        data-bs-title={tooltipText}
       >
         <FontAwesomeIcon className="action help-icon" icon={faInfoCircle} />
       </span>

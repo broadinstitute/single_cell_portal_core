@@ -4,7 +4,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   faArrowLeft, faDownload, faSearch, faTimes, faAngleUp, faAngleDown, faUndo, faBullseye
 } from '@fortawesome/free-solid-svg-icons'
-import Button from 'react-bootstrap/lib/Button'
+import Button from 'react-bootstrap/Button'
 
 import PagingControl from '~/components/search/results/PagingControl'
 import DifferentialExpressionFilters from './DifferentialExpressionFilters'
@@ -110,8 +110,8 @@ function DownloadButton({ bucketId, deFilePath }) {
       className="de-download-button"
       onClick={async () => {await downloadBucketFile(bucketId, deFilePath)}}
       data-analytics-name="differential-expression-download"
-      data-toggle="tooltip"
-      data-original-title="Download all differential expression data for this group"
+      data-bs-toggle="tooltip"
+      data-bs-title="Download all differential expression data for this group"
     >
       <FontAwesomeIcon icon={faDownload}/>
     </a>
@@ -128,8 +128,8 @@ function DotPlotButton({ dotPlotGenes, searchGenes }) {
       className="de-dot-plot-button btn btn-primary"
       onClick={() => {searchGenes(dotPlotGenes)}}
       data-analytics-name="differential-expression-dot-plot"
-      data-toggle="tooltip"
-      data-original-title="For genes on this page"
+      data-bs-toggle="tooltip"
+      data-bs-title="For genes on this page"
     >
       <svg className="de-dot-plot-icon" viewBox="119.295 104.022 40.338 40.976" width="14" height="14">
         <ellipse style={{ 'fill': '#FFF' }} cx="130.295" cy="115.041" rx="11" ry="11"></ellipse>
@@ -148,8 +148,8 @@ function DifferentialExpressionResetButton({ onClick }) {
     onClick={() => onClick()}
     className="de-reset-button"
     data-analytics-name="differential-expression-reset"
-    data-toggle="tooltip"
-    data-original-title="Reset view in differential expression table"
+    data-bs-toggle="tooltip"
+    data-bs-title="Reset view in differential expression table"
   >
     <FontAwesomeIcon icon={faUndo}/>
   </a>
@@ -243,8 +243,8 @@ function DifferentialExpressionTable({
       <span
         id="significance-header"
         className="glossary"
-        data-toggle="tooltip"
-        data-original-title={significanceTooltip}>
+        data-bs-toggle="tooltip"
+        data-bs-title={significanceTooltip}>
         {significanceLabel}
       </span>
     ),
@@ -289,8 +289,8 @@ function DifferentialExpressionTable({
         <span
           id="size-header"
           className="glossary"
-          data-toggle="tooltip"
-          data-original-title="Log (base 2) of fold change">
+          data-bs-toggle="tooltip"
+          data-bs-title="Log (base 2) of fold change">
           log<sub>2</sub>(FC)
         </span>
       ),
@@ -536,7 +536,7 @@ function copyToClipboard(text) {
 
 /** Clear tooltips, i.e. close / remove any open small black tooltips */
 function clearTooltips() {
-  document.querySelectorAll('.tooltip.fade.top.in').forEach(e => e.remove())
+  document.querySelectorAll('.tooltip.show').forEach(e => e.remove())
 }
 
 /** Copy unfound genes to user's system clipboard */
@@ -576,27 +576,27 @@ function UnfoundGenesContainer({ unfoundGenes, searchedGenes, setSearchedGenes }
           <span>and&nbsp;
             <span
               className="unfound-genes-list glossary"
-              data-toggle="tooltip"
-              data-original-title={`Unfound gene names: ${unfoundGenes.join(', ')}`}
+              data-bs-toggle="tooltip"
+              data-bs-title={`Unfound gene names: ${unfoundGenes.join(', ')}`}
             >{unfoundGenes.length - numShownUnfound} more</span>
           </span>
           <button
             className='btn-copy-unfound'
             onClick={() => {copyUnfoundGenes(unfoundGenes)}}
             data-analytics-name='unfound-genes-copy'
-            data-toggle="tooltip"
-            data-original-title="Copy unfound gene names"
+            data-bs-toggle="tooltip"
+            data-bs-title="Copy unfound gene names"
           >
             <i className="far fa-copy"></i>
           </button>
         </>
       }
-      <Button
+      <Button variant='default'
         type="button"
         data-analytics-name="clear-de-unfound-genes"
         className="clear-de-search-icon clear-de-unfound-genes-icon"
-        data-toggle="tooltip"
-        data-original-title="Clear unfound gene names"
+        data-bs-toggle="tooltip"
+        data-bs-title="Clear unfound gene names"
         onClick={() => {clearUnfoundGeneNames(unfoundGenes, searchedGenes, setSearchedGenes)}} >
         <FontAwesomeIcon icon={faTimes} />
       </Button>
@@ -821,7 +821,7 @@ export default function DifferentialExpressionPanel({
             onChange={event => updateSearchedGenes(event.target.value, 'keydown')}
             data-analytics-name="differential-expression-search"
           />
-          { showClear && <Button
+          { showClear && <Button variant='default'
             type="button"
             data-analytics-name="clear-de-search"
             className="clear-de-search-icon"
@@ -834,8 +834,8 @@ export default function DifferentialExpressionPanel({
           <a
             data-analytics-name="de-find-mode"
             className={`de-find-mode-icon ${findMode}`}
-            data-toggle="tooltip"
-            data-original-title={
+            data-bs-toggle="tooltip"
+            data-bs-title={
               `Matching ${findMode} names.  Click for ${findMode === 'partial' ? 'only full' : 'partial'} matches.`
             }
             onClick={handleFindModeToggle} >

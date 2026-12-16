@@ -287,7 +287,7 @@ module ApplicationHelper
       actions << link_to("<i class='fas fa-fw fa-times'></i> Abort".html_safe, '#',
                          class: 'btn btn-xs btn-block btn-danger abort-submission', title: 'Stop execution of this workflow',
                          data: {
-                             toggle: 'tooltip',
+                             bs_toggle: 'tooltip',
                              url: abort_submission_workflow_path(accession: study.accession, study_name: study.url_safe_name,
                                                                  submission_id: submission['submissionId']),
                              id: submission['submissionId']
@@ -298,7 +298,7 @@ module ApplicationHelper
       actions << link_to("<i class='fas fa-fw fa-code'></i> View Run Info".html_safe, 'javascript:;',
                          class: 'btn btn-xs btn-block btn-info view-submission-metadata', title: 'View HCA-formatted analysis metadata',
                          data: {
-                             toggle: 'tooltip',
+                             bs_toggle: 'tooltip',
                              url: get_submission_metadata_path(accession: study.accession, study_name: study.url_safe_name,
                                                                submission_id: submission['submissionId']),
                              id: submission['submissionId']
@@ -309,14 +309,14 @@ module ApplicationHelper
                                  configuration_namespace: submission['methodConfigurationNamespace'],
                                  configuration_name: submission['methodConfigurationName']),
                          class: 'btn btn-xs btn-block btn-warning sync-submission-outputs',
-                         title: 'Sync outputs from this run back to study', data: {toggle: 'tooltip', id: submission['submissionId']})
+                         title: 'Sync outputs from this run back to study', data: {bs_toggle: 'tooltip', id: submission['submissionId']})
     end
     # submission has failed
     if %w(Done Aborted).include?(submission['status']) && submission['workflowStatuses'].keys.include?('Failed')
       actions << link_to("<i class='fas fa-fw fa-exclamation-triangle'></i> Show Errors".html_safe, 'javascript:;',
                          class: 'btn btn-xs btn-block btn-danger get-submission-errors', title: 'View errors for this run',
                          data: {
-                             toggle: 'tooltip',
+                             bs_toggle: 'tooltip',
                              url: get_submission_workflow_path(accession: study.accession, study_name: study.url_safe_name,
                                                                submission_id: submission['submissionId']),
                              id: submission['submissionId']
@@ -328,7 +328,7 @@ module ApplicationHelper
                          class: 'btn btn-xs btn-block btn-danger delete-submission-files',
                          title: 'Remove submission from list and delete all files from submission directory',
                          data: {
-                             toggle: 'tooltip',
+                             bs_toggle: 'tooltip',
                              url: delete_submission_files_path(accession: study.accession, study_name: study.url_safe_name,
                                                                submission_id: submission['submissionId']),
                              id: submission['submissionId']})
@@ -338,7 +338,7 @@ module ApplicationHelper
 
   # return a formatted label for a study's intializatin status
   def get_initialized_icon(initialized)
-    initialized ? "<small data-toggle='tooltip' title='Visualizations are enabled'><span class='fas fa-fw fa-eye text-success'></span></small>".html_safe : "<small data-toggle='tooltip' title='Visualizations are disabled'><span class='fas fa-fw fa-eye text-danger'></span></small>".html_safe
+    initialized ? "<small data-bs-toggle='tooltip' title='Visualizations are enabled'><span class='fas fa-fw fa-eye text-success'></span></small>".html_safe : "<small data-bs-toggle='tooltip' title='Visualizations are disabled'><span class='fas fa-fw fa-eye text-danger'></span></small>".html_safe
   end
 
   # convert an email address into string that can be used as a DOM element id

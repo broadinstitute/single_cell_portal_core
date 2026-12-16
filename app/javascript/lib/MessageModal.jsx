@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import Modal from 'react-bootstrap/lib/Modal'
+import Modal from 'react-bootstrap/Modal'
 import { log } from '~/lib/metrics-api'
 import _clone from 'lodash/clone'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'

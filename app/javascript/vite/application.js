@@ -37,7 +37,7 @@ clearOldServiceWorkerCaches()
 
 // Close tooltips; fixes edge case with Bootstrap-default Popper / Tippy tooltips
 document.addEventListener('click', () => {
-  document.querySelectorAll('.tooltip.fade.top.in').forEach(e => e.remove())
+  document.querySelectorAll('.tooltip.show').forEach(e => e.remove())
 })
 
 document.addEventListener('DOMContentLoaded', () => {

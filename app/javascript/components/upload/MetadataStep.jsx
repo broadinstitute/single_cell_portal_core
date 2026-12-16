@@ -130,26 +130,26 @@ function MetadataForm({
 }
 
 const whyConventionPopover = (
-  <Popover id="why-use-convention">
+  <Popover id="why-use-convention"><Popover.Body>
     Why use the metadata convention?<br/>
     Using the metadata convention will enable your data to be discovered through our faceted search interface.
     Using the convention means extra validation will be applied to ensure your metadata conforms to standard vocabularies.<br/>
     <a href='https://singlecell.zendesk.com/hc/en-us/articles/360061006411-Metadata-Convention' target='_blank' rel="noopener noreferrer">Learn more</a>.
-  </Popover>
+  </Popover.Body></Popover>
 )
 
 
 /** Popover with the zendesk form url so that the user's info is prepopulated */
-function ConventionIssuePopover({ email, studyAccession, ...props }) {
+const ConventionIssuePopover = React.forwardRef(function ConventionIssuePopover({ email, studyAccession, ...props }, ref) {
   /** return the zendesk form url so that the user's info is prepopulated */
   const formUrl= `https://singlecell.zendesk.com/hc/en-us/requests/new?ticket_form_id=1260811597230
 &tf_1260822624790=${studyAccession}&tf_anonymous_requester_email=${email}
 &tf_1900002173444=metadata_convention_exemption&tf_subject=
 Metadata%20Convention%20Exemption%20Request%20for%20${studyAccession}`
-  return <Popover id="convention-issues" {...props}>
+  return <Popover id="convention-issues" ref={ref} {...props}><Popover.Body>
     Using the convention is now required.  If this presents a particular issue for your study,
     please use this <a href={formUrl} target="_blank" rel="noopener noreferrer">contact form </a>
     &nbsp;so we can assist you with your metadata.
-  </Popover>
-}
+  </Popover.Body></Popover>
+})
 

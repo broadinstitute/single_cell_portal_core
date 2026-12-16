@@ -50,22 +50,22 @@ function pxToNumber(pxStyleValue) {
 
 /** Add tooltip to header for study title, e.g. when it gets truncated */
 function addStudyTitleTooltip(studyHeader, titleText) {
-  if (studyHeader.hasAttribute('data-toggle')) {return}
+  if (studyHeader.hasAttribute('data-bs-toggle')) {return}
 
   // Show tooltip for especially long cases
-  studyHeader.setAttribute('data-toggle', 'tooltip')
-  studyHeader.setAttribute('data-original-title', titleText)
+  studyHeader.setAttribute('data-bs-toggle', 'tooltip')
+  studyHeader.setAttribute('data-bs-title', titleText)
 
   // Ensure tooltip doesn't get cut off from above
-  studyHeader.setAttribute('data-placement', 'bottom')
+  studyHeader.setAttribute('data-bs-placement', 'bottom')
 }
 
 /** Remove tooltip from header for study title, e.g. when it *not* truncated */
 function removeStudyTitleTooltip(studyHeader) {
-  if (!studyHeader.hasAttribute('data-toggle')) {return}
-  studyHeader.removeAttribute('data-toggle')
-  studyHeader.removeAttribute('data-original-title')
-  studyHeader.removeAttribute('data-placement')
+  if (!studyHeader.hasAttribute('data-bs-toggle')) {return}
+  studyHeader.removeAttribute('data-bs-toggle')
+  studyHeader.removeAttribute('data-bs-title')
+  studyHeader.removeAttribute('data-bs-placement')
 }
 
 /** Slightly decrease size of font and left padding */

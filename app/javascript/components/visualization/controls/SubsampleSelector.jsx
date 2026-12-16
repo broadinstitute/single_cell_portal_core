@@ -60,7 +60,7 @@ export default function SubsampleSelector({
   return (
     <div className="form-group">
       <label className="labeled-select"> Subsampling&nbsp;
-        <OverlayTrigger delayHide={1500} rootClose placement="top" overlay={subsamplingPopover}>
+        <OverlayTrigger delay={{ show: 0, hide: 1500 }} rootClose placement="top" overlay={subsamplingPopover}>
           <FontAwesomeIcon data-analytics-name="subsampling-help-icon"
             className="action log-click help-icon" icon={faInfoCircle}/>
         </OverlayTrigger>
@@ -81,7 +81,7 @@ export default function SubsampleSelector({
 }
 
 const subsamplingPopover = (
-  <Popover id="explore-subsampling-helptext">
+  <Popover id="explore-subsampling-helptext"><Popover.Body>
     Show a representative subsample of the current clusters
     (<a href='https://singlecell.zendesk.com/hc/en-us/articles/360060610032-Cluster-File-Subsampling'
       rel="noreferrer" target='_blank'>learn more</a>).
@@ -89,5 +89,5 @@ const subsamplingPopover = (
     <span className="detail">
       Choosing &quot;All cells&quot; may dramatically increase rendering time for studies with &gt;100K cells.
     </span>
-  </Popover>
+  </Popover.Body></Popover>
 )

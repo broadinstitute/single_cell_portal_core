@@ -1,7 +1,7 @@
 <span id="initialized">
 	<% if @study.initialized %>
-		<small class="initialize-label" data-toggle="tooltip" data-placement="right" title="Your study is now initialized and visualizations have been enabled."><span class="label label-success">Visualizations Initialized <span class="fas fa-check" ></span> </span></small>
+		<small class="initialize-label" data-bs-toggle="tooltip" data-bs-placement="right" title="Your study is now initialized and visualizations have been enabled."><span class="label label-success">Visualizations Initialized <span class="fas fa-check" ></span> </span></small>
 	<% else %>
-		<small class="initialize-label" data-toggle="tooltip" data-placement="right" title="Visualizations are not fully enabled until at least one expression matrix, metadata, and cluster file have finished parsing."><span class="label label-danger">Visualizations Not Initialized <span class="fas fa-times" ></span> </span></small>
+		<small class="initialize-label" data-bs-toggle="tooltip" data-bs-placement="right" title="Visualizations are not fully enabled until at least one expression matrix, metadata, and cluster file have finished parsing."><span class="label label-danger">Visualizations Not Initialized <span class="fas fa-times" ></span> </span></small>
 	<% end %>
 </span>

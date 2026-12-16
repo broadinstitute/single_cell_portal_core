@@ -65,8 +65,8 @@ export default function PlotTabs({
               role="presentation"
               aria-disabled="true"
               className={`study-nav ${tabKey}-tab-anchor disabled`}
-              data-toggle="tooltip"
-              data-original-title={text}
+              data-bs-toggle="tooltip"
+              data-bs-title={text}
             ><a>{label}</a>
             </li>
           )

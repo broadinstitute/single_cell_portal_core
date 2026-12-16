@@ -68,7 +68,6 @@ describe('Download components for faceted search', () => {
     await act(async () => {
       fireEvent.click(button)
     })
-    // bootstrap puts
-    expect(screen.getAllByRole('dialog')).toHaveLength(2)
+    expect(screen.getAllByRole('dialog')).toHaveLength(1)
   })
 })

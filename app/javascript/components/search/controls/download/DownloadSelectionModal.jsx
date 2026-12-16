@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import Modal from 'react-bootstrap/lib/Modal'
+import Modal from 'react-bootstrap/Modal'
 import _partition from 'lodash/partition'
 
 import DownloadCommand from './DownloadCommand'
@@ -84,7 +84,7 @@ export default function DownloadSelectionModal({ studyAccessions, show, setShow 
     show={show}
     onHide={() => setShow(false)}
     animation={false}
-    bsSize='large'>
+    size='lg'>
     <Modal.Body>
       <div className="download-modal">
         <div>

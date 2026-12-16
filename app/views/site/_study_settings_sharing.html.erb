@@ -9,7 +9,7 @@
         <div class="col-sm-6">
           <%= share.label :email %>
           <% if !share.object.new_record? %>
-            <span class="fas fa-exclamation-triangle text-danger" data-toggle="tooltip" data-placement="right" title="Editing share emails is not permitted.  If the email is incorrect, please delete the share and create a new one."></span>
+            <span class="fas fa-exclamation-triangle text-danger" data-bs-toggle="tooltip" data-bs-placement="right" title="Editing share emails is not permitted.  If the email is incorrect, please delete the share and create a new one."></span>
           <% end %>
           <br />
           <%= share.text_field :email, class: 'form-control share-email', readonly: !share.object.new_record?, autocomplete: 'no' %>

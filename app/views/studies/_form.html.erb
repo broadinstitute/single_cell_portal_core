@@ -23,7 +23,7 @@
                      {include_blank: 'Please select a billing project'}, class: 'form-control' %>
       <% else %>
         <%= f.text_field :firecloud_project, class: 'form-control', readonly: true,
-                         title: 'You may not change the project of an existing study', data: {toggle: 'tooltip'} %>
+                         title: 'You may not change the project of an existing study', data: {bs_toggle: 'tooltip'} %>
       <% end %>
 
     </div>
@@ -31,7 +31,7 @@
   <div class="form-group row">
 		<div class="col-md-3">
       <%= f.label :embargo, 'Data release date' %>&nbsp;
-      <span class='fas fa-question-circle' data-toggle='tooltip' data-placement='right'
+      <span class='fas fa-question-circle' data-bs-toggle='tooltip' data-bs-placement='right'
             title='Setting a data release date will prevent downloads for everyone except study owners & shared users,
             and will expire at 12 AM on the date specified (leave blank to allow downloads).  This has a maximum length
             of <%= Study.max_embargo_text %> from date of creation for public studies.'
@@ -57,7 +57,7 @@
       <% else %>
         <div class="col-md-4">
           <%= f.label :firecloud_workspace, 'Terra workspace' %><br />
-          <%= f.text_field :firecloud_workspace, class: 'form-control', readonly: true, title: 'You may not change the workspace of an existing study', data: {toggle: 'tooltip'} %>
+          <%= f.text_field :firecloud_workspace, class: 'form-control', readonly: true, title: 'You may not change the workspace of an existing study', data: {bs_toggle: 'tooltip'} %>
         </div>
       <% end %>
 
@@ -67,9 +67,9 @@
       <div class="row">
         <div class="col-md-6">
           <%= f.label :branding_group_ids, 'Add to a collection' %>
-          <span class='fas fa-question-circle' data-toggle='tooltip'
+          <span class='fas fa-question-circle' data-bs-toggle='tooltip'
                 title='Add this study to a collection you are a curator of (select all that apply)'
-                data-placement='right'>
+                data-bs-placement='right'>
           </span><br />
           <%= f.select :branding_group_ids, options_from_collection_for_select(
             current_user.available_branding_groups, 'id', 'name', @study.branding_group_ids
@@ -87,13 +87,13 @@
 	<div class="form-group">
 		<h3>Sharing</h3>
 		<%= f.fields_for :study_shares %>
-		<%= f.link_to_add "<span data-toggle='tooltip' title='Add email addresses to invite others to view your study' data-placement='right'><span class='fas fa-plus'></span> Share study</span>".html_safe, :study_shares, class: 'btn btn-primary',
+		<%= f.link_to_add "<span data-bs-toggle='tooltip' title='Add email addresses to invite others to view your study' data-bs-placement='right'><span class='fas fa-plus'></span> Share study</span>".html_safe, :study_shares, class: 'btn btn-primary',
                       id: 'add-study-share' %>
 	</div>
   <div class="form-group">
     <h3>Publication/Resource Links</h3>
     <%= f.fields_for :external_resources %>
-    <%= f.link_to_add "<span data-toggle='tooltip' title='Add a link to a resource like a pre-print or publication that will appear in the study summary' data-placement='right'><span class='fas fa-plus'></span> Add an external resource</span>".html_safe, :external_resources, class: 'btn btn-info',
+    <%= f.link_to_add "<span data-bs-toggle='tooltip' title='Add a link to a resource like a pre-print or publication that will appear in the study summary' data-bs-placement='right'><span class='fas fa-plus'></span> Add an external resource</span>".html_safe, :external_resources, class: 'btn btn-info',
                       id: 'add-external-resource'  %>
   </div>
   <div class="form-group">

@@ -47,7 +47,7 @@ describe('Download button for faceted search', () => {
     expect(screen.getByRole('button')).toBeEnabled()
     fireEvent.click(screen.getByText('Download'))
     await waitForElementToBeRemoved(() => screen.getByTestId('bulk-download-loading-icon'))
-    expect(screen.getAllByRole('dialog')).toHaveLength(2) // even though there is only one dialog, bootstrap gives two different elements the role 'dialog'
+    expect(screen.getAllByRole('dialog')).toHaveLength(1)
     const headings = screen.getAllByRole('heading')
     expect(headings).toHaveLength(2)
     expect(headings[0]).toHaveTextContent('1 Select files')

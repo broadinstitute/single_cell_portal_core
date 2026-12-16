@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import Modal from 'react-bootstrap/lib/Modal'
+import Modal from 'react-bootstrap/Modal'
 import { Popover, OverlayTrigger } from 'react-bootstrap'
 
 import LoadingSpinner from '~/lib/LoadingSpinner'
@@ -76,9 +76,9 @@ export function SaveDeleteButtons({ file, updateFile, saveFile, deleteFile, vali
 
   if (saveDisabled) {
     // if saving is disabled, wrap the disabled button in a popover that will show the errors
-    const validationPopup = <Popover id={`save-invalid-${file._id}`} className="tooltip-wide">
+    const validationPopup = <Popover id={`save-invalid-${file._id}`} className="tooltip-wide"><Popover.Body>
       { Object.keys(validationMessages).map(key => <div key={key}>{validationMessages[key]}</div>) }
-    </Popover>
+    </Popover.Body></Popover>
     saveButton = <OverlayTrigger trigger={['hover', 'focus']} rootClose placement="top" overlay={validationPopup}>
       <div>{ saveButton }</div>
     </OverlayTrigger>

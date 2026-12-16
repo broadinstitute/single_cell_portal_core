@@ -22,12 +22,12 @@
     </div>
     <div class="col-md-1">
       <%= form.label :published, "Published <i class='fas fa-question-circle'></i>".html_safe,
-                     data: { toggle: 'tooltip' }, title: 'Uncheck to hide this announcement in all lists' %><br />
+                     data: { bs_toggle: 'tooltip' }, title: 'Uncheck to hide this announcement in all lists' %><br />
       <%= form.check_box :published, checked: feature_announcement.published %>
     </div>
     <div class="col-md-1">
       <%= form.label :archived, "Archived <i class='fas fa-question-circle'></i>".html_safe,
-                     data: { toggle: 'tooltip' }, title: "Check to move this to the 'Archives' list" %><br />
+                     data: { bs_toggle: 'tooltip' }, title: "Check to move this to the 'Archives' list" %><br />
       <%= form.check_box :archived, checked: feature_announcement.archived %>
     </div>
   </div>

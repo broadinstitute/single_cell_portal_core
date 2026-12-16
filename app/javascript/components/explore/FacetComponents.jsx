@@ -13,7 +13,7 @@ import LoadingSpinner from '~/lib/LoadingSpinner'
 import { log } from '~/lib/metrics-api'
 
 export const tooltipAttrs = {
-  'data-toggle': 'tooltip',
+  'data-bs-toggle': 'tooltip',
   'data-delay': '{"show": 150}' // Avoid flurry of tooltips on passing hover
 }
 
@@ -27,8 +27,8 @@ function ResetFiltersButton({ hasNondefaultSelection, handleResetFilters }) {
       onClick={() => handleResetFilters()}
       className={`reset-cell-filters ${resetDisplayClass}`}
       data-analytics-name="reset-cell-filters"
-      data-toggle="tooltip"
-      data-original-title="Reset filter selections"
+      data-bs-toggle="tooltip"
+      data-bs-title="Reset filter selections"
     >
       <FontAwesomeIcon icon={faUndo}/>
     </a>
@@ -50,7 +50,7 @@ function CollapseToggleChevron({ isCollapsed, whatToToggle }) {
   return (
     <span
       className="facet-toggle-chevron"
-      data-original-title={toggleIconTooltipText}
+      data-bs-title={toggleIconTooltipText}
       {...tooltipAttrs}
     >
       {toggleIcon}
@@ -72,7 +72,7 @@ function SortFiltersIcon({ sortKey, setSortKey }) {
       className={`sort-filters sort-filters-${sortKey}`}
       data-analytics-name={`sort-filters sort-filters-${sortKey}`}
       {...tooltipAttrs}
-      data-original-title={`Sorted by ${sortKey}; click to sort by ${nextSortKey}`}
+      data-bs-title={`Sorted by ${sortKey}; click to sort by ${nextSortKey}`}
     >
       <FontAwesomeIcon icon={icon}/>
     </span>
@@ -147,7 +147,7 @@ export function FacetTools({
       {!isLoaded &&
       <span
         {...tooltipAttrs}
-        data-original-title="Loading data..."
+        data-bs-title="Loading data..."
         style={{ position: 'relative', top: '-5px', left: '-20px', cursor: 'default' }}
       >
         <LoadingSpinner height='14px'/>
@@ -243,8 +243,8 @@ export function FacetHeader({
             handleResetFacet(facet)
           }}
           className="reset-facet"
-          data-toggle="tooltip"
-          data-original-title="Reset selection"
+          data-bs-toggle="tooltip"
+          data-bs-title="Reset selection"
           style={{ 'visibility': numericHasNondefaultSelection ? 'visible' : 'hidden' }}
         >
           <FontAwesomeIcon icon={faUndo}/>
@@ -271,7 +271,7 @@ export function FacetHeader({
         <span className={`cell-facet-name ${loadingClass}`}>
           <span
             style={tooltipableFacetNameStyle}
-            data-original-title={title}
+            data-bs-title={title}
             {...tooltipAttrs}
           >
             {facetName}

@@ -58,9 +58,9 @@ export default function ClusteringFileForm({
 
   /** gets the popup message to describe .obsm keys */
   function obsmKeyNameHelpContent() {
-    return <Popover id="cluster-obsm-key-name-popover" className="tooltip-wide">
+    return <Popover id="cluster-obsm-key-name-popover" className="tooltip-wide"><Popover.Body>
       <div> Multi-dimensional observations annotations .obsm (attribute) key names for clusterings </div>
-    </Popover>
+    </Popover.Body></Popover>
   }
 
   /**

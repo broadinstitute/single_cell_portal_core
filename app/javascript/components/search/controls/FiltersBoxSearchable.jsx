@@ -6,8 +6,8 @@ import _find from 'lodash/find'
 import _remove from 'lodash/remove'
 
 import FiltersBox from './FiltersBox'
-import FormControl from 'react-bootstrap/lib/FormControl'
-import Button from 'react-bootstrap/lib/Button'
+import FormControl from 'react-bootstrap/FormControl'
+import Button from 'react-bootstrap/Button'
 
 /**
  * Component for filter search and filter lists
@@ -117,7 +117,7 @@ export default function FiltersBoxSearchable({ facet, selection, setSelection, s
                   }
                   />
                   <div className="input-group-append">
-                    <Button
+                    <Button variant='default'
                       className='search-button'
                       aria-label='Search'
                     >

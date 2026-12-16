@@ -222,9 +222,9 @@ function Histogram({
                   width: bar.width + 1,
                   height: HISTOGRAM_BAR_MAX_HEIGHT
                 }}
-                data-toggle="tooltip"
-                data-html={true}
-                data-original-title={tooltipContent}
+                data-bs-toggle="tooltip"
+                data-bs-html={true}
+                data-bs-title={tooltipContent}
                 key={i}
               >
               </span>

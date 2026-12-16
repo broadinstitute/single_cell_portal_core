@@ -77,7 +77,7 @@ export default function ExpressionFileForm({
       <OverlayTrigger
         trigger={['hover', 'focus']}
         rootClose placement="top"
-        delayHide={1500}
+        delay={{ show: 0, hide: 1500 }}
         overlay={rawSlotHelpContent()}>
         <span> Raw count data location * <FontAwesomeIcon icon={faQuestionCircle}/></span>
       </OverlayTrigger>
@@ -94,12 +94,12 @@ export default function ExpressionFileForm({
                           target="_blank">layers</a>
     const rawLink = <a href="https://anndata.readthedocs.io/en/latest/generated/anndata.AnnData.raw.html"
                                 target="_blank">.raw</a>
-    return <Popover id="cluster-obsm-key-name-popover" className="tooltip-wide">
+    return <Popover id="cluster-obsm-key-name-popover" className="tooltip-wide"><Popover.Body>
       <div>
         Location of raw count data in your AnnData file. This can be the raw slot ({rawLink}) or the name of a layer in
         the {layersLink} section.
       </div>
-    </Popover>
+    </Popover.Body></Popover>
   }
 
   return <ExpandableFileForm {...{

@@ -1,11 +1,11 @@
 import React, { useState } from 'react'
-import Panel from 'react-bootstrap/lib/Panel'
+import Collapse from 'react-bootstrap/Collapse'
 import S from 'react-switch'
 const Switch = S.default ? S.default : S // necessary for CJS imports.  see https://github.com/vitejs/vite/issues/2139
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faPlus, faMinus, faTimes, faListUl } from '@fortawesome/free-solid-svg-icons'
 import _difference from 'lodash/difference'
-import Modal from 'react-bootstrap/lib/Modal'
+import Modal from 'react-bootstrap/Modal'
 
 import { useUpdateEffect } from '~/hooks/useUpdate'
 import { isUserLoggedIn } from '~/providers/UserProvider'
@@ -180,9 +180,10 @@ function CreateAnnotation({
       {!isLoading && !isUserLoggedIn() && <CreateAnnotationButton/>}
       {!isLoading && isUserLoggedIn() && <CreateAnnotationButton expanded={showControl} onClick={handlePanelToggle} />}
 
-      <Panel className="create-annotation" expanded={showControl} onToggle={handlePanelToggle}>
-        <Panel.Collapse>
-          <Panel.Body>
+      <div className="panel panel-default create-annotation">
+        <Collapse in={showControl}>
+          <div className="panel-collapse">
+            <div className="panel-body">
             { isLoading && <LoadingSpinner/> }
             { !isLoading &&
               <>
@@ -226,15 +227,16 @@ function CreateAnnotation({
                   </button>
                 </div>
                 <br/>
-                <a className="action" href="/single_cell/user_annotations" target="_blank" data-toggle="tooltip"
+                <a className="action" href="/single_cell/user_annotations" target="_blank" data-bs-toggle="tooltip"
                   title="manage all your created annotations">
                   <FontAwesomeIcon icon={faListUl}/> Manage all
                 </a>
               </>
             }
-          </Panel.Body>
-        </Panel.Collapse>
-      </Panel>
+            </div>
+          </div>
+        </Collapse>
+      </div>
       <Modal
         show={showResponseModal}
         onHide={() => setShowResponseModal(false)}
@@ -363,9 +365,9 @@ function CreateAnnotationButton({ expanded = false, ...props }) {
 
   return <button className = {buttonClass}
     data-analytics-name = {!isUserLoggedIn() ? 'toggle-create-annotation-signedout' :'toggle-create-annotation'}
-    data-toggle="tooltip"
+    data-bs-toggle="tooltip"
     aria-label="Add annotation"
-    data-original-title = {toolTipchoice()} // necessary to dynamically update the tooltip text
+    data-bs-title = {toolTipchoice()} // necessary to dynamically update the tooltip text
     {...props}>
     <FontAwesomeIcon icon={iconShape}/> &nbsp;
   </button>

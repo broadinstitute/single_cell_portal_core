@@ -6,6 +6,6 @@
 </style>
 <%=
   link_to "#{image_link}#{@home_page_link.name}".html_safe, @home_page_link.href, title: @home_page_link.tooltip,
-          data: { toggle: 'tooltip', placement: 'left'}, class: @home_page_link.css_class,
+          data: { bs_toggle: 'tooltip', bs_placement: 'left'}, class: @home_page_link.css_class,
           id: 'home-page-link', target: :_blank
 %>

@@ -1,0 +1,63 @@
+// Bootstrap 5.3 for SCP.
+//
+// Layout-affecting variables are pinned to their Bootstrap 3 values so page spacing and responsive behavior
+// stay close to what users had before the upgrade (base font size, line height, grid gutter and breakpoints,
+// container and modal widths, vertical rhythm). Decorative values (radii, semantic colors, shadows) use
+// Bootstrap 5 defaults, apart from the brand/action color.
+//
+// Bootstrap 3 class names that no longer exist are re-created in _bs3-compat.scss. That file is temporary:
+// it shrinks as each area of the app is migrated to native Bootstrap 5 markup, and is deleted at the end.
+
+@import 'bootstrap/scss/functions';
+@import './_colors.scss';
+
+// ---- typography ----
+$font-family-sans-serif: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+$font-size-base: 0.875rem; // 14px, as in Bootstrap 3 (Bootstrap 5 defaults to 16px)
+$line-height-base: 1.42857143;
+$body-color: #333;
+$h1-font-size: 2.25rem; // 36px
+$h2-font-size: 1.875rem; // 30px
+$h3-font-size: 1.5rem; // 24px
+$h4-font-size: 1.125rem; // 18px
+$h5-font-size: 0.875rem; // 14px
+$h6-font-size: 0.75rem; // 12px
+$headings-font-weight: 500;
+$headings-line-height: 1.1;
+$headings-margin-bottom: 10px;
+$paragraph-margin-bottom: 10px;
+$form-label-margin-bottom: 5px;
+$form-label-font-weight: 700;
+$hr-margin-y: 20px;
+$table-margin-bottom: 20px;
+
+// ---- color ----
+$primary: $action-color;
+$link-color: #337ab7; // Bootstrap 3 link color
+$link-hover-color: #23527c;
+$link-decoration: none;
+$link-hover-decoration: underline;
+
+// ---- grid: keep Bootstrap 3 breakpoints and widths (sm >= 768, md >= 992, lg >= 1200) ----
+$grid-breakpoints: (
+  xs: 0,
+  sm: 768px,
+  md: 992px,
+  lg: 1200px,
+  xl: 1400px
+);
+$container-max-widths: (
+  sm: 750px,
+  md: 970px,
+  lg: 1170px,
+  xl: 1320px
+);
+$grid-gutter-width: 30px;
+
+// ---- modals: Bootstrap 3 dialog widths ----
+$modal-sm: 300px;
+$modal-md: 600px;
+$modal-lg: 900px;
+
+@import 'bootstrap/scss/bootstrap';
+@import './_bs3-compat.scss';

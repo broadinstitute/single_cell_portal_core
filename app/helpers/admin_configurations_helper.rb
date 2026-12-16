@@ -9,6 +9,6 @@ module AdminConfigurationsHelper
     end
     link_to button_text, grant_download_exemption_path(user.id), method: :post, class: "btn #{size} btn-default",
             disabled: user.quota_exemption?, id: "#{user.email_as_id}-dl-exempt", title: button_hover,
-            data: { toggle: 'tooltip' }
+            data: { bs_toggle: 'tooltip' }
   end
 end

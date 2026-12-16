@@ -73,7 +73,7 @@ e.g. `curl -k "https://singlecell...."`
               className='btn btn-default btn-copy'
               onClick={copyToClipboard}
               data-analytics-name='download-command-copy'
-              data-toggle='tooltip'
+              data-bs-toggle='tooltip'
               title='Copy to clipboard'
             >
               <i className='far fa-copy'></i>
@@ -81,7 +81,7 @@ e.g. `curl -k "https://singlecell...."`
             <button
               className='download-refresh-button btn btn-default btn-refresh'
               data-analytics-name='download-command-refresh'
-              data-toggle='tooltip'
+              data-bs-toggle='tooltip'
               title='Refresh download command'
               onClick={() => setRefreshNum(refreshNum + 1)}
             >

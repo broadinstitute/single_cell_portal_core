@@ -44,9 +44,9 @@ export function ScaledMeanExpressionLegend({
 
 
   const scaledPopover = (
-    <Popover id="scaled-mean-expression-helptext">
+    <Popover id="scaled-mean-expression-helptext"><Popover.Body>
       {helpText}
-    </Popover>
+    </Popover.Body></Popover>
   )
 
   return (

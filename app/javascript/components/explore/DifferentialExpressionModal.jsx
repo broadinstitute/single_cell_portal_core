@@ -1,7 +1,7 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faInfoCircle } from '@fortawesome/free-solid-svg-icons'
 import React, { useState } from 'react'
-import Modal from 'react-bootstrap/lib/Modal'
+import Modal from 'react-bootstrap/Modal'
 import { closeModal } from '~/components/search/controls/SearchPanel'
 
 /** Show modal box with information on differential expression in SCP */
@@ -23,8 +23,8 @@ export default function DifferentialExpressionModal() {
     <a
       onClick={() => setShowDeModal(true)}
       data-analytics-name="differential-expression-info"
-      data-toggle="tooltip"
-      data-original-title="Click to learn about differential expression in SCP"
+      data-bs-toggle="tooltip"
+      data-bs-title="Click to learn about differential expression in SCP"
       className="de-info-help-icon"
     >
       <FontAwesomeIcon className="action help-icon" icon={faInfoCircle} />

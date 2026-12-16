@@ -9,7 +9,7 @@
     <p class="top-pad pull-right">
       <%= scp_link_to "<span class='fas fa-eye'></span> View study".html_safe,
                       view_study_path(accession: @study.accession, study_name: @study.url_safe_name),
-                      class: 'btn btn-primary', title: 'View Live', data: {toggle: 'tooltip', placement: 'left'} %>
+                      class: 'btn btn-primary', title: 'View Live', data: {bs_toggle: 'tooltip', bs_placement: 'left'} %>
     </p>
   </div>
 </div>
@@ -20,9 +20,9 @@
       class="btn terra-secondary-btn"
       target="_blank"
       data-analytics-name="what-is-sync-link"
-      data-toggle="tooltip"
-      data-original-title="Learn about synchronizing studies with Terra workspace buckets"
-      data-placement="right"
+      data-bs-toggle="tooltip"
+      data-bs-title="Learn about synchronizing studies with Terra workspace buckets"
+      data-bs-placement="right"
     >
       What is sync?
     </a>
@@ -31,9 +31,9 @@
       class="btn terra-secondary-btn"
       target="_blank"
       data-analytics-name="gsutil-link"
-      data-toggle="tooltip"
-      data-original-title="Learn about adding large files with gcloud CLI"
-      data-placement="right"
+      data-bs-toggle="tooltip"
+      data-bs-title="Learn about adding large files with gcloud CLI"
+      data-bs-placement="right"
     >
       Adding data with gcloud CLI
     </a>
@@ -68,10 +68,10 @@
     <div class="panel panel-danger">
       <div class="panel-heading">
         <div class="panel-title">
-          <h4><%= link_to "<i class='fas fa-exclamation'></i> Orphaned study files <span class='fas fa-chevron-down toggle-glyph'></span>".html_safe, '#orphaned-study-files', class: 'red', 'data-toggle' => 'collapse' %></h4>
+          <h4><%= link_to "<i class='fas fa-exclamation'></i> Orphaned study files <span class='fas fa-chevron-down toggle-glyph'></span>".html_safe, '#orphaned-study-files', class: 'red', 'data-bs-toggle' => 'collapse' %></h4>
         </div>
       </div>
-      <div id="orphaned-study-files" class="panel-collapse collapse in unsynced">
+      <div id="orphaned-study-files" class="panel-collapse collapse show unsynced">
         <div class="panel-body">
           <p class="text-danger">The following study files entries no longer have a corresponding file in your study workspace and may need to be deleted or re-parsed.</p>
           <div id="orphaned-study-files-forms" class="unsynced-content">
@@ -88,10 +88,10 @@
     <div class="panel panel-info">
       <div class="panel-heading">
         <div class="panel-title">
-          <h4><%= link_to "<i class='fas fa-question'></i> Unsynced study files <span class='fas fa-chevron-down toggle-glyph'></span>".html_safe, '#unsynced-study-files', 'data-toggle' => 'collapse' %></h4>
+          <h4><%= link_to "<i class='fas fa-question'></i> Unsynced study files <span class='fas fa-chevron-down toggle-glyph'></span>".html_safe, '#unsynced-study-files', 'data-bs-toggle' => 'collapse' %></h4>
         </div>
       </div>
-      <div id="unsynced-study-files" class="panel-collapse collapse in unsynced">
+      <div id="unsynced-study-files" class="panel-collapse collapse show unsynced">
         <div class="panel-body">
           <p class="help-block">These are files that are possibly new and are ready to sync with your study.</p>
           <div id="unsynced-study-files-forms" class="unsynced-content">
@@ -111,10 +111,10 @@
     <div class="panel panel-warning">
       <div class="panel-heading">
         <div class="panel-title">
-          <h4><%= link_to "<i class='fas fa-question'></i> Unsynced sequence data directories <span class='fas fa-chevron-down toggle-glyph'></span>".html_safe, '#unsynced-primary-directories', 'data-toggle' => 'collapse' %></h4>
+          <h4><%= link_to "<i class='fas fa-question'></i> Unsynced sequence data directories <span class='fas fa-chevron-down toggle-glyph'></span>".html_safe, '#unsynced-primary-directories', 'data-bs-toggle' => 'collapse' %></h4>
         </div>
       </div>
-      <div id="unsynced-primary-directories" class="panel-collapse collapse in unsynced">
+      <div id="unsynced-primary-directories" class="panel-collapse collapse show unsynced">
         <div class="panel-body">
           <p class="help-block">These are directories containing new or updated primary data (fastq) for which you can supply a block description.</p>
           <div id="unsynced-primary-dirs-forms" class="unsynced-content">
@@ -132,10 +132,10 @@
     <div class="panel panel-default">
       <div class="panel-heading">
         <div class="panel-title">
-          <h4><%= link_to "<i class='fas fa-question'></i> Unsynced miscellaneous data directories <span class='fas fa-chevron-down toggle-glyph'></span>".html_safe, '#unsynced-misc-directories', 'data-toggle' => 'collapse' %></h4>
+          <h4><%= link_to "<i class='fas fa-question'></i> Unsynced miscellaneous data directories <span class='fas fa-chevron-down toggle-glyph'></span>".html_safe, '#unsynced-misc-directories', 'data-bs-toggle' => 'collapse' %></h4>
         </div>
       </div>
-      <div id="unsynced-misc-directories" class="panel-collapse collapse in unsynced">
+      <div id="unsynced-misc-directories" class="panel-collapse collapse show unsynced">
         <div class="panel-body">
           <p class="help-block">These are directories containing groups of 10 or more files of the same extension (20+ for text files) for which you can supply a block description.</p>
           <div id="unsynced-misc-dirs-forms" class="unsynced-content">
@@ -153,7 +153,7 @@
   <div class="panel panel-success">
     <div class="panel-heading">
       <div class="panel-title">
-        <h4><%= link_to "<i class='fas fa-check'></i> Synced data <span class='fas fa-chevron-right toggle-glyph'></span>".html_safe, '#synced-data', 'data-toggle' => 'collapse', id: 'synced-data-panel-toggle' %></h4>
+        <h4><%= link_to "<i class='fas fa-check'></i> Synced data <span class='fas fa-chevron-right toggle-glyph'></span>".html_safe, '#synced-data', 'data-bs-toggle' => 'collapse', id: 'synced-data-panel-toggle' %></h4>
       </div>
     </div>
     <div id="synced-data" class="panel-collapse collapse">

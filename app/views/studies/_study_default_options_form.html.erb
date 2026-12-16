@@ -23,13 +23,13 @@
           <%= f.select :annotation, grouped_options_for_select(@default_cluster_annotations, @study.default_annotation), {}, class: 'form-control' %>
         </div>
         <div class="col-sm-4">
-          <%= f.label :color_profile, "Default Color Profile <i class='fas fa-info-circle' title='The default color profile only applies to the selected annotation (if the type is numeric)' data-toggle='tooltip'></i>".html_safe %><br />
+          <%= f.label :color_profile, "Default Color Profile <i class='fas fa-info-circle' title='The default color profile only applies to the selected annotation (if the type is numeric)' data-bs-toggle='tooltip'></i>".html_safe %><br />
           <%= f.select :color_profile, options_for_select(SiteController::COLORSCALE_THEMES, @study.default_color_profile), {include_blank: 'N/A'} , class: 'form-control' %>
         </div>
       </div>
       <div class="form-group row">
         <div class="col-sm-4">
-          <%= f.label :cluster_point_size, "Size of Cluster Points (in px) <i class='fas fa-fw fa-question-circle' data-toggle='tooltip' title='Global value for the size of all cluster points, in pixels.'></i>".html_safe %><br />
+          <%= f.label :cluster_point_size, "Size of Cluster Points (in px) <i class='fas fa-fw fa-question-circle' data-bs-toggle='tooltip' title='Global value for the size of all cluster points, in pixels.'></i>".html_safe %><br />
           <%= f.number_field :cluster_point_size, value: @study.default_cluster_point_size, class: 'form-control' %>
         </div>
         <div class="col-sm-4">
@@ -37,7 +37,7 @@
           <%= f.select :cluster_point_border, options_for_select([['Yes', true],['No', false]], @study.show_cluster_point_borders?) , {}, class: 'form-control' %>
         </div>
         <div class="col-sm-4">
-          <%= f.label :cluster_point_alpha, "Cluster Point Opacity <i class='fas fa-fw fa-question-circle' data-toggle='tooltip' title='Global value for the transparency (alpha) of all cluster points.  Only values between 0 and 1 are accepted.'></i>".html_safe %><br />
+          <%= f.label :cluster_point_alpha, "Cluster Point Opacity <i class='fas fa-fw fa-question-circle' data-bs-toggle='tooltip' title='Global value for the transparency (alpha) of all cluster points.  Only values between 0 and 1 are accepted.'></i>".html_safe %><br />
           <%= f.number_field :cluster_point_alpha, value: @study.default_cluster_point_alpha, in: 0.0..1.0, step: 0.05, class: 'form-control' %>
         </div>
       </div>
@@ -70,13 +70,13 @@
       <div class="form-group row">
         <div class="col-sm-4">
           <%= f.label :expression_sort, 'Expression ordering' %>&nbsp
-          <span class="fas fa-question-circle" data-toggle="popover" data-placement="right" data-html="true"
-                data-content='Specify which cells to bring to the front of expression-based scatter plots based on expression value.  <a href="https://singlecell.zendesk.com/hc/en-us/articles/31772258040475" target="_blank">Learn more</a>.'>
+          <span class="fas fa-question-circle" data-bs-toggle="popover" data-bs-placement="right" data-bs-html="true"
+                data-bs-content='Specify which cells to bring to the front of expression-based scatter plots based on expression value.  <a href="https://singlecell.zendesk.com/hc/en-us/articles/31772258040475" target="_blank">Learn more</a>.'>
           </span> <br />
           <%= f.select :expression_sort, options_for_select(%w[high low unsorted], @study.default_expression_sort), { include_blank: true }, class: 'form-control' %>
         </div>
         <div class="col-sm-8">
-          <%= f.label :expression_label, 'Expression axis label' %>&nbsp;<span class="fas fa-question-circle" data-toggle="tooltip" data-placement="right" title='This is displayed as the axis label for box & scatter plots showing expression values.  This label is global to all expression values.'></span> <br />
+          <%= f.label :expression_label, 'Expression axis label' %>&nbsp;<span class="fas fa-question-circle" data-bs-toggle="tooltip" data-bs-placement="right" title='This is displayed as the axis label for box & scatter plots showing expression values.  This label is global to all expression values.'></span> <br />
           <%= f.text_field :expression_label, value: @study.default_options[:expression_label], placeholder: @study.default_expression_label, class: 'form-control' %>
         </div>
       </div>
@@ -110,7 +110,7 @@
     <% if @study.has_gene_lists? %>
       <div class="form-group row">
         <div class="col-sm-12">
-          <%= f.label :precomputed_heatmap_label, 'Precomputed heatmap menu label' %>&nbsp;<span class="fas fa-question-circle" data-toggle="tooltip" data-placement="right" title='This is displayed above the list of uploaded precomputed heatmaps.'></span> <br />
+          <%= f.label :precomputed_heatmap_label, 'Precomputed heatmap menu label' %>&nbsp;<span class="fas fa-question-circle" data-bs-toggle="tooltip" data-bs-placement="right" title='This is displayed above the list of uploaded precomputed heatmaps.'></span> <br />
           <%= f.text_field :precomputed_heatmap_label, value: @study.default_options[:precomputed_heatmap_label], placeholder: 'Precomputed heatmaps', class: 'form-control' %>
         </div>
       </div>

@@ -31,8 +31,8 @@ export default function BookmarksList({serverBookmarks,serverBookmarksLoaded, st
             <span className='action'
                   data-analytics-name='load-bookmark'
                   onClick={() => {loadBookmark(bookmark)}}
-                  data-toggle='tooltip'
-                  data-original-title={bookmark.path}
+                  data-bs-toggle='tooltip'
+                  data-bs-title={bookmark.path}
             ><strong>{bookmark.name}</strong></span> <em>{bookmark.study_accession}</em><br/>
             {bookmark.description}
           </div>

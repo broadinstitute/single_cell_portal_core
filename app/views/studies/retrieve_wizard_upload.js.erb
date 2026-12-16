@@ -14,10 +14,10 @@ if ('<%= params[:partial] %>'.match(/expression_form/) && <%= !@study_file.y_axi
     $('.expression-label').val('<%= @study_file.y_axis_label %>')
     $('.expression-label').attr('disabled', true);
     $('.expression-label-tooltip').attr('title', toolTitle);
-    $('.expression-label-tooltip').attr('data-original-title', toolTitle);
+    $('.expression-label-tooltip').attr('data-bs-title', toolTitle);
 }
 
-$(wizForm).find('[data-toggle="tooltip"]').tooltip({container: 'body'});
+$(wizForm).find('[data-bs-toggle="tooltip"]').tooltip({container: 'body'});
 
 // go to next step in wizard
 if ('<%= params[:partial] %>' == 'initialize_metadata_form' && getWizardStatus() <= 3) {

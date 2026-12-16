@@ -3,6 +3,6 @@
     <%= link_to "#{resource.title}#{resource.publication_url ? " <i class='far fa-file-alt'></i>" : nil}".html_safe,
                 resource.url, class: 'btn btn-default navigation-form external-resource-link', target: :_blank,
                 rel: 'noopener noreferrer', title: "#{resource.publication_url ? 'Publication: ': nil }#{resource.description}",
-                data: {toggle: 'tooltip'} %>
+                data: {bs_toggle: 'tooltip'} %>
   <% end %>
 </p>

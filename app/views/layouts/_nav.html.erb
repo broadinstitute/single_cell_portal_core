@@ -1,11 +1,11 @@
 <% if controller_name == 'site' && @study %>
 <%# Apply special styles to maximize vertical real estate in Study Overview %>
-<nav class="navbar fluid navbar-inverse navbar-fixed-top sc-navbar rectangle study-rectangle study-navbar" role="navigation" id="single-cell-navbar">
+<nav class="scp-navbar fluid sc-navbar rectangle study-rectangle study-navbar" role="navigation" id="single-cell-navbar">
 <% else %>
-<nav class="navbar fluid navbar-inverse navbar-fixed-top sc-navbar rectangle" role="navigation" id="single-cell-navbar">
+<nav class="scp-navbar fluid sc-navbar rectangle" role="navigation" id="single-cell-navbar">
 <% end %>
-  <div class="navbar-header">
-    <button type="button" class="navbar-toggle" aria-label='Toggle navbar' data-toggle="collapse" data-target="#scp-navbar-dropdown-collapse">
+  <div class="scp-navbar-header">
+    <button type="button" class="scp-navbar-toggle" aria-label='Toggle navbar' data-bs-toggle="collapse" data-bs-target="#scp-navbar-dropdown-collapse">
       <span class="sr-only">Toggle navigation</span>
       <span class="icon-bar"></span>
       <span class="icon-bar"></span>
@@ -14,23 +14,23 @@
     <div id="navbar-brand-wrapper">
       <% if @selected_branding_group.present? %>
         <%= scp_link_to "<span class='fas fa-home'></span> #{@selected_branding_group.name}</sup>".html_safe, site_path,
-                        class: "navbar-brand check-upload", style: 'margin-top: 6px;' %>
+                        class: "scp-navbar-brand check-upload", style: 'margin-top: 6px;' %>
       <% else %>
-        <%= link_to image_tag('SCP-white.png',  alt:"Single Cell Portal logo"), site_path, class: "navbar-brand check-upload" %>
+        <%= link_to image_tag('SCP-white.png',  alt:"Single Cell Portal logo"), site_path, class: "scp-navbar-brand check-upload" %>
       <% end %>
     </div>
   </div>
   <% if controller_name == 'site' && !@study %>
-  <div class="collapse navbar-collapse" id="scp-navbar-dropdown-collapse">
+  <div class="collapse scp-navbar-collapse" id="scp-navbar-dropdown-collapse">
   <% end %>
     <%= render partial: '/layouts/breadcrumbs' %>
     <% if controller_name == 'site' && !@study %>
-    <ul class="nav navbar-nav pull-right">
+    <ul class="scp-navbar-nav pull-right">
     <% else %>
-    <ul id="scp-navbar-dropdown-collapse" class="nav navbar-nav pull-right collapse navbar-collapse">
+    <ul id="scp-navbar-dropdown-collapse" class="scp-navbar-nav pull-right collapse scp-navbar-collapse">
     <% end %>
       <li class='dropdown'><%= scp_link_to "Help <span class='caret'></span>".html_safe,
-                                           "#", class: "dropdown-toggle", "data-toggle" => "dropdown" %>
+                                           "#", class: "dropdown-toggle", "data-bs-toggle" => "dropdown" %>
         <ul class="dropdown-menu dropdown-menu-right">
           <% if @selected_branding_group.present? && @selected_branding_group.external_link_url %>
             <li><%= link_to "<span class='fas fa-fw fa-globe'></span> ".html_safe + @selected_branding_group.external_link_description.html_safe,
@@ -64,7 +64,7 @@
       </li>
       <% if user_signed_in? %>
         <li class="dropdown"><%= scp_link_to "#{current_user.email.split('@').first} <span class='caret'></span>".html_safe,
-                                             "#", class: "dropdown-toggle left-border-0-5", "data-toggle" => "dropdown",
+                                             "#", class: "dropdown-toggle left-border-0-5", "data-bs-toggle" => "dropdown",
                                              id: 'profile-nav' %>
           <ul class="dropdown-menu dropdown-menu-right dropdown-scroll">
             <% if current_user.admin? %>

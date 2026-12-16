@@ -1,7 +1,7 @@
 import { Popover, OverlayTrigger } from 'react-bootstrap'
 import BookmarksList from '~/components/bookmarks/BookmarksList'
 import { fetchBookmarks, createBookmark, updateBookmark, deleteBookmark } from '~/lib/scp-api'
-import React, { useEffect, useState, useRef } from 'react'
+import React, { useEffect, useState } from 'react'
 import _cloneDeep from 'lodash/clone'
 import { isUserLoggedIn } from '~/providers/UserProvider'
 import { useLocation } from '@reach/router'
@@ -30,7 +30,8 @@ export default function BookmarkManager({bookmarks=[], studyAccession=''}) {
     path: getBookmarkPath()
   }
 
-  const formRef = useRef('bookmarkForm')
+  // react-bootstrap 2 OverlayTrigger has no imperative show/hide handle, so the popover is controlled via state
+  const [showForm, setShowForm] = useState(false)
 
   /** Find a matching bookmark using the current URL params, or return default empty bookmark  */
   function findExistingBookmark() {
@@ -84,7 +85,7 @@ export default function BookmarkManager({bookmarks=[], studyAccession=''}) {
 
   /** helper to determine if the bookmark form can be hidden/toggled **/
   function formCanToggle() {
-    return isUserLoggedIn() && formRef.current?.state?.show
+    return isUserLoggedIn() && showForm
   }
 
   /** helper to hide the study accession form field when bookmarking search results */
@@ -95,7 +96,7 @@ export default function BookmarkManager({bookmarks=[], studyAccession=''}) {
   /** close open form if changing tabs */
   function closeBookmarkForm() {
     if (formCanToggle()) {
-      formRef.current.handleHide()
+      setShowForm(false)
     }
   }
 
@@ -115,8 +116,9 @@ export default function BookmarkManager({bookmarks=[], studyAccession=''}) {
   /** close and reopen bookmark form if currently open to fix positioning issues */
   function reopenBookmarkForm() {
     if (formCanToggle()) {
-      formRef.current.handleToggle()
-      formRef.current.handleToggle()
+      // close and reopen on the next tick so the popover is re-positioned
+      setShowForm(false)
+      setTimeout(() => setShowForm(true), 0)
     }
   }
 
@@ -269,10 +271,10 @@ export default function BookmarkManager({bookmarks=[], studyAccession=''}) {
   const position = hideStudyAccession() ? 'right' : 'left'
   const loginNotice = <a href='/single_cell/users/auth/google_oauth2' data-method='post'
                          className={`fa-lg action far fa-star`} data-analytics-name='bookmark-login-notice'
-                         id='bookmark-login-notice' data-toggle='tooltip' data-placement={position}
-                         data-original-title='Click to sign in, then bookmark this view'/>
+                         id='bookmark-login-notice' data-bs-toggle='tooltip' data-bs-placement={position}
+                         data-bs-title='Click to sign in, then bookmark this view'/>
 
-  const bookmarkForm = <Popover data-analytics-name='bookmark-form-popover' id='bookmark-form-popover'>
+  const bookmarkForm = <Popover data-analytics-name='bookmark-form-popover' id='bookmark-form-popover'><Popover.Body>
     <form id='bookmark-form' onSubmit={handleSaveBookmark}>
       { ErrorComponent }
       <div className="form-group">
@@ -338,14 +340,14 @@ export default function BookmarkManager({bookmarks=[], studyAccession=''}) {
                    showModal={showBookmarksModal}
                    toggleModal={toggleBookmarkModal}
                    closeAllComponents={closeAllComponents}/>
-  </Popover>
+  </Popover.Body></Popover>
 
   const starClass = bookmarkSaved ? 'fas' : 'far'
 
   return (<>
     { isUserLoggedIn() &&
-      <OverlayTrigger trigger={['click']} placement='left' animation={false}
-                      overlay={bookmarkForm} ref={formRef}>
+      <OverlayTrigger trigger={['click']} placement='left' transition={false}
+                      overlay={bookmarkForm} show={showForm} onToggle={setShowForm}>
       <span className={`fa-lg action ${starClass} fa-star`}
             data-analytics-name='bookmark-manager'
             id='bookmark-manager'

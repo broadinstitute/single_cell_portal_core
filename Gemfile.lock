@@ -6,16 +6,6 @@ GIT
       sassc (>= 1.11)
 
 GIT
-  remote: https://github.com/rweng/jquery-datatables-rails
-  revision: d486b31b192a2924b1913e080ad23460e6b96d31
-  specs:
-    jquery-datatables-rails (3.4.0)
-      actionpack (>= 3.1)
-      jquery-rails
-      railties (>= 3.1)
-      sass-rails
-
-GIT
   remote: https://github.com/ryanb/nested_form
   revision: 1b0689dfb4d230ceabd278eba159fcb02f23c68a
   specs:
@@ -635,7 +625,6 @@ DEPENDENCIES
   googleauth
   irb
   jbuilder (~> 2.15)
-  jquery-datatables-rails!
   jquery-fileupload-rails
   jquery-rails
   json_schemer
