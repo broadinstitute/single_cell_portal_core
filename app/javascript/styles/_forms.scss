@@ -13,7 +13,7 @@
     }
 
   }
-  li.active > a {
+  li > a.active {
     border-bottom: 2px solid $action-color;
     background: #fff;
     color: #333;

@@ -36,7 +36,7 @@
     background: #fff;
     color: #3D5A87;
     background-color: $options-color;
-    margin-top: -2.5rem;
+    margin-top: -0.5rem;
   }
 
   .plot {
@@ -44,7 +44,7 @@
     background: #fff;
     min-height: 300px;
 
-    .help-block {
+    .form-text {
       margin-left: 1em;
     }
   }
@@ -97,22 +97,35 @@
     background: #fff;
   }
 
-  .panel {
+  .card {
     border: none;
   }
 }
 
 .create-annotation-control {
-  display: inline;
-  position: relative;
-  top: -80px;
+  // Only the +/- toggle is lifted up to the "Annotation" label row; the expanded box stays in the normal flow so
+  // that it pushes the controls below it down instead of rendering behind them.
+  > button {
+    position: relative;
+    top: -80px;
+  }
 
-  .panel-collapse.show {
+  // A plain block (not a flex .card), so the collapse's top margin can collapse through it
+  .create-annotation {
+    margin-bottom: 20px;
+    background: #fff;
+    border-radius: 4px;
+  }
+
+  .create-annotation-body {
+    padding: 15px;
+  }
+
+  .create-annotation-collapse.show {
     border: 1px solid #bbb;
     border-radius: 5px;
-    margin-top: 4rem;
-    margin-bottom: -8rem;
-
+    margin-top: 12px;
+    margin-bottom: 20px;
   }
 
   label {

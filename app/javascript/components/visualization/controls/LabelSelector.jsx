@@ -49,7 +49,7 @@ export default function LabelControl({
   const shownOption = getShownOption(options, exploreParamsWithDefaults)
 
   return (
-    <div className="form-group">
+    <div className="mb-3">
       <label className="labeled-select">Color by expression in&nbsp;
         <Select
           options={options}

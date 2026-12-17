@@ -2,6 +2,11 @@
   margin-bottom: 17px;
 }
 
+// As a row in the options panel it would otherwise shrink to its content, wrapping the info icon
+.cell-filtering-row {
+  width: 100%;
+}
+
 .cell-filtering-button.create-annotation-cell-filtering {
   position: relative;
   top: -22px;

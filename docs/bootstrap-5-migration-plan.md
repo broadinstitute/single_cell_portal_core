@@ -133,3 +133,18 @@ PR 0: 2–3 days · PR 1a: 1–2 days · PR 1b: 1–2 weeks · PRs 2–5: 2–4 
 - The mobile navbar was already awkward under Bootstrap 3 (fixed 45px `.rectangle` height); it now expands with the open menu.
 - `.btn-default` stays as a portal-defined button class (kept in `_bs3-compat.scss` for now) rather than being swapped for `btn-outline-secondary`
   everywhere; decide in PR 6 whether to rename it. Shim rules for `pull-*`, `.close`, `.label` etc. remain until later PRs remove their last uses.
+
+## PR 3 notes (study overview and explore)
+
+- Explore React components and `site/` study views use native classes: `col-12`/`offset-*`, `float-end`, `d-none`, `mb-3` (was `form-group`),
+  `form-text` (was `help-block`), `table-sm`, `btn-close`, `tab-pane active show`, `card`/`card-header`/`card-body` (display controls), and
+  `bg-body-tertiary border rounded p-2` (was `well well-sm`).
+- The create-annotation box is a plain block (not a flex `.card`) so its negative-margin layout still collapses margins as before.
+- Disabled buttons need tooltips on a wrapper span (Bootstrap 5 sets `pointer-events: none`); see `ExploreDisplayPanelManager.jsx`.
+- Left for PR 4: study settings forms, `_study_description_edit`-style forms, `reviewer_access`, upload wizard. `.btn-default` stays portal-defined.
+
+### Tab state (fixed in PR 3 branch)
+Bootstrap 5's Tab JS toggles `.active` on the **anchor only**, never on the parent `li` (Bootstrap 3 toggled the `li`). The earlier PR 1b assumption that
+it toggled both was wrong: server-rendered `li.active` stayed stale and the headers never changed. Tab markup now puts `active` on the anchor only
+(`li.nav-item > a[role=tab].active`); CSS targets `a.active` (or `li:has(> a.active)` for the settings sidebar). React-driven tabs (`PlotTabs`,
+upload wizard) still set `li.active` themselves. Also: `#settings-tab-root` is now a flex container because Bootstrap 3's floated columns are gone.

@@ -28,7 +28,7 @@ export default function FileDownloadControl({ file }) {
 
   if (!file.serverFile?.generation) {
     // the file does not yet exist in the Terra workspace
-    return <span className="form-group">
+    return <span className="mb-3">
       <span className="detail no-download-available margin-left" data-bs-toggle="tooltip"
         title='You can download this file once it has been fully uploaded. Check back soon.'>
         Awaiting remote file <LoadingSpinner/>
@@ -36,7 +36,7 @@ export default function FileDownloadControl({ file }) {
     </span>
   }
 
-  return <span className="form-group">
+  return <span className="mb-3">
     <a onClick={() => handleDownloadClick()} className="btn terra-tertiary-btn">
       <span className="fas fa-download"></span> {bytesToSize(file.upload_file_size)}
     </a>

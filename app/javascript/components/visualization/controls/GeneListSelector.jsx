@@ -37,7 +37,7 @@ export default function GeneListSelector({
   const colorMin = isCustomScaling ? geneListInfo?.heatmap_file_info?.color_min : undefined
   const colorMax = isCustomScaling ? geneListInfo?.heatmap_file_info?.color_max : undefined
   return (
-    <div className="form-group">
+    <div className="mb-3">
       <label className="labeled-select">{selectLabel}
         <Select
           data-analytics-name="gene-list-select"

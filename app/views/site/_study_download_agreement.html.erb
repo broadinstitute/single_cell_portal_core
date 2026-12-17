@@ -1,5 +1,5 @@
 <div class="row" id="study-download-agreement">
-  <div class="col-xs-offset-2 col-xs-8">
+  <div class="offset-2 col-8">
     <%= form_for :download_acceptance,
                  url: record_download_acceptance_path(accession: @study.accession),
                  html: {class: 'form', id: 'record-download-agreement', data: {remote: true}} do |f| %>
@@ -9,7 +9,7 @@
 
       <h2>Before Downloading Data...</h2>
       <%= @study.download_agreement.content.html_safe %>
-      <div class="form-group text-center">
+      <div class="mb-3 text-center">
         <% if !@download_agreement.user_accepted?(current_user) %>
           <%= f.submit "I Accept", class: 'btn btn-lg btn-success', id: 'download-agreement-submit' %>
         <% else %>

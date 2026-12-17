@@ -275,7 +275,7 @@ export default function StudyGeneField({
   }
 
   return (
-    <form className="gene-keyword-search gene-study-keyword-search form-horizontal" onSubmit={handleSearch}>
+    <form className="gene-keyword-search gene-study-keyword-search" onSubmit={handleSearch}>
       <div className="flexbox align-center">
         <div className="input-group">
           <div className="input-group-append">

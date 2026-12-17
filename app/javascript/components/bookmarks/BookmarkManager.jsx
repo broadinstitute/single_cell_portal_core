@@ -267,7 +267,7 @@ export default function BookmarkManager({bookmarks=[], studyAccession=''}) {
     }
   }
 
-  const accessionFormClass = hideStudyAccession() ? 'hidden' : 'form-group'
+  const accessionFormClass = hideStudyAccession() ? 'd-none' : 'mb-3'
   const position = hideStudyAccession() ? 'right' : 'left'
   const loginNotice = <a href='/single_cell/users/auth/google_oauth2' data-method='post'
                          className={`fa-lg action far fa-star`} data-analytics-name='bookmark-login-notice'
@@ -277,7 +277,7 @@ export default function BookmarkManager({bookmarks=[], studyAccession=''}) {
   const bookmarkForm = <Popover data-analytics-name='bookmark-form-popover' id='bookmark-form-popover'><Popover.Body>
     <form id='bookmark-form' onSubmit={handleSaveBookmark}>
       { ErrorComponent }
-      <div className="form-group">
+      <div className="mb-3">
         <span className='fa fa-times action bookmark-form-close'
               onClick={closeAllComponents}></span>
         <label htmlFor='bookmark-name'>Bookmark name</label>
@@ -289,7 +289,7 @@ export default function BookmarkManager({bookmarks=[], studyAccession=''}) {
                onChange={handleFormUpdate}
         />
       </div>
-      <div className="form-group">
+      <div className="mb-3">
       <label htmlFor='bookmark-description'>Description</label><br/>
         <textarea className="form-control"
                id='bookmark-description'
@@ -308,7 +308,7 @@ export default function BookmarkManager({bookmarks=[], studyAccession=''}) {
                onChange={handleFormUpdate}
         />
       </div>
-      <div className="form-group">
+      <div className="mb-3">
       <button
           type="button"
           className="btn btn-primary"
@@ -320,7 +320,7 @@ export default function BookmarkManager({bookmarks=[], studyAccession=''}) {
       { bookmarkSaved &&
         <button
           type="button"
-          className="btn btn-danger pull-right"
+          className="btn btn-danger float-end"
           aria-label="Delete"
           data-analytics-name="delete-bookmark"
           disabled={deleteDisabled}

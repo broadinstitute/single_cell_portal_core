@@ -180,10 +180,10 @@ function CreateAnnotation({
       {!isLoading && !isUserLoggedIn() && <CreateAnnotationButton/>}
       {!isLoading && isUserLoggedIn() && <CreateAnnotationButton expanded={showControl} onClick={handlePanelToggle} />}
 
-      <div className="panel panel-default create-annotation">
+      <div className="create-annotation">
         <Collapse in={showControl}>
-          <div className="panel-collapse">
-            <div className="panel-body">
+          <div className="create-annotation-collapse">
+            <div className="create-annotation-body">
             { isLoading && <LoadingSpinner/> }
             { !isLoading &&
               <>

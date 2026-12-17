@@ -75,7 +75,7 @@ export default function ScatterTab({
       }).reduce((acc, val) => acc.concat(val), [])
     }
     { scatterParams.length > MAX_PLOTS &&
-      <div className="panel">
+      <div className="card card-body mb-3">
         <span>Due to browser limitations, only 8 plots can be shown at one time.  Deselect some spatial groups</span>
       </div>
     }

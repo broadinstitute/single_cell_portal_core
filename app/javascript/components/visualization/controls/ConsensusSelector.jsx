@@ -23,7 +23,7 @@ export default function ConsensusSelector({
   updateConsensus
 }) {
   return (
-    <div className="form-group">
+    <div className="mb-3">
       <label className="labeled-select">
         <OverlayTrigger trigger="click" rootClose placement="top" overlay={consensusPopover}>
           <span>View as <FontAwesomeIcon className="action" icon={faInfoCircle}/></span>
@@ -61,7 +61,7 @@ export function ExploreConsensusSelector({
   updateConsensus
 }) {
   return (
-    <div className="form-group">
+    <div className="mb-3">
       <label>
         <OverlayTrigger trigger="click" rootClose placement="top" overlay={exploreConsensusPopover}>
           <span>Collapse genes by <FontAwesomeIcon

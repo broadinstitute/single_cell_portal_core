@@ -165,13 +165,9 @@ export default function RenderControls({ shownTab, exploreParams, updateExploreP
         </Slider>
         <br/><br/><br/>
       </div> }
-      <div className={`panel panel-default ${shownTab === 'distribution' ? '' : 'hidden'}`}>
-        <div className="panel-heading">
-          <div className="panel-title">
-            Distribution
-          </div>
-        </div>
-        <div className="panel-body">
+      <div className={`card mb-3 ${shownTab === 'distribution' ? '' : 'd-none'}`}>
+        <div className="card-header">Distribution</div>
+        <div className="card-body">
           <label className="labeled-select">Plot type
             <Select data-analytics-name="distribution-plot-picker"
               options={DISTRIBUTION_PLOT_OPTIONS}
@@ -196,13 +192,9 @@ export default function RenderControls({ shownTab, exploreParams, updateExploreP
           </label>
         </div>
       </div>
-      <div className={`panel panel-default ${['heatmap', 'geneListHeatmap'].includes(shownTab) ? '' : 'hidden'}`}>
-        <div className="panel-heading">
-          <div className="panel-title">
-            Heatmap
-          </div>
-        </div>
-        <div className="panel-body">
+      <div className={`card mb-3 ${['heatmap', 'geneListHeatmap'].includes(shownTab) ? '' : 'd-none'}`}>
+        <div className="card-header">Heatmap</div>
+        <div className="card-body">
           <label className="labeled-select">Row centering
             <Select data-analytics-name="row-centering-picker"
               options={ROW_CENTERING_OPTIONS}

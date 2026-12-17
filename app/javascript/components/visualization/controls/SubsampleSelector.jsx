@@ -58,7 +58,7 @@ export default function SubsampleSelector({
   }
 
   return (
-    <div className="form-group">
+    <div className="mb-3">
       <label className="labeled-select"> Subsampling&nbsp;
         <OverlayTrigger delay={{ show: 0, hide: 1500 }} rootClose placement="top" overlay={subsamplingPopover}>
           <FontAwesomeIcon data-analytics-name="subsampling-help-icon"

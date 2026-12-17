@@ -1,9 +1,9 @@
 <ul class="nav nav-tabs"  data-analytics-name="study-overview" role="tablist" id="study-tabs">
-  <li role="presentation" class="nav-item study-nav <%= @explore_tab_default ? nil : ' active' %>" id="study-summary-nav">
+  <li role="presentation" class="nav-item study-nav" id="study-summary-nav">
     <a href="#study-summary" role="tab" data-bs-toggle="tab" class="<%= @explore_tab_default ? nil : 'active' %>">Summary <i class="far fa-fw fa-file-alt"></i></a>
   </li>
   <% if @study.can_visualize? %>
-    <li role="presentation" class="nav-item study-nav <%= @explore_tab_default ? ' active' : nil %>" id="study-visualize-nav">
+    <li role="presentation" class="nav-item study-nav" id="study-visualize-nav">
       <a href="#study-visualize" role="tab" data-bs-toggle="tab" class="<%= @explore_tab_default ? 'active' : nil %>">Explore <i class="fas fa-fw fa-eye"></i></a>
     </li>
   <% else %>

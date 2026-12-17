@@ -53,7 +53,8 @@
     margin-right: 1em;
     max-width: 23px;
   }
-  li.active {
+  // `li.active` is set by React; the study settings tabs use Bootstrap 5 Tab JS, which only marks the anchor
+  li.active, li:has(> a.active) {
     background: rgb(202, 212, 224);
     border-right: 5px solid $success-color;
   }
@@ -277,4 +278,13 @@ a > code {
 
 .de-example-wide-format {
   overflow-x: auto;
+}
+
+// Study settings: sidebar + tab content side by side (Bootstrap 3 floated the columns)
+#settings-tab-root {
+  display: flex;
+  flex-wrap: wrap;
+  > .col-md-2, > .col-md-10 {
+    padding: 0 15px;
+  }
 }

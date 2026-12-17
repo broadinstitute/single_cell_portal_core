@@ -1,11 +1,11 @@
 <div id="ab-test-tab-root">
   <ul class="nav nav-tabs" data-analytics-name="ab-test" id="ab-test-nav">
-    <li class="nav-item active"><a href="#ab-test-options" role="tab" data-bs-toggle="tab" class="active">Options</a></li>
+    <li class="nav-item"><a href="#ab-test-options" role="tab" data-bs-toggle="tab" class="active">Options</a></li>
     <li class="nav-item"><a href="#ab-test-groups" role="tab" data-bs-toggle="tab">Group testing</a></li>
   </ul>
 
   <div class="tab-content">
-    <div class="tab-pane active in top-pad" id="ab-test-options">
+    <div class="tab-pane active show top-pad" id="ab-test-options">
       <%= form_with(model: ab_test, url: update_feature_flag_ab_test_path, id: 'ab-test', class: 'form') do |form| %>
         <% if ab_test.errors.any? %>
           <div class="bs-callout bs-callout-danger" id="ab-test-errors-block">
