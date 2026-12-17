@@ -776,15 +776,24 @@ ul.pager li.dimmed {
   display: inline-block;
 }
 .notification-banner {
+  display: flex;
+  align-items: center;
   padding: 5px;
   background: $warning-background-color;
   .fa-exclamation-triangle,
   .fa-triangle-exclamation {
     color: $warning-icon-color;
   }
+  .notification-banner-label {
+    flex: 0 0 25%;
+    padding: 0 15px;
+  }
+  .notification-banner-message {
+    flex: 1 1 auto;
+  }
   #close-notification-banner {
-    margin: 5px 10px;
-    padding-right: 15px;
+    flex: 0 0 auto;
+    margin: 0 10px;
     opacity: 1;
   }
 }

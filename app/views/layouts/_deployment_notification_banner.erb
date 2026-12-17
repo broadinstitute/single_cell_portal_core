@@ -1,11 +1,9 @@
 <div class="notification-banner">
-  <button type="button" class="btn-close float-end" id='close-notification-banner' aria-label="Close"></button>
-  <div class="col-sm-3">
-    <p><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> Service Alert</p>
+  <div class="notification-banner-label">
+    <i class="fa fa-exclamation-triangle" aria-hidden="true"></i> Service Alert
   </div>
-  <div >
-    <span class="align-middle"><%= @deployment_notification.message %></span>
-  </div>
+  <div class="notification-banner-message"><%= @deployment_notification.message %></div>
+  <button type="button" class="btn-close" id='close-notification-banner' aria-label="Close"></button>
 </div>
 <script type="text/javascript" nonce="<%= content_security_policy_script_nonce %>">
 
