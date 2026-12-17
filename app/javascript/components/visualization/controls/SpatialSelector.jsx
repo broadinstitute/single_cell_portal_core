@@ -76,7 +76,7 @@ export default function SpatialSelector({ spatialGroups, updateSpatialGroups, al
   const shouldWarn = getShouldWarn(spatialGroups, genes)
 
   return (
-    <div className="form-group">
+    <div className="mb-3">
       <label className="labeled-select">Spatial groups
         <Select options={options}
           data-analytics-name="spatial-cluster-select"

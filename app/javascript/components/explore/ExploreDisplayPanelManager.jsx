@@ -435,7 +435,7 @@ export default function ExploreDisplayPanelManager({
                 {studyHasDe &&
                 <>
                   <div className={`row de-modal-row-wrapper ${shownTab === 'scatter' ? 'create-annotation-de' : ''}`}>
-                    <div className="col-xs-12 de-modal-row">
+                    <div className="col-12 de-modal-row">
                       <button
                         className=
                           {`btn btn-primary differential-expression${annotHasDe ? '' : '-nondefault'}`}
@@ -458,7 +458,7 @@ export default function ExploreDisplayPanelManager({
                 { showCellFiltering && clusterCanFilter && allowCellFiltering &&
                   <>
                     <div className="row">
-                      <div className={`col-xs-12 cell-filtering-button ${shownTab === 'scatter' && !studyHasDe ? 'create-annotation-cell-filtering' : ''}`}>
+                      <div className={`col-12 cell-filtering-button ${shownTab === 'scatter' && !studyHasDe ? 'create-annotation-cell-filtering' : ''}`}>
                         <button
                           className={`btn btn-primary`}
                           data-testid="cell-filtering-button"
@@ -473,7 +473,7 @@ export default function ExploreDisplayPanelManager({
                 { showCellFiltering && !clusterCanFilter && allowCellFiltering &&
                   <>
                     <div className="row">
-                      <div className={`col-xs-12 cell-filtering-button ${shownTab === 'scatter' && !studyHasDe ? 'create-annotation-cell-filtering' : ''}`}>
+                      <div className={`col-12 cell-filtering-button ${shownTab === 'scatter' && !studyHasDe ? 'create-annotation-cell-filtering' : ''}`}>
                         {/* Bootstrap 5 disables pointer events on disabled buttons, so the tooltip goes on a wrapper */}
                         <span className="d-inline-block" data-bs-toggle="tooltip"
                           data-bs-title={`Cell filtering cannot be displayed for this selection: ${filterErrorText}.`}>
@@ -486,7 +486,7 @@ export default function ExploreDisplayPanelManager({
                 { showCellFiltering && !allowCellFiltering &&
                   <>
                     <div className="row">
-                      <div className={`col-xs-12 cell-filtering-button ${shownTab === 'scatter' && !studyHasDe ? 'create-annotation-cell-filtering' : ''}`}>
+                      <div className={`col-12 cell-filtering-button ${shownTab === 'scatter' && !studyHasDe ? 'create-annotation-cell-filtering' : ''}`}>
                         {/* Bootstrap 5 disables pointer events on disabled buttons, so the tooltip goes on a wrapper */}
                         <span className="d-inline-block" data-bs-toggle="tooltip"
                           data-bs-title={`Cell filtering cannot be applied in this context (only scatter or distribution tabs) - visible plots are unfiltered`}>
@@ -529,7 +529,7 @@ export default function ExploreDisplayPanelManager({
               expressionSort={expressionSort}
               allGenes={exploreInfo ? exploreInfo.uniqueGenes : []}/>
             <div id={useBookmarkContainer ? 'bookmark-container' : ''} className={useRowClass ? 'row' : ''}>
-              <div className={useRowClass ? 'col-xs-12' : ''}>
+              <div className={useRowClass ? 'col-12' : ''}>
                 <button className="action action-with-bg"
                   onClick={clearExploreParams}
                   title="Reset all view options"

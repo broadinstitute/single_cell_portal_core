@@ -4,7 +4,7 @@
 
 <div id="profile-tab-root">
   <ul class="nav nav-tabs" role="tablist" id="profile-tabs">
-    <li role="presentation" class="nav-item profile-nav active" id="profile-emails-nav">
+    <li role="presentation" class="nav-item profile-nav" id="profile-emails-nav">
       <a href="#profile-emails" role="tab" data-bs-toggle="tab" class="active">Preferences</a>
     </li>
     <li role="presentation" class="nav-item profile-nav" id="profile-terra-nav">
@@ -13,7 +13,7 @@
   </ul>
 
   <div class="tab-content top-pad">
-    <div class="tab-pane active in" id="profile-emails" role="tabpanel">
+    <div class="tab-pane active show" id="profile-emails" role="tabpanel">
     <%= form_for(@user, url: update_profile_path, html: {class: 'form', id: 'update-user-organization',
                                                            data: { remote: true }}) do |f| %>
       <div class="row">

@@ -23,20 +23,16 @@
 
   button.action-plus {
     border: none;
-    float: right;
     background: #fff;
     color: #3D5A87;
     background-color: $options-color;
-    margin-top: -0.5rem;
   }
 
   button.action-minus {
     border: none;
-    float: right;
     background: #fff;
     color: #3D5A87;
     background-color: $options-color;
-    margin-top: -2.5rem;
   }
 
   .plot {
@@ -44,7 +40,7 @@
     background: #fff;
     min-height: 300px;
 
-    .help-block {
+    .form-text {
       margin-left: 1em;
     }
   }
@@ -97,22 +93,43 @@
     background: #fff;
   }
 
-  .panel {
+  .card {
     border: none;
   }
 }
 
 .create-annotation-control {
-  display: inline;
   position: relative;
-  top: -80px;
+  padding-top: 18px; // space above the controls below, formerly a side effect of the floated toggle
 
-  .panel-collapse.show {
+  // Only the +/- toggle is lifted up to the "Annotation" label row; the expanded box stays in the normal flow so
+  // that it pushes the controls below it down instead of rendering behind them. The toggle is absolutely positioned
+  // rather than floated: a float makes the flex `.row`s below it (Differential expression, Filter plotted cells)
+  // narrow themselves to sit beside it, which wrapped their info icons and indented the buttons.
+  > button {
+    position: absolute;
+    right: 0;
+    top: calc(-76px - 0.5rem);
+  }
+
+  // A plain block (not a flex .card), so the collapse's top margin can collapse through it
+  .create-annotation {
+    margin-bottom: 0;
+    background: #fff;
+    border-radius: 4px;
+  }
+
+  .create-annotation-body {
+    padding: 15px;
+  }
+
+  .create-annotation-collapse.show {
     border: 1px solid #bbb;
     border-radius: 5px;
-    margin-top: 4rem;
-    margin-bottom: -8rem;
-
+    // cancel most of the control's padding-top so the box sits just under the Annotation select
+    margin-top: -17px;
+    // 16px gap, plus the 18px the Differential expression row is pulled up by (.create-annotation-de)
+    margin-bottom: 34px;
   }
 
   label {

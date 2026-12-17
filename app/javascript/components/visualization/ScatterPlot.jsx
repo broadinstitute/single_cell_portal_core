@@ -651,7 +651,7 @@ function RawScatterPlot({
           />
         }
       </div>
-      <p className="help-block">
+      <p className="form-text">
         { scatterData && scatterData.description && !hasMissingAnnot &&
           <span style={descriptionStyle}>{scatterData.description}</span>
         }

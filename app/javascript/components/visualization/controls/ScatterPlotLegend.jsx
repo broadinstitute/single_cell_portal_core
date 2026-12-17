@@ -442,11 +442,11 @@ export default function ScatterPlotLegend({
                   <a role="button" data-analytics-name="legend-color-picker-save" onClick={saveColors}>
                     Save colors
                   </a>
-                  <a role="button" className="pull-right" data-analytics-name="legend-color-picker-cancel" onClick={cancelColors}>
+                  <a role="button" className="float-end" data-analytics-name="legend-color-picker-cancel" onClick={cancelColors}>
                     Cancel
                   </a><br/>
                   {globalSwitch}
-                  <a role="button" className="pull-right" data-analytics-name="legend-color-picker-reset" onClick={resetColors}>
+                  <a role="button" className="float-end" data-analytics-name="legend-color-picker-reset" onClick={resetColors}>
                     Reset to defaults
                   </a>
                 </div>
@@ -496,7 +496,7 @@ export default function ScatterPlotLegend({
             <a
               role="button"
               data-analytics-name='legend-hide-all'
-              className={`stateful-link pull-right ${getActivity(hideIsEnabled)}`}
+              className={`stateful-link float-end ${getActivity(hideIsEnabled)}`}
               disabled={!hideIsEnabled}
               aria-disabled={!hideIsEnabled}
               onClick={() => {showHideAll('hide', labels, updateHiddenTraces)}}

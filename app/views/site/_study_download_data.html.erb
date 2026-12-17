@@ -1,10 +1,10 @@
 <%= render partial: 'study_download_agreement' if @study.has_download_agreement? %>
 
 <div class="row">
-  <div class="col-xs-12">
+  <div class="col-12">
     <h2>Study Files
       <span class="badge"><%= @study_files.count %></span>
-      <%= link_to "<i class='fas fa-question-circle'></i> Bulk download".html_safe, '#/', class: "btn btn-default pull-right", id: 'download-help' %>
+      <%= link_to "<i class='fas fa-question-circle'></i> Bulk download".html_safe, '#/', class: "btn btn-default float-end", id: 'download-help' %>
     </h2>
 
     <div class="modal fade" id="download-help-modal" role="dialog" aria-labelledby="download-help-modal" aria-hidden="true">
@@ -19,7 +19,7 @@
             <pre>gcloud storage cp -r gs://<%= @study.bucket_id %> [target path]</pre>
               <% if @directories.any? %>
                 <p class="lead">To download all data files in a specific folder, use the following commands:</p>
-                <table class="table table-condensed table-striped">
+                <table class="table table-sm table-striped">
                   <thead>
                   <tr>
                     <th>Folder</th>
@@ -49,7 +49,7 @@
 
               <% if @directories.any? %>
                 <p class="lead">To download all data files in a specific folder, use the following commands:</p>
-                <table class="table table-condensed table-striped">
+                <table class="table table-sm table-striped">
                   <thead>
                     <tr>
                       <th>Folder</th>
@@ -76,7 +76,7 @@
             <% end %>
           </div>
           <div class="modal-footer">
-            <button class="close" aria-label='Close' data-bs-dismiss="modal">×</button>
+            <button type="button" class="btn-close" aria-label='Close' data-bs-dismiss="modal"></button>
           </div>
         </div>
       </div>
@@ -197,7 +197,7 @@
   </div>
 </div>
 <div class="table-responsive">
-  <table class="table table-striped table-condensed">
+  <table class="table table-striped table-sm">
     <thead>
     <tr>
       <th class="col-sm-4">Filename</th>
@@ -238,7 +238,7 @@
     </tbody>
   </table>
   <% if @primary_study_files.any? || @primary_data.any? %>
-    <div class="well well-sm">
+    <div class="bg-body-tertiary border rounded p-2 mb-3">
       <h2>Sequence Data <span class="badge"><%= @study.primary_data_file_count %></span> </h2>
       <table class="table table-striped tabled-condensed study-data-table" id="fastq-table">
         <thead>
@@ -291,7 +291,7 @@
     </div>
   <% end %>
   <% if @other_data.any? %>
-    <div class="well well-sm">
+    <div class="bg-body-tertiary border rounded p-2 mb-3">
       <h2>Other Data <span class="badge"><%= @study.misc_directory_file_count %></span> </h2>
       <table class="table table-striped tabled-condensed study-data-table" id="other-data-table">
         <thead>

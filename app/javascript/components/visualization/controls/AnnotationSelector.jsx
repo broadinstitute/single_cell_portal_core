@@ -54,7 +54,7 @@ export default function AnnotationControl({
   const annotationOptions = getAnnotationOptions(annotationList, cluster)
 
   return (
-    <div className="form-group">
+    <div className="mb-3">
       <label className="labeled-select">Annotation&nbsp;
         <a className="action help-icon"
           data-bs-toggle="tooltip"

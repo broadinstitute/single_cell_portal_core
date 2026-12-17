@@ -43,7 +43,7 @@ export default function InferCNVIdeogramSelector({
   const inferCNVIdeogramOptions = getInferCNVIdeogramOptions(studyInferCNVIdeogramFiles)
   const matchedIdeogramOption = getMatchedIdeogramOption(inferCNVIdeogramFile, inferCNVIdeogramOptions)
   return (
-    <div className="form-group">
+    <div className="mb-3">
       <label className="labeled-select">Ideogram Files
         <Select
           data-analytics-name="infercnv-select"

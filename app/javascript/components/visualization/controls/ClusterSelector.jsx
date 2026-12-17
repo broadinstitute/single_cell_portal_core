@@ -50,7 +50,7 @@ export default function ClusterSelector({
   const clusterOptions = getClusterOptions(annotationList, spatialGroups)
 
   return (
-    <div className="form-group">
+    <div className="mb-3">
       <label className="labeled-select">Clustering
         {hasSelection &&
           <Select options={clusterOptions}
