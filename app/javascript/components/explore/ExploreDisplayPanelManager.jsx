@@ -457,7 +457,7 @@ export default function ExploreDisplayPanelManager({
                 }
                 { showCellFiltering && clusterCanFilter && allowCellFiltering &&
                   <>
-                    <div className="row cell-filtering-row">
+                    <div className="row">
                       <div className={`col-12 cell-filtering-button ${shownTab === 'scatter' && !studyHasDe ? 'create-annotation-cell-filtering' : ''}`}>
                         <button
                           className={`btn btn-primary`}
@@ -472,7 +472,7 @@ export default function ExploreDisplayPanelManager({
                 }
                 { showCellFiltering && !clusterCanFilter && allowCellFiltering &&
                   <>
-                    <div className="row cell-filtering-row">
+                    <div className="row">
                       <div className={`col-12 cell-filtering-button ${shownTab === 'scatter' && !studyHasDe ? 'create-annotation-cell-filtering' : ''}`}>
                         {/* Bootstrap 5 disables pointer events on disabled buttons, so the tooltip goes on a wrapper */}
                         <span className="d-inline-block" data-bs-toggle="tooltip"
@@ -485,7 +485,7 @@ export default function ExploreDisplayPanelManager({
                 }
                 { showCellFiltering && !allowCellFiltering &&
                   <>
-                    <div className="row cell-filtering-row">
+                    <div className="row">
                       <div className={`col-12 cell-filtering-button ${shownTab === 'scatter' && !studyHasDe ? 'create-annotation-cell-filtering' : ''}`}>
                         {/* Bootstrap 5 disables pointer events on disabled buttons, so the tooltip goes on a wrapper */}
                         <span className="d-inline-block" data-bs-toggle="tooltip"
