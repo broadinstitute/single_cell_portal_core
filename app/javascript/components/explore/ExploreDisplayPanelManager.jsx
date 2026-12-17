@@ -474,13 +474,11 @@ export default function ExploreDisplayPanelManager({
                   <>
                     <div className="row">
                       <div className={`col-xs-12 cell-filtering-button ${shownTab === 'scatter' && !studyHasDe ? 'create-annotation-cell-filtering' : ''}`}>
-                        <button
-                          disabled="disabled"
-                          className={`btn btn-primary`}
-                          data-testid="cell-filtering-button"
-                          data-bs-toggle="tooltip"
-                          data-bs-title={`Cell filtering cannot be displayed for this selection: ${filterErrorText}.`}
-                        >Filtering unavailable</button>
+                        {/* Bootstrap 5 disables pointer events on disabled buttons, so the tooltip goes on a wrapper */}
+                        <span className="d-inline-block" data-bs-toggle="tooltip"
+                          data-bs-title={`Cell filtering cannot be displayed for this selection: ${filterErrorText}.`}>
+                          <button disabled="disabled" className="btn btn-primary" data-testid="cell-filtering-button">Filtering unavailable</button>
+                        </span>
                       </div>
                     </div>
                   </>
@@ -489,13 +487,11 @@ export default function ExploreDisplayPanelManager({
                   <>
                     <div className="row">
                       <div className={`col-xs-12 cell-filtering-button ${shownTab === 'scatter' && !studyHasDe ? 'create-annotation-cell-filtering' : ''}`}>
-                        <button
-                          disabled="disabled"
-                          className={`btn btn-primary`}
-                          data-testid="cell-filtering-button-disabled"
-                          data-bs-toggle="tooltip"
-                          data-bs-title={`Cell filtering cannot be applied in this context (only scatter or distribution tabs) - visible plots are unfiltered`}
-                        >Filtering unavailable</button>
+                        {/* Bootstrap 5 disables pointer events on disabled buttons, so the tooltip goes on a wrapper */}
+                        <span className="d-inline-block" data-bs-toggle="tooltip"
+                          data-bs-title={`Cell filtering cannot be applied in this context (only scatter or distribution tabs) - visible plots are unfiltered`}>
+                          <button disabled="disabled" className="btn btn-primary" data-testid="cell-filtering-button-disabled">Filtering unavailable</button>
+                        </span>
                       </div>
                     </div>
                   </>

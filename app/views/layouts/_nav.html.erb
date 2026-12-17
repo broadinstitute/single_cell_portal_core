@@ -6,7 +6,7 @@
 <% end %>
   <div class="scp-navbar-header">
     <button type="button" class="scp-navbar-toggle" aria-label='Toggle navbar' data-bs-toggle="collapse" data-bs-target="#scp-navbar-dropdown-collapse">
-      <span class="sr-only">Toggle navigation</span>
+      <span class="visually-hidden">Toggle navigation</span>
       <span class="icon-bar"></span>
       <span class="icon-bar"></span>
       <span class="icon-bar"></span>
@@ -25,29 +25,29 @@
   <% end %>
     <%= render partial: '/layouts/breadcrumbs' %>
     <% if controller_name == 'site' && !@study %>
-    <ul class="scp-navbar-nav pull-right">
+    <ul class="scp-navbar-nav float-end">
     <% else %>
-    <ul id="scp-navbar-dropdown-collapse" class="scp-navbar-nav pull-right collapse scp-navbar-collapse">
+    <ul id="scp-navbar-dropdown-collapse" class="scp-navbar-nav float-end collapse scp-navbar-collapse">
     <% end %>
-      <li class='dropdown'><%= scp_link_to "Help <span class='caret'></span>".html_safe,
+      <li class='dropdown'><%= scp_link_to "Help".html_safe,
                                            "#", class: "dropdown-toggle", "data-bs-toggle" => "dropdown" %>
-        <ul class="dropdown-menu dropdown-menu-right">
+        <ul class="dropdown-menu dropdown-menu-end">
           <% if @selected_branding_group.present? && @selected_branding_group.external_link_url %>
             <li><%= link_to "<span class='fas fa-fw fa-globe'></span> ".html_safe + @selected_branding_group.external_link_description.html_safe,
-                            @selected_branding_group.external_link_url, target: '_blank', class: 'check-upload',
+                            @selected_branding_group.external_link_url, target: '_blank', class: 'dropdown-item check-upload',
                             rel: 'noopener noreferrer' %></li>
           <% end %>
           <li><%= link_to "<span class='fas fa-fw fa-info-circle'></span> Documentation".html_safe,
-                          'https://singlecell.zendesk.com/hc/en-us', target: '_blank', rel: 'noopener noreferrer' %></li>
-          <li><%= link_to "<span class='fas fa-fw fa-envelope'></span> Contact us".html_safe, '#', id: 'open-contact-modal' %></li>
-          <li><%= link_to "<span class='fas fa-fw fa-lightbulb'></span> Request a feature".html_safe, "https://singlecell.zendesk.com/hc/en-us/requests/new?ticket_form_id=360000303412&tf_1260822624790=SCP374&tf_anonymous_requester_email=#{current_user.present? ? current_user.email : ''}&tf_subject=Feature%20Request%20for%20Single%20Cell%20Portal&tf_description=Please%20describe%20your%20enhancement,%20including%20any%20links%20to%20relevant%20SCP%20studies%20or%20other%20resources,%20screenshots%20of%20related%20visualizations,%20and%20whether%20you%20are%20willing%20to%20financially%20sponsor%20this%20feature.%3Cbr/%3E---%3Cbr/%3E%3Cbr/%3E", id: 'request-a-feature' %></li>
+                          'https://singlecell.zendesk.com/hc/en-us', target: '_blank', rel: 'noopener noreferrer', class: 'dropdown-item' %></li>
+          <li><%= link_to "<span class='fas fa-fw fa-envelope'></span> Contact us".html_safe, '#', id: 'open-contact-modal', class: 'dropdown-item' %></li>
+          <li><%= link_to "<span class='fas fa-fw fa-lightbulb'></span> Request a feature".html_safe, "https://singlecell.zendesk.com/hc/en-us/requests/new?ticket_form_id=360000303412&tf_1260822624790=SCP374&tf_anonymous_requester_email=#{current_user.present? ? current_user.email : ''}&tf_subject=Feature%20Request%20for%20Single%20Cell%20Portal&tf_description=Please%20describe%20your%20enhancement,%20including%20any%20links%20to%20relevant%20SCP%20studies%20or%20other%20resources,%20screenshots%20of%20related%20visualizations,%20and%20whether%20you%20are%20willing%20to%20financially%20sponsor%20this%20feature.%3Cbr/%3E---%3Cbr/%3E%3Cbr/%3E", id: 'request-a-feature', class: 'dropdown-item' %></li>
           <li><%= link_to "<span class='fab fa-fw fa-github'></span> Portal source code".html_safe,
                           'https://github.com/broadinstitute/single_cell_portal_core', target: '_blank',
-                          rel: 'noopener noreferrer' %></li>
+                          rel: 'noopener noreferrer', class: 'dropdown-item' %></li>
           <li><%= link_to "<span class='fas fa-fw fa-code'></span> REST API documentation".html_safe, api_v1_swagger_ui_path,
-                          target: '_blank', rel: 'noopener noreferrer' %></li>
+                          target: '_blank', rel: 'noopener noreferrer', class: 'dropdown-item' %></li>
           <% if FeatureAnnouncement.published.any? %>
-            <li><%= link_to "<span class='fas fa-fw fa-bullhorn'></span> New features".html_safe, latest_feature_announcements_path %></li>
+            <li><%= link_to "<span class='fas fa-fw fa-bullhorn'></span> New features".html_safe, latest_feature_announcements_path, class: 'dropdown-item' %></li>
           <% end %>
         </ul>
       </li>
@@ -63,57 +63,57 @@
         <% end %>
       </li>
       <% if user_signed_in? %>
-        <li class="dropdown"><%= scp_link_to "#{current_user.email.split('@').first} <span class='caret'></span>".html_safe,
+        <li class="dropdown"><%= scp_link_to "#{current_user.email.split('@').first}".html_safe,
                                              "#", class: "dropdown-toggle left-border-0-5", "data-bs-toggle" => "dropdown",
                                              id: 'profile-nav' %>
-          <ul class="dropdown-menu dropdown-menu-right dropdown-scroll">
+          <ul class="dropdown-menu dropdown-menu-end dropdown-scroll">
             <% if current_user.admin? %>
               <li><%= link_to "<span class='fas fa-lock fa-fw'></span> Admin config".html_safe, admin_configurations_path,
-                              class: 'check-upload', id: 'admin-nav' %></li>
+                              class: 'dropdown-item check-upload', id: 'admin-nav' %></li>
               <li><%= link_to "<span class='fas fa-search fa-fw'></span> Preset searches".html_safe, preset_searches_path,
-                              class: 'check-upload', id: 'preset-nav' %></li>
-              <li><%= link_to "<span class='fas fa-dna fa-fw'></span> Species".html_safe, taxons_path, class: 'check-upload',
+                              class: 'dropdown-item check-upload', id: 'preset-nav' %></li>
+              <li><%= link_to "<span class='fas fa-dna fa-fw'></span> Species".html_safe, taxons_path, class: 'dropdown-item check-upload',
                               id: 'species-nav' %></li>
               <li><%= scp_link_to "<span class='fas fa-copyright fa-fw'></span> Collections".html_safe, branding_groups_path,
-                                  class: 'check-upload', id: 'branding-groups-nav' %>
+                                  class: 'dropdown-item check-upload', id: 'branding-groups-nav' %>
               <li><%= scp_link_to "<span class='fas fa-bullhorn fa-fw'></span> Feature announcements".html_safe,
-                                  feature_announcements_path, class: 'check-upload', id: 'feature-announcements-nav' %>
+                                  feature_announcements_path, class: 'dropdown-item check-upload', id: 'feature-announcements-nav' %>
               <li><%= scp_link_to "<span class='fas fa-flag fa-fw'></span> Feature flags".html_safe,
-                                  feature_flag_options_path, class: 'check-upload', id: 'feature-flags-nav' %>
+                                  feature_flag_options_path, class: 'dropdown-item check-upload', id: 'feature-flags-nav' %>
             <% end %>
             <% if current_user.acts_like_reporter? %>
               <li><%= link_to "<span class='fas fa-chart-area fa-fw'></span> Reports".html_safe, reports_path,
-                              class: 'check-upload', id: 'reports-nav' %></li>
-              <li role="separator" class="divider"></li>
+                              class: 'dropdown-item check-upload', id: 'reports-nav' %></li>
+              <li><hr class="dropdown-divider"></li>
             <% end %>
             <li><%= scp_link_to "<span class='fas fa-user fa-fw'></span> My profile".html_safe, view_profile_path(current_user.id),
-                                class: 'check-upload', id: 'my-profile' %></li>
+                                class: 'dropdown-item check-upload', id: 'my-profile' %></li>
             <li><%= scp_link_to "<span class='fas fa-tags fa-fw'></span> My annotations".html_safe, user_annotations_path,
-                                class: 'check-upload', id: 'my-annotations' %></li>
-            <li><%= scp_link_to "<span class='fas fa-book fa-fw'></span> My studies".html_safe, studies_path, class: 'check-upload',
+                                class: 'dropdown-item check-upload', id: 'my-annotations' %></li>
+            <li><%= scp_link_to "<span class='fas fa-book fa-fw'></span> My studies".html_safe, studies_path, class: 'dropdown-item check-upload',
                                 id: 'my-studies' %>
             <li><%= scp_link_to "<span class='fas fa-dollar-sign fa-fw'></span> My billing projects".html_safe, billing_projects_path,
-                                class: 'check-upload', id: 'my-firecloud-projects' %></li>
+                                class: 'dropdown-item check-upload', id: 'my-firecloud-projects' %></li>
             <% unless read_only_mode? %>
               <li><%= scp_link_to "<span class='fas fa-plus fa-fw'></span> Create study".html_safe, new_study_path,
-                                  class: 'check-upload' %></li>
+                                  class: 'dropdown-item check-upload' %></li>
             <% end %>
             <% if current_user.available_branding_groups.any? %>
-              <li role="separator" class="divider"></li>
-              <li class="dropdown-header">My collections</li>
+              <li><hr class="dropdown-divider"></li>
+              <li><h6 class="dropdown-header">My collections</h6></li>
               <% current_user.available_branding_groups.each do |branding_group| %>
                 <li id="<%= branding_group.name_as_id %>-nav"><%= link_to "<i class='fas fa-copyright fa-fw'></i> #{branding_group.name}".html_safe,
-                                                                          site_path(scpbr: branding_group.name_as_id) %></li>
+                                                                          site_path(scpbr: branding_group.name_as_id), class: 'dropdown-item' %></li>
               <% end %>
             <% end %>
             <% if @selected_branding_group.present? %>
-              <li role="separator" class="divider"></li>
+              <li><hr class="dropdown-divider"></li>
               <li><%= link_to "<i class='fas fa-chevron-circle-left fa-fw'></i> Return to Single Cell Portal".html_safe,
-                              site_path %></li>
+                              site_path, class: 'dropdown-item' %></li>
             <% end %>
-            <li role="separator" class="divider"></li>
+            <li><hr class="dropdown-divider"></li>
             <li><%= scp_link_to "<span class='fas fa-sign-out-alt fa-fw'></span> Sign out".html_safe, destroy_user_session_path,
-                                method: :delete, class: 'check-upload', id: 'logout-nav' %></li>
+                                method: :delete, class: 'dropdown-item check-upload', id: 'logout-nav' %></li>
           </ul>
         </li>
       <% else %>
