@@ -112,7 +112,7 @@ export default function ExpressionFileForm({
     validationMessages, bucketName, isInitiallyExpanded, isAnnDataExperience
   }}>
     {!isAnnDataExperience &&
-    <div className="form-group">
+    <div className="mb-3">
       <label>Matrix file type:</label><br/>
       <label className="sublabel">
         <input type="radio"
@@ -132,7 +132,7 @@ export default function ExpressionFileForm({
     </div>
     }
     { (!isAnnDataExperience && !isRawCountsFile) &&
-      <div className="form-group">
+      <div className="mb-3">
         <label className="labeled-select">Associated raw counts files
           <Select options={rawCountsOptions}
             data-analytics-name="expression-raw-counts-select"
@@ -148,7 +148,7 @@ export default function ExpressionFileForm({
       </div>
     }
 
-    <div className="form-group">
+    <div className="mb-3">
       <label className="labeled-select" data-testid="expression-select-taxon_id">Species *
         <Select options={speciesOptions}
           data-analytics-name="expression-species-select"
@@ -244,7 +244,7 @@ function ExpressionFileInfoSelect({ label, propertyName, rawOptions, file, updat
   if (!selectedOption) {
     selectedOption = null
   }
-  return <div className="form-group">
+  return <div className="mb-3">
     <label className="labeled-select" data-testid={`expression-select-${_kebabCase(propertyName)}`}>{label}
       <Select options={selectOptions}
         data-analytics-name={`expression-select-${_kebabCase(propertyName)}`}

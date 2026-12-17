@@ -1,6 +1,6 @@
 <div class="tab-pane container-fluid " id="deployment">
   <h3>Deployment Notification</h3>
-  <div class="well">
+  <div class="bg-body-tertiary border rounded p-3 mb-3">
     <% if @deployment_notification.errors.any? %>
       <div class="row bs-callout bs-callout-danger">
         <ul>
@@ -10,20 +10,20 @@
         </ul>
       </div>
     <% end %>
-    <%= form_for(@deployment_notification, url: create_deployment_notification_path, html: {id: 'create_deployment_notification-form', class: 'form-inline', data: {remote:true}} ) do |f| %>
+    <%= form_for(@deployment_notification, url: create_deployment_notification_path, html: {id: 'create_deployment_notification-form', class: 'd-flex flex-wrap align-items-center gap-2', data: {remote:true}} ) do |f| %>
       <% if !!DeploymentNotification.first %>
         <div class="row" id="deployment-form-group">
-          <div class="col-md-6 text-right form-group">
+          <div class="col-md-6 text-end mb-3">
           <%= f.label :deployment_time, "Deployment Start Time:" %>
           <%= f.datetime_field :deployment_time, :disabled => true, :class=> "form-control"%>
           </div>
-          <div class="col-md-6 form-group">
+          <div class="col-md-6 mb-3">
               <label id='display-time-label'>Display Time: </label>
               <span id="display-time"><%= @deployment_notification.display_time.strftime("%a %b %d, %Y %I:%M%p")%> EST </span>
           </div>
         </div>
         <div class="row" id ="message-area">
-          <div class="col-md-1 col-md-offset-3">
+          <div class="col-md-1 offset-md-3">
             <label>Message</label>
           </div>
           <div class="col-md-5" >
@@ -35,18 +35,18 @@
         </div>
       <%else %>
         <div class="row" id="deployment-form-group">
-          <div class="col-md-6 text-right form-group">
+          <div class="col-md-6 text-end mb-3">
             <%= f.label :deployment_time, "Deployment Start Time:" %>
             <%= f.datetime_field :deployment_time, :value =>Time.now.strftime("%Y-%m-%dT%H:%M"), :class=> "form-control", :required => 'required'%>
           </div>
-          <div class="col-md-6 form-group">
+          <div class="col-md-6 mb-3">
             <label id="display-time-label">Display Time:</label>
             <span id="display-time"><%= (Time.now - 4.hours).strftime("%a %b %d, %Y %I:%M%p")%></span>
           </div>
         </div>
         <div class="row" id = "message-area">
-          <div class="col-md-1 col-md-offset-3">
-            <label class ="form-group">Message:</label>
+          <div class="col-md-1 offset-md-3">
+            <label class ="mb-3">Message:</label>
           </div>
           <div class="col-md-5">
             <%= f.text_area :message, :value => "Single Cell Portal will be undergoing scheduled maintenance. During this time users may experience slowness or temporary downtime.",

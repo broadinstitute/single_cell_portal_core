@@ -31,7 +31,7 @@ export default function CoordinateLabelForm({
     file, allFiles, updateFile, saveFile,
     allowedFileExts, deleteFile, validationMessages, bucketName, isInitiallyExpanded, isAnnDataExperience
   }}>
-    <div className="form-group">
+    <div className="mb-3">
       <label className="labeled-select">Corresponding cluster / spatial data *
         <Select options={associatedClusterFileOptions}
           data-analytics-name="coordinate-labels-corresponding-cluster"

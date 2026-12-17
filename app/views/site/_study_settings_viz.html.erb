@@ -1,13 +1,13 @@
 
 <h3>Default view options</h3>
-<p class="help-block">
+<p class="form-text">
   Configure basic visualization defaults, such as what the default expression axis label, cluster, annotation,
   color profile, and cluster point display properties are when someone views your study.
 </p>
 <div id="default-study-options-form">
   <%= f.fields_for :default_options do |opts| %>
     <% if @study.can_visualize_clusters? && @study.default_cluster.present? %>
-      <div class="form-group row">
+      <div class="mb-3 row">
         <div class="col-sm-4">
           <%= opts.label :cluster, 'Default cluster' %><br />
           <%= opts.select :cluster, options_for_select(@study.cluster_groups.map(&:name), @default_cluster.name), {}, class: 'form-control' %>
@@ -21,7 +21,7 @@
           <%= opts.select :color_profile, options_for_select(SiteController::COLORSCALE_THEMES, @study.default_color_profile), {include_blank: 'N/A'} , class: 'form-control' %>
         </div>
       </div>
-      <div class="form-group row">
+      <div class="mb-3 row">
         <div class="col-sm-4">
           <%= opts.label :cluster_point_size, "Size of cluster points (in px) <i class='fas fa-fw fa-question-circle' data-bs-toggle='tooltip' title='Global value for the size of all cluster points, in pixels.'></i>".html_safe %><br />
           <%= opts.number_field :cluster_point_size, value: @study.default_cluster_point_size, class: 'form-control' %>
@@ -35,7 +35,7 @@
           <%= opts.number_field :cluster_point_alpha, value: @study.default_cluster_point_alpha, in: 0.0..1.0, step: 0.05, class: 'form-control' %>
         </div>
       </div>
-      <div class="form-group row">
+      <div class="mb-3 row">
         <% if @study.standard_cluster_groups.any? %>
           <div class="col-sm-4">
             <%= opts.label :cluster_order, "Drag to specify order of clustering menu" %>
@@ -61,7 +61,7 @@
           <% end %>
         </div>
       </div>
-      <div class="form-group row">
+      <div class="mb-3 row">
         <div class="col-sm-4">
           <%= opts.label :expression_sort, 'Expression ordering' %>&nbsp
           <span class="fas fa-question-circle" data-bs-toggle="popover" data-bs-placement="right" data-bs-html="true"
@@ -114,7 +114,7 @@
       </script>
     <% end %>
     <% if @study.has_gene_lists? %>
-      <div class="form-group row">
+      <div class="mb-3 row">
         <div class="col-sm-12">
           <%= opts.label :precomputed_heatmap_label, 'Precomputed heatmap menu label' %>&nbsp;<span class="fas fa-question-circle" data-bs-toggle="tooltip" data-bs-placement="right" title='This is displayed above the list of uploaded precomputed heatmaps.'></span> <br />
           <%= opts.text_field :precomputed_heatmap_label, value: @study.default_options[:precomputed_heatmap_label], placeholder: 'Precomputed heatmaps', class: 'form-control' %>

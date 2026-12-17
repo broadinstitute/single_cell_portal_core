@@ -1,5 +1,5 @@
 <div id="reviewer-access-controls">
-  <div class="form-group row">
+  <div class="mb-3 row">
     <div class="col-md-3">
       <% access_enabled = f.object.persisted? %>
       <%= label_tag :enable, 'Access enabled?' %><br />
@@ -24,8 +24,8 @@
       </div>
     </div>
   </div>
-  <hr class="col-xs-12 divider" />
-  <div class="form-group row">
+  <hr class="col-12" />
+  <div class="mb-3 row">
     <div class="col-md-12">
       <h4>Current reviewer access credentials <a id="copy-reviewer-creds" class="btn btn-default btn-sm btn-copy"
                                              data-bs-toggle="tooltip" title="" data-bs-title="Show PIN & copy to clipboard">

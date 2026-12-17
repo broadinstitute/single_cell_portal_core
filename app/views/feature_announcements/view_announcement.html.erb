@@ -3,10 +3,10 @@
   <%= @feature_announcement.title %>
   <% if @feature_announcement.doc_link.present? %>
     <%= link_to "More info <i class='fas fa-external-link-alt'></i>".html_safe, @feature_announcement.doc_link,
-      class: 'btn btn-default pull-right', target: :_blank, rel: 'noopener noreferrer' %>
+      class: 'btn btn-default float-end', target: :_blank, rel: 'noopener noreferrer' %>
   <% end %>
 </h2>
-<h4 class="help-block"><%= @feature_announcement.display_date %></h4>
+<h4 class="form-text"><%= @feature_announcement.display_date %></h4>
 <div class="ck-content" id="feature-announcement-content">
   <%= @feature_announcement.content.html_safe %>
 </div>

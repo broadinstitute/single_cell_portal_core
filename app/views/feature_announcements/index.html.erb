@@ -1,12 +1,12 @@
 <% content_for(:html_title) { 'Feature announcements - Single Cell Portal' } %>
 <h1>
   Feature announcements
-  <%= link_to "View live", latest_feature_announcements_path, class: 'pull-right btn btn-success' %>
+  <%= link_to "View live", latest_feature_announcements_path, class: 'float-end btn btn-success' %>
 </h1>
 <div class="row">
   <div class="col-md-12">
     <div class="table-responsive">
-      <div class="well">
+      <div class="bg-body-tertiary border rounded p-3 mb-3">
         <table class="table table-striped" id="feature-announcements">
           <thead>
             <tr>
@@ -29,26 +29,26 @@
                               target: :_blank, rel: 'noopener noreferrer' %></td>
               <td>
                 <%= get_boolean_label feature_announcement.published %><br />
-                <span class="label label-default">
+                <span class="badge text-bg-secondary">
                   <%= feature_announcement.display_date(:published) %>
                 </span>
               </td>
               <td>
                 <% if feature_announcement.archived %>
-                  <span class="label label-default">archived</span><br />
-                  <span class="label label-default">
+                  <span class="badge text-bg-secondary">archived</span><br />
+                  <span class="badge text-bg-secondary">
                     <%= feature_announcement.display_date(:archived) %>
                   </span>
                 <% else %>
-                  <span class="label label-success">latest</span>
+                  <span class="badge text-bg-success">latest</span>
                 <% end %>
 
               </td>
               <td>
                 <%= link_to "<i class='fas fa-edit'></i> Edit".html_safe, edit_feature_announcement_path(feature_announcement),
-                            class: 'btn btn-xs btn-primary' %>
+                            class: 'btn btn-sm btn-primary' %>
                 <%= link_to "<i class='fas fa-trash'></i> Destroy".html_safe, feature_announcement, method: :delete,
-                            class: 'btn btn-xs btn-danger', data: {
+                            class: 'btn btn-sm btn-danger', data: {
                               confirm: "Are you sure you want to delete the announcement '#{feature_announcement.title}'?"
                             } %>
               </td>

@@ -243,7 +243,7 @@ export default function DifferentialExpressionFileForm({
   }}>
     <TextFormField label="Description" fieldName="description" file={file} updateFile={updateFile}/>
     <div className="row">
-      <div className="form-group col-md-3">
+      <div className="mb-3 col-md-3">
         <label className="labeled-select">Associated clustering
           <Select options={clusterFileOptions}
             data-analytics-name="differential-expression-associated-cluster-select"
@@ -252,7 +252,7 @@ export default function DifferentialExpressionFileForm({
             onChange={val => updateAssociatedCluster(file, val)}/>
         </label>
       </div>
-      <div className="form-group col-md-3">
+      <div className="mb-3 col-md-3">
         <label className="labeled-select">Associated annotation
           <Select options={annotationOptions}
             data-analytics-name="differential-expression-associated-annotation-select"
@@ -261,7 +261,7 @@ export default function DifferentialExpressionFileForm({
             onChange={val => updateAssociatedAnnotation(file, val)}/>
         </label>
       </div>
-      <div className="form-group col-md-6">
+      <div className="mb-3 col-md-6">
         <label className="labeled-select">Computational method
           {/* using CreateableSelect here so that users can add an option if their method isn't listed */}
           <CreatableSelect
@@ -279,7 +279,7 @@ export default function DifferentialExpressionFileForm({
     {file.notes &&
     <>
       <div className="row">
-        <div className="form-group col-md-2">
+        <div className="mb-3 col-md-2">
           <label className="labeled-select">Gene header
             <Select
               data-analytics-name="differential-expression-gene-header-select"
@@ -292,7 +292,7 @@ export default function DifferentialExpressionFileForm({
             />
           </label>
         </div>
-        <div className="form-group col-md-2">
+        <div className="mb-3 col-md-2">
           <label className="labeled-select">Group header
             <span
               className="info-icon"
@@ -312,7 +312,7 @@ export default function DifferentialExpressionFileForm({
             />
           </label>
         </div>
-        <div className="form-group col-md-3" style={{ 'width': '18%' }}>
+        <div className="mb-3 col-md-3" style={{ 'width': '18%' }}>
           <label className="labeled-select">Comparison group header
             <span
               className="info-icon"
@@ -332,7 +332,7 @@ export default function DifferentialExpressionFileForm({
             />
           </label>
         </div>
-        <div className="form-group col-md-2">
+        <div className="mb-3 col-md-2">
           <label className="labeled-select">Size metric
             <Select
               data-analytics-name="differential-expression-size-metric-select"
@@ -345,7 +345,7 @@ export default function DifferentialExpressionFileForm({
             />
           </label>
         </div>
-        <div className="form-group col-md-2">
+        <div className="mb-3 col-md-2">
           <label className="labeled-select">Significance metric
             <Select
               data-analytics-name="differential-expression-significance-metric-select"

@@ -1,7 +1,7 @@
 module BillingProjectsHelper
   # return a bootstrap class name for color coding of billing project member roles
   def get_billing_member_class(role)
-    role == 'Owner' ? 'primary' : 'default'
+    role == 'Owner' ? 'primary' : 'secondary'
   end
 
   # return a formatted label corresponding to a billing project creation status
@@ -14,8 +14,8 @@ module BillingProjectsHelper
       when 'Error'
         label_class = 'danger'
       else
-        label_class = 'default'
+        label_class = 'secondary'
     end
-    "<big><span class='label label-#{label_class}'>#{status}</span></big>".html_safe
+    "<big><span class='badge text-bg-#{label_class}'>#{status}</span></big>".html_safe
   end
 end

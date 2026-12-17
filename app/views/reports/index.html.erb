@@ -1,6 +1,6 @@
 <% content_for(:html_title) { 'Reports - Single Cell Portal' } %>
 
-<h1>Reports <%= link_to "<i class='fas fa-fw fa-chart-bar'></i> Request a new report".html_safe, report_request_path, class: 'btn btn-primary pull-right', id: 'report-request' %></h1>
+<h1>Reports <%= link_to "<i class='fas fa-fw fa-chart-bar'></i> Request a new report".html_safe, report_request_path, class: 'btn btn-primary float-end', id: 'report-request' %></h1>
 <h3 class="lead">Updated as of <%= Time.zone.now.strftime("%A, %B %-d %Y %r") %></h3>
 <div class="row">
   <div class="col-md-12 table-responsive">
@@ -33,7 +33,7 @@
 </div>
 <div class="row">
   <div class="col-md-12 table-responsive">
-    <table id="report-table" class="table table-condensed"></table>
+    <table id="report-table" class="table table-sm"></table>
   </div>
 </div>
 <%= render partial: 'contact_modal' %>

@@ -88,7 +88,7 @@ function MetadataForm({
         allowedFileExts, deleteFile, validationMessages, bucketName, isInitiallyExpanded: true,
         isExpandable: false, isAnnDataExperience
       }}>
-        <div className="form-group">
+        <div className="mb-3">
           <label>Do you use SCP conventional names for required metadata column headers? </label>
           <OverlayTrigger trigger="click" rootClose placement="top" overlay={whyConventionPopover}>
             <span> <FontAwesomeIcon data-analytics-name="metadata-convention-popover"

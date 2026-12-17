@@ -70,12 +70,12 @@ function ProcessedUploadForm({
             below.
           </p>
           <div className="row">
-            <div className="col-md-3 col-md-offset-2">
+            <div className="col-md-3 offset-md-2">
               <a className="action" onClick={() => setCurrentStep({ name: 'rawCounts' })}>
                 <span className="fas fa-chevron-circle-left"></span> Upload Raw Count File
               </a>
             </div>
-            <div className="col-md-3 col-md-offset-1">
+            <div className="col-md-3 offset-md-1">
               <a href="https://singlecell.zendesk.com/hc/en-us/requests/new?ticket_form_id=1260811597230"
                 className="action"
                 target="_blank"

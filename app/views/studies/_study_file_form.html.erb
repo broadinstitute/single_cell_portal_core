@@ -17,11 +17,11 @@
     <%= hidden_field_tag "study_file_options_#{key}", value, name: "study_file[options][#{key}]" %>
   <% end %>
   <div class="row">
-    <div class="col-xs-12">
+    <div class="col-12">
       <%= f.label :upload_file_name, "Unsynced File: #{study_file.upload_file_name}" %>
     </div>
   </div>
-  <div class="form-group row">
+  <div class="mb-3 row">
     <div class="col-sm-4">
       <%= f.label :name %><br />
       <%= f.text_field :name, class: 'form-control filename', placeholder: 'Please enter a name for this entity...', readonly: !['Cluster', 'Gene List'].include?(study_file.file_type), autocomplete: 'off' %>
@@ -44,7 +44,7 @@
       <%= render partial: 'bam_association_fields', locals: {f: f.dup} %>
     <% end %>
   </div>
-  <div class="form-group row">
+  <div class="mb-3 row">
     <div class="col-sm-4">
       <%= f.label :file_type %><br />
       <%= f.select :file_type, options_for_select(file_type_hash.invert, study_file.file_type), {include_blank: 'Please select a file type'}, class: 'form-control file-type' %>
@@ -57,11 +57,11 @@
     <div class="col-sm-4">
       <%= f.label :actions %>
       <div class="row">
-        <div class="col-xs-6">
-          <%= f.submit 'Sync', class: 'btn btn-block btn-success save-study-file', id: "sync-study-file-#{study_file.id}" %>
+        <div class="col-6">
+          <%= f.submit 'Sync', class: 'btn w-100 btn-success save-study-file', id: "sync-study-file-#{study_file.id}" %>
         </div>
-        <div class="col-xs-6">
-          <%= link_to "Don't Sync", '#', id: "remove-#{study_file._id}", class: 'btn btn-block btn-danger remove-unsynced' %>
+        <div class="col-6">
+          <%= link_to "Don't Sync", '#', id: "remove-#{study_file._id}", class: 'btn w-100 btn-danger remove-unsynced' %>
         </div>
       </div>
     </div>

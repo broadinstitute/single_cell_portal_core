@@ -4,7 +4,7 @@
 <p class="lead">Use the form below to load an object and set feature flag values.</p>
 
 <%= form_tag(find_feature_flag_entity_path, html: { class: 'form' }) do %>
-  <div class="form-group row">
+  <div class="mb-3 row">
     <div class="col-md-3">
       <%= label_tag :class_name, 'Object Class (e.g. user)' %><br />
       <%= select_tag :class_name, options_for_select(FeatureFlagOptionsController::SEARCH_FIELDS_BY_MODEL.keys),
@@ -30,7 +30,7 @@
 <div class="row">
   <div class="col-md-12">
     <div class="table-responsive">
-      <table class="table table-condensed table-striped">
+      <table class="table table-sm table-striped">
         <thead>
           <tr>
             <th>Flag</th>
@@ -52,7 +52,7 @@
               <td><%= data[:Study] %></td>
               <td><%= data[:BrandingGroup] %></td>
               <td>
-                <%= link_to "<i class='fas fa-cog'></i>".html_safe, edit_feature_flag_ab_test_path(name: flag_name), class: 'btn btn-default btn-xs' %>
+                <%= link_to "<i class='fas fa-cog'></i>".html_safe, edit_feature_flag_ab_test_path(name: flag_name), class: 'btn btn-default btn-sm' %>
                 <%= get_boolean_label data[:ab_test] %>
               </td>
             </tr>

@@ -1,10 +1,10 @@
 <h1><%= @taxon.common_name %> <%= @taxon.aliases.present? ? "(#{@taxon.aliases})" : nil %></h1>
-<p class="lead help-block">
-  Added by: <span class="label label-default"><%= @taxon.user.email %></span>
+<p class="lead form-text">
+  Added by: <span class="badge text-bg-secondary"><%= @taxon.user.email %></span>
   <% if @taxon.restricted? %>
-    <span class="label label-danger">Restricted</span>
+    <span class="badge text-bg-danger">Restricted</span>
   <% else %>
-    <span class="label label-success">Unrestricted</span>
+    <span class="badge text-bg-success">Unrestricted</span>
   <% end %>
 </p>
 <div class="row">

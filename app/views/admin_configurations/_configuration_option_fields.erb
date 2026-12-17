@@ -1,6 +1,6 @@
-<div class="form-group row">
+<div class="mb-3 row">
   <% if f.object.errors.any? %>
-    <div class="col-xs-12">
+    <div class="col-12">
       <div class="bs-callout bs-callout-danger">
         <h4><%= pluralize(f.object.errors.count, "error") %> prohibited this additional option from being saved:</h4>
 
@@ -12,13 +12,13 @@
       </div>
     </div>
   <% end %>
-  <div class="col-xs-5">
+  <div class="col-5">
     <%= f.text_field :name, class: 'form-control', placeholder: 'Option name...' %>
   </div>
-  <div class="col-xs-5">
+  <div class="col-5">
     <%= f.text_field :value, class: 'form-control', placeholder: 'Option value...' %>
   </div>
-  <div class="col-xs-1">
+  <div class="col-1">
     <%= f.link_to_remove "<span class='btn btn-sm btn-danger'><span class='fas fa-times'></span></span>".html_safe, data: {confirm: 'Are you sure?  This cannot be undone unless you reload the page before saving.'} %>
   </div>
 </div>

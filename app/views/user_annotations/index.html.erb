@@ -2,9 +2,9 @@
 <div class="row">
   <div class="col-md-12">
     <div class="table-responsive">
-      <div class="well">
-        <%= form_tag find_user_annotation_path, class: 'form-inline' do %>
-          <div class="form-group pull-right navigation-form">
+      <div class="bg-body-tertiary border rounded p-3 mb-3">
+        <%= form_tag find_user_annotation_path, class: 'd-flex flex-wrap align-items-center gap-2' do %>
+          <div class="mb-3 float-end navigation-form">
             <%= text_field_tag :annotation_name, params[:annotation_name], size: 30,
                                placeholder: 'Find annotation by name...', class: 'form-control'
             %>
@@ -29,22 +29,22 @@
               <% if user_annotation.cluster_group.present? %>
                 <tr>
                   <td class="annotation-name"><%= user_annotation.name %></td>
-                  <td><%= user_annotation.values.map{|x| "<span class='label label-#{ x == 'Undefined' ? 'warning' : 'default'} #{user_annotation.name_as_id}'>#{x}</span>"}.join(' ').html_safe %></td>
+                  <td><%= user_annotation.values.map{|x| "<span class='badge text-bg-#{ x == 'Undefined' ? 'warning' : 'secondary'} #{user_annotation.name_as_id}'>#{x}</span>"}.join(' ').html_safe %></td>
                   <td class="annotation-study <%= user_annotation.name_as_id %>_study"><%= link_to user_annotation.study.name,  view_study_path(accession: user_annotation.study.accession, study_name: user_annotation.study.url_safe_name) %></td>
                   <td class="annotation-cluster <%= user_annotation.name_as_id %>_cluster"><%= user_annotation.cluster_group.name %></td>
                   <td><%= user_annotation.source_resolution_label %></td>
                   <td><%= user_annotation.user.email %></td>
                   <td>
-                    <%= scp_link_to "<span class='fas fa-chart-bar'></span> Plot annotation".html_safe, view_study_path(accession: user_annotation.study.accession, study_name: user_annotation.study.url_safe_name, cluster: user_annotation.cluster_group.name, annotation: user_annotation.formatted_annotation_identifier) + '#study-visualize', class: "btn btn-xs btn-info #{user_annotation.name_as_id}-show"  %>
+                    <%= scp_link_to "<span class='fas fa-chart-bar'></span> Plot annotation".html_safe, view_study_path(accession: user_annotation.study.accession, study_name: user_annotation.study.url_safe_name, cluster: user_annotation.cluster_group.name, annotation: user_annotation.formatted_annotation_identifier) + '#study-visualize', class: "btn btn-sm btn-info #{user_annotation.name_as_id}-show"  %>
                     <% if user_annotation.can_edit?(current_user) %>
-                      <%= scp_link_to "<span class='fas fa-edit'></span> Edit".html_safe, edit_user_annotation_path(user_annotation), class: "btn btn-xs btn-primary #{user_annotation.name_as_id}-edit" %>
+                      <%= scp_link_to "<span class='fas fa-edit'></span> Edit".html_safe, edit_user_annotation_path(user_annotation), class: "btn btn-sm btn-primary #{user_annotation.name_as_id}-edit" %>
                     <% end %>
-                    <%= link_to "<span class='fas fa-download'></span> Download".html_safe, download_user_annotation_path(user_annotation), class: "btn btn-xs btn-success #{user_annotation.name_as_id}-download" %>
+                    <%= link_to "<span class='fas fa-download'></span> Download".html_safe, download_user_annotation_path(user_annotation), class: "btn btn-sm btn-success #{user_annotation.name_as_id}-download" %>
                     <% if user_annotation.can_edit_study?(current_user) %>
-                        <%= scp_link_to "<span class='fas fa-book'></span> Publish to study".html_safe, publish_to_study_path(user_annotation), class: "btn btn-xs btn-warning publish-btn #{user_annotation.name_as_id}-publish", data: {bs_toggle: 'tooltip', bs_placement: 'top'}, title: 'Publish annotation to study (will this annotation remove from your list)' %>
+                        <%= scp_link_to "<span class='fas fa-book'></span> Publish to study".html_safe, publish_to_study_path(user_annotation), class: "btn btn-sm btn-warning publish-btn #{user_annotation.name_as_id}-publish", data: {bs_toggle: 'tooltip', bs_placement: 'top'}, title: 'Publish annotation to study (will this annotation remove from your list)' %>
                     <% end %>
                     <% if user_annotation.can_delete?(current_user) %>
-                        <%= scp_link_to "<span class='fas fa-trash'></span> Delete".html_safe, user_annotation_path(user_annotation), class: "btn btn-xs btn-danger delete-btn #{user_annotation.name_as_id}-delete", method: :delete %>
+                        <%= scp_link_to "<span class='fas fa-trash'></span> Delete".html_safe, user_annotation_path(user_annotation), class: "btn btn-sm btn-danger delete-btn #{user_annotation.name_as_id}-delete", method: :delete %>
                     <% end %>
                   </td>
                 </tr>

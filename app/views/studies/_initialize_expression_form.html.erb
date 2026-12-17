@@ -11,7 +11,7 @@
   <% study_file.options.each do |key, value| %>
     <%= hidden_field_tag "study_file_options_#{key}", value, name: "study_file[options][#{key}]" %>
   <% end %>
-	<div class="form-group row">
+	<div class="mb-3 row">
 		<div class="col-sm-4">
 			<%= f.label :name %><br />
 			<%= f.text_field :name, class: 'form-control filename', readonly: true, placeholder: 'Filename is taken from uploaded file...', autocomplete: 'off' %>
@@ -21,7 +21,7 @@
 			<%= f.text_field :description, class: 'form-control' %>
 		</div>
 	</div>
-  <div class="form-group row">
+  <div class="mb-3 row">
     <div class="col-sm-4">
       <%= f.label :taxon_id, label_with_asterisk('Species') %> <%= render partial: 'taxon_help_popover', locals: {id: study_file.id.to_s} %><br />
       <%= f.select :taxon_id, options_from_collection_for_select(Taxon.sorted, :id, :display_name, study_file.taxon_id), {prompt: 'Select one...'}, {class: 'form-control'} %>
@@ -31,7 +31,7 @@
       <%= f.text_field :y_axis_label, value: @study.has_expression_label? ? @study.default_expression_label : study_file.y_axis_label, placeholder: @study.default_expression_label, class: 'form-control expression-label', disabled: @study.has_expression_label? %>
     </div>
   </div>
-  <div class="form-group">
+  <div class="mb-3">
     <%= f.fields_for :expression_file_info do |expr_file_info|
       render partial: 'expression_file_info_fields',
                      locals: {
@@ -41,7 +41,7 @@
                      }
       end %>
   </div>
-	<div class="form-group row">
+	<div class="mb-3 row">
 		<div class="col-sm-4">
       <%= f.label :file_type, 'Select a matrix file type' %><br />
       <%= f.radio_button :file_type, 'Expression Matrix', class: 'file-type' %>&nbsp;
@@ -61,14 +61,14 @@
 		<div class="col-sm-3">
 			<%= f.label :actions %>
 			<div class="row">
-				<div class="col-xs-6">
-					<%= f.submit 'Save', class: 'btn btn-block btn-success save-study-file save-expression-file', disabled: (study_file.upload_file_name.nil?) %>
+				<div class="col-6">
+					<%= f.submit 'Save', class: 'btn w-100 btn-success save-study-file save-expression-file', disabled: (study_file.upload_file_name.nil?) %>
 				</div>
-				<div class="col-xs-6">
+				<div class="col-6">
           <% if study_file.parsing? || study_file.upload_file_name.nil? %>
-            <%= link_to 'Delete', '#/', class: 'btn btn-block btn-danger disabled-delete', disabled: 'disabled', title: 'You must wait until the file has finished uploading & parsing before deleting', data: {bs_toggle: 'tooltip'} %>
+            <%= link_to 'Delete', '#/', class: 'btn w-100 btn-danger disabled-delete', disabled: 'disabled', title: 'You must wait until the file has finished uploading & parsing before deleting', data: {bs_toggle: 'tooltip'} %>
           <% else %>
-            <%= link_to 'Delete', delete_study_file_study_path(@study._id, study_file._id, target: "#expression_form_#{study_file._id}", allow_only: allow_only || 'all'), method: :delete, class: 'btn btn-block btn-danger delete-file', data: {remote: true} %>
+            <%= link_to 'Delete', delete_study_file_study_path(@study._id, study_file._id, target: "#expression_form_#{study_file._id}", allow_only: allow_only || 'all'), method: :delete, class: 'btn w-100 btn-danger delete-file', data: {remote: true} %>
           <% end %>
 				</div>
 			</div>
@@ -76,8 +76,8 @@
 
 	</div>
   <p class="text-danger">* Required</p>
-	<div class="form-group upload-progress">
-		<table class="table table-condensed">
+	<div class="mb-3 upload-progress">
+		<table class="table table-sm">
 			<tbody class="files"></tbody>
 		</table>
 	</div>

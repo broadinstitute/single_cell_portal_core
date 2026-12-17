@@ -9,25 +9,25 @@
       </ul>
     </div>
   <% end %>
-  <div class="panel panel-info">
-    <div class="panel-heading">
+  <div class="card border-info mb-3">
+    <div class="card-header bg-info-subtle">
       <h4>
         <a href="#preset-search-help" data-bs-toggle="collapse">
           Form Instructions <span class="fas fa-chevron-<%= @preset_search.new_record? ? 'down' : 'right' %> toggle-glyph"></span>
         </a>
       </h4>
     </div>
-    <div id="preset-search-help" class="panel-collapse collapse <%= @preset_search.new_record? ? 'in' : nil %>">
-      <div class="panel-body">
+    <div id="preset-search-help" class="collapse <%= @preset_search.new_record? ? 'show' : nil %>">
+      <div class="card-body">
         <h5>Accession List</h5>
         <p>
           Enter study accessions, space-delimited (no commas).  These studies will <strong>always</strong> be returned in results first.<br />
-          <span class="help-block">Example: <code>SCP1 SCP2 SCP3</code></span>
+          <span class="form-text">Example: <code>SCP1 SCP2 SCP3</code></span>
         </p>
         <h5>Search Terms</h5>
         <p>
           Enter individual terms or "quoted phrases", space-delimited (no commas).  This is used for keyword search.<br/>
-          <span class="help-block">Example: <code>cancer human "COVID-19" "synovial sarcoma"</code></span>
+          <span class="form-text">Example: <code>cancer human "COVID-19" "synovial sarcoma"</code></span>
         </p>
         <h5>Facets</h5>
         <p>
@@ -35,15 +35,15 @@
           commas between filter values.
           <%= link_to "List of Available Facets <i class='fas fa-external-link-alt'></i>".html_safe,
                       api_v1_swagger_ui_path + '#/Search/search_facets_path',
-                      class: 'btn btn-default btn-xs', target: :_blank, rel: 'noopener noreferrer' %><br />
-          <span class="help-block">Example: <code>disease:MONDO_0000001,MONDO_0018076+species:NCBITaxon_9606,NCBITaxon_10090</code></span>
+                      class: 'btn btn-default btn-sm', target: :_blank, rel: 'noopener noreferrer' %><br />
+          <span class="form-text">Example: <code>disease:MONDO_0000001,MONDO_0018076+species:NCBITaxon_9606,NCBITaxon_10090</code></span>
         </p>
       </div>
     </div>
 
   </div>
 
-  <div class="form-group row">
+  <div class="mb-3 row">
     <div class="col-sm-4">
       <%= form.label :name %>
       <%= form.text_field :name, class: 'form-control', autocomplete: 'no' %>
@@ -58,7 +58,7 @@
     </div>
   </div>
 
-  <div class="form-group row">
+  <div class="mb-3 row">
     <div class="col-sm-6">
       <%= form.label :search_terms, 'Search Terms' %>
       <%= form.text_field :search_terms, value: @preset_search.keyword_query_string, class: 'form-control' %>
@@ -71,7 +71,7 @@
   </div>
 
 
-  <div class="form-group row">
+  <div class="mb-3 row">
     <div class="col-sm-12">
       <%= form.submit 'Save', class: 'btn btn-lg btn-success', id: 'save-preset-search' %>
     </div>

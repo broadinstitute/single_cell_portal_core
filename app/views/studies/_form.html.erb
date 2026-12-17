@@ -11,7 +11,7 @@
 	<% end %>
   <%= f.hidden_field :user_id, value: @study.new_record? ? current_user._id : @study.user_id %>
   <%= hidden_field_tag :scpbr, params[:scpbr] %>
-	<div class="form-group row">
+	<div class="mb-3 row">
 		<div class="col-md-8">
 			<%= f.label :name %><br/>
 			<%= f.text_field :name, class: 'form-control', autocomplete: 'off' %>
@@ -28,7 +28,7 @@
 
     </div>
   </div>
-  <div class="form-group row">
+  <div class="mb-3 row">
 		<div class="col-md-3">
       <%= f.label :embargo, 'Data release date' %>&nbsp;
       <span class='fas fa-question-circle' data-bs-toggle='tooltip' data-bs-placement='right'
@@ -63,7 +63,7 @@
 
 	</div>
   <% if current_user.available_branding_groups.any? %>
-    <div class="form-group">
+    <div class="mb-3">
       <div class="row">
         <div class="col-md-6">
           <%= f.label :branding_group_ids, 'Add to a collection' %>
@@ -78,25 +78,25 @@
       </div>
     </div>
   <% end %>
-  <div class="form-group">
+  <div class="mb-3">
     <%= f.fields_for :study_detail do |detail_field| %>
       <%= detail_field.label :full_description, 'Description' %>
       <%= detail_field.text_area :full_description %>
     <% end %>
 	</div>
-	<div class="form-group">
+	<div class="mb-3">
 		<h3>Sharing</h3>
 		<%= f.fields_for :study_shares %>
 		<%= f.link_to_add "<span data-bs-toggle='tooltip' title='Add email addresses to invite others to view your study' data-bs-placement='right'><span class='fas fa-plus'></span> Share study</span>".html_safe, :study_shares, class: 'btn btn-primary',
                       id: 'add-study-share' %>
 	</div>
-  <div class="form-group">
+  <div class="mb-3">
     <h3>Publication/Resource Links</h3>
     <%= f.fields_for :external_resources %>
     <%= f.link_to_add "<span data-bs-toggle='tooltip' title='Add a link to a resource like a pre-print or publication that will appear in the study summary' data-bs-placement='right'><span class='fas fa-plus'></span> Add an external resource</span>".html_safe, :external_resources, class: 'btn btn-info',
                       id: 'add-external-resource'  %>
   </div>
-  <div class="form-group">
+  <div class="mb-3">
     <%= f.submit 'Save study', class: 'btn btn-lg btn-success', id: 'save-study' %>
   </div>
 <% end %>

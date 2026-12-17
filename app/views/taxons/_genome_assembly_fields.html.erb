@@ -1,5 +1,5 @@
-<div class="well well-sm">
-  <div class="form-group row">
+<div class="bg-body-tertiary border rounded p-3 mb-3 bg-body-tertiary border rounded p-2 mb-3">
+  <div class="mb-3 row">
     <div class="col-sm-3">
       <%= f.label :name %><br />
       <%= f.text_field :name, autocomplete: 'off', class: 'form-control' %>
@@ -21,7 +21,7 @@
       <%= f.link_to_remove "<span class='btn btn-sm btn-danger'><span class='fas fa-times'></span></span>".html_safe, data: {confirm: 'Are you sure?  This cannot be undone unless you reload the page before saving.'} %>
     </div>
   </div>
-  <div class="form-group row">
+  <div class="mb-3 row">
     <div class="col-sm-12">
       <h4>Genome Annotations</h4>
       <%= f.fields_for :genome_annotations %>

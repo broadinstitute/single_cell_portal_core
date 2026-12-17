@@ -6,22 +6,22 @@
       </div>
       <div class="modal-body">
         <%= form_for(:report_request, url: report_request_path, html: {class: 'form', id: 'report-request-form', data: {remote: true}}) do |f| %>
-          <div class="form-group">
+          <div class="mb-3">
             <%= f.hidden_field :requester, value: current_user.email %>
             <%= f.label :subject %><br />
             <%= f.text_field :subject, value: 'Request for a new report plot', class: 'form-control' %>
           </div>
-          <div class="form-group">
+          <div class="mb-3">
             <%= f.text_area :message %>
           </div>
-          <div class="form-group">
+          <div class="mb-3">
             <%= f.submit 'Send request', class: 'btn btn-lg btn-success', id: 'send-report-request' %>
-            <%= link_to 'Cancel', '#/', class: 'btn btn-lg btn-warning pull-right', data: {bs_dismiss: 'modal'} %>
+            <%= link_to 'Cancel', '#/', class: 'btn btn-lg btn-warning float-end', data: {bs_dismiss: 'modal'} %>
           </div>
         <% end %>
       </div>
       <div class="modal-footer">
-        <button class="close" aria-label='Close' data-bs-dismiss="modal">×</button>
+        <button type="button" class="btn-close" aria-label='Close' data-bs-dismiss="modal"></button>
       </div>
     </div>
   </div>

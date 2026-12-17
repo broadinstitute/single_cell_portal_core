@@ -9,7 +9,7 @@
       </ul>
     </div>
   <% end %>
-  <div class="form-group row">
+  <div class="mb-3 row">
     <div class="col-sm-4">
       <%= f.label :common_name %><br />
       <%= f.text_field :common_name, class: 'form-control' %>
@@ -23,7 +23,7 @@
       <%= f.number_field :ncbi_taxid, class: 'form-control' %>
     </div>
   </div>
-  <div class="form-group row">
+  <div class="mb-3 row">
     <div class="col-sm-6">
       <%= f.label :aliases, 'Aliases (comma-delimited)' %><br />
       <%= f.text_field :aliases, class: 'form-control' %>
@@ -38,25 +38,25 @@
       <%= f.select :user_id, options_for_select([[current_user.email, current_user.id]]), {}, class: 'form-control' %>
     </div>
   </div>
-  <div class="form-group row">
+  <div class="mb-3 row">
     <div class="col-sm-12">
       <%= f.label :notes %><br />
       <%= f.text_area :notes, rows: 4, class: 'form-control' %>
     </div>
   </div>
-  <div class="form-group row">
+  <div class="mb-3 row">
     <div class="col-sm-12">
       <h4>Genome Assemblies</h4>
       <%= f.fields_for :genome_assemblies %>
     </div>
   </div>
-  <div class="form-group row">
+  <div class="mb-3 row">
     <div class="col-sm-12">
       <%= f.link_to_add "<span class='fas fa-plus'></span> Add an assembly".html_safe, :genome_assemblies, class: 'btn btn-sm btn-primary',
                         id: 'add-genome-assembly' %>
     </div>
   </div>
-  <div class="form-group row">
+  <div class="mb-3 row">
     <div class="col-sm-12">
       <%= f.submit 'Save', class: 'btn btn-lg btn-success', id: 'save-taxon' %>
     </div>

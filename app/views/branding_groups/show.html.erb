@@ -5,13 +5,13 @@
   <p class="lead">
     Curators:
     <% @branding_group.users.map(&:email).each do |email| %>
-      <span class="label label-primary"><%= email %></span>
+      <span class="badge text-bg-primary"><%= email %></span>
     <% end %>
   </p>
   <p class="lead">
     Included studies:
     <% @branding_group.studies.each do |study| %>
-      <span class="label label-primary"><%= link_to(
+      <span class="badge text-bg-primary"><%= link_to(
                                               study.accession,
                                               view_study_path(
                                                 accession: study.accession,

@@ -1,6 +1,6 @@
 <% if f.object.show_share? %>
-<div class="well well-sm study-share-form" id="<%= f.object.new_record? ? 'new-share-form' : "#{f.object.email_as_id}-share-form" %>">
-	<div class="form-group row">
+<div class="bg-body-tertiary border rounded p-3 mb-3 bg-body-tertiary border rounded p-2 mb-3 study-share-form" id="<%= f.object.new_record? ? 'new-share-form' : "#{f.object.email_as_id}-share-form" %>">
+	<div class="mb-3 row">
 		<div class="col-sm-6">
 			<%= f.label :email %>
         <% if !f.object.new_record? %>
@@ -12,7 +12,7 @@
 		<div class="col-sm-5">
 			<%= f.label :permission %><br />
 			<%= f.select :permission, options_for_select(StudyShare::PERMISSION_TYPES, f.object.permission), {}, class: 'form-control share-permission' %>
-      <span class="help-block share-description"><%= StudyShare::PERMISSION_DESCRIPTION_MAP[f.object.permission] %></span>
+      <span class="form-text share-description"><%= StudyShare::PERMISSION_DESCRIPTION_MAP[f.object.permission] %></span>
 		</div>
 		<div class="col-sm-1">
 			<%= f.label :delete, "&nbsp;".html_safe %><br />

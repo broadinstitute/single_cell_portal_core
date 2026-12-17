@@ -2,20 +2,20 @@
 
 <h1 class="bottom-pad">My Terra billing projects
   <%= scp_link_to "Create a billing project <i class='fas fa-external-link-alt'></i>".html_safe, 'https://app.terra.bio/#billing',
-                  class: 'btn btn-default pull-right', target: :_blank, rel: 'noopener noreferrer',
+                  class: 'btn btn-default float-end', target: :_blank, rel: 'noopener noreferrer',
                   data: { bs_toggle: 'tooltip', bs_placement: 'left' },
                   title: 'Please visit the Terra Billing Console to create a new billing project' %>
 </h1>
 
 <div class="table-responsive">
-  <div class="well well-lg">
+  <div class="bg-body-tertiary border rounded p-3 mb-3 bg-body-tertiary border rounded p-4 mb-3">
     <table class="table table-striped" id="firecloud-billing">
       <thead>
       <tr>
         <th>Project Name</th>
         <th>User Role</th>
         <th>Project Status</th>
-        <th>Users <span class="label label-primary">Owner</span>&nbsp;<span class="label label-default">User</span></th>
+        <th>Users <span class="badge text-bg-primary">Owner</span>&nbsp;<span class="badge text-bg-secondary">User</span></th>
         <th>Actions</th>
       </tr>
       </thead>
@@ -29,9 +29,9 @@
             <% if project_attributes[:roles].include?('Owner') %>
               <% project_attributes[:members].each do |member| %>
                 <% email = member['email'] == @portal_service_account ? 'SCP Service Account' : member['email'] %>
-                <p><big><label class="label label-<%= get_billing_member_class(member['role']) %>" id="<%= project_name %>-<%= email_as_id(email) %>"><%= email %></label></big>
+                <p><big><label class="badge text-bg-<%= get_billing_member_class(member['role']) %>" id="<%= project_name %>-<%= email_as_id(email) %>"><%= email %></label></big>
                   <% if ![current_user.email, @portal_service_account].include? member['email'] %>
-                    <%= scp_link_to "<i class='fas fa-fw fa-times'></i>".html_safe, delete_billing_project_user_path(project_name: project_name, role: member['role'].downcase, email: email), class: 'btn btn-xs btn-danger delete-billing-project-user', method: :delete, title: 'Remove this user?', data: {bs_toggle: 'tooltip', email: email} %></p>
+                    <%= scp_link_to "<i class='fas fa-fw fa-times'></i>".html_safe, delete_billing_project_user_path(project_name: project_name, role: member['role'].downcase, email: email), class: 'btn btn-sm btn-danger delete-billing-project-user', method: :delete, title: 'Remove this user?', data: {bs_toggle: 'tooltip', email: email} %></p>
                   <% end %>
               <% end %>
             <% else %>
@@ -41,10 +41,10 @@
           <td class="actions">
             <% unless project_attributes[:status] == 'Error' %>
               <% if project_attributes[:roles].include?('Owner') %>
-                <%= scp_link_to "<i class='fas fa-fw fa-plus'></i> Add user".html_safe, new_billing_project_user_path(project_name), class: 'btn btn-xs btn-success add-billing-project-user' %>
+                <%= scp_link_to "<i class='fas fa-fw fa-plus'></i> Add user".html_safe, new_billing_project_user_path(project_name), class: 'btn btn-sm btn-success add-billing-project-user' %>
               <% end %>
-              <%= scp_link_to "<i class='fas fa-fw fa-briefcase'></i> Workspaces".html_safe, billing_project_workspaces_path(project_name), class: 'btn btn-xs btn-primary view-workspaces' %>
-              <%= scp_link_to "<i class='fas fa-fw fa-dollar-sign'></i> Storage costs".html_safe, billing_project_storage_estimate_path(project_name), class: 'btn btn-xs btn-info storage-estimate' %>
+              <%= scp_link_to "<i class='fas fa-fw fa-briefcase'></i> Workspaces".html_safe, billing_project_workspaces_path(project_name), class: 'btn btn-sm btn-primary view-workspaces' %>
+              <%= scp_link_to "<i class='fas fa-fw fa-dollar-sign'></i> Storage costs".html_safe, billing_project_storage_estimate_path(project_name), class: 'btn btn-sm btn-info storage-estimate' %>
             <% end %>
           </td>
         </tr>

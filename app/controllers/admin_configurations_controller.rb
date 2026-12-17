@@ -28,16 +28,16 @@ class AdminConfigurationsController < ApplicationController
     case @current_firecloud_status
       when 'on'
         @download_status = true
-        @download_status_label = "<span class='label label-success'><i class='fas fa-check'></i> Enabled</span>".html_safe
+        @download_status_label = "<span class='badge text-bg-success'><i class='fas fa-check'></i> Enabled</span>".html_safe
       when 'readonly'
         @download_status = true
-        @download_status_label = "<span class='label label-warning'><i class='fas fa-exclamation-circle'></i> Read Only</span>".html_safe
+        @download_status_label = "<span class='badge text-bg-warning'><i class='fas fa-exclamation-circle'></i> Read Only</span>".html_safe
       when 'off'
         @download_status = false
-        @download_status_label = "<span class='label label-danger'><i class='fas fa-times'></i> Disabled</span>".html_safe
+        @download_status_label = "<span class='badge text-bg-danger'><i class='fas fa-times'></i> Disabled</span>".html_safe
       when 'local-off'
         @download_status = false
-        @download_status_label = "<span class='label label-danger'><i class='fas fa-times'></i> Disabled Locally</span>".html_safe
+        @download_status_label = "<span class='badge text-bg-danger'><i class='fas fa-times'></i> Disabled Locally</span>".html_safe
     end
     @users = User.all.paginate(page: params[:page], per_page: 25)
 

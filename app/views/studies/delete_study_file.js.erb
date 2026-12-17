@@ -18,7 +18,7 @@ closeModalSpinner('#delete-modal-spinner', '#delete-modal', function() {
         var step = '<%= @allow_only.present? ? "initialize_#{@allow_only}_expression_form" : params[:partial] %>';
         resetWizardStep(`${step}_nav`);
         var statusLabel = `${step}_completed`;
-        $('#' + statusLabel).replaceWith("<small class='initialize-label' id='" + statusLabel + "'><span class='label label-<%= @color %>'><%= @status %></span></small>");
+        $('#' + statusLabel).replaceWith("<small class='initialize-label' id='" + statusLabel + "'><span class='badge text-bg-<%= @color %>'><%= @status %></span></small>");
     }
 
     // check study initialization status and re-attach tooltip

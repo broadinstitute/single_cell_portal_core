@@ -2,7 +2,7 @@ module StudiesHelper
   # formatted label for boolean values
   def get_boolean_label(field)
     if field.nil?
-      "<span class='label label-default'>N/A</span>".html_safe
+      "<span class='badge text-bg-secondary'>N/A</span>".html_safe
     else
       field ? "<span class='fas fa-check text-success'></span>".html_safe : "<span class='fas fa-times text-danger'></span>".html_safe
     end
@@ -24,7 +24,7 @@ module StudiesHelper
 
   # formatted label for NA values
   def get_na_label
-    "<span class='label label-default'><i class='fas fa-ban' aria-hidden='true'></i> N/A</span>".html_safe
+    "<span class='badge text-bg-secondary'><i class='fas fa-ban' aria-hidden='true'></i> N/A</span>".html_safe
   end
 
   # return formatted path with parameters for main site_path url
@@ -58,7 +58,7 @@ module StudiesHelper
       if CellMetadatum::GROUP_VIZ_THRESHOLD === values.size || values.size == 1
         Naturally.sort(values).join(', ')
       else
-        label = "<big><span class='label label-warning' data-bs-toggle='tooltip' " + \
+        label = "<big><span class='badge text-bg-warning' data-bs-toggle='tooltip' " + \
         "title='Group-based annotations with over 200 groups are not visualized for performance reasons'>" + \
         "<i class='fas fa-exclamation-triangle'></i> List too long, will not visualize</span></big>"
         label.html_safe

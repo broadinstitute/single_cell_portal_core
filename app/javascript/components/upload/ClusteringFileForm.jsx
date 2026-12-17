@@ -88,7 +88,7 @@ export default function ClusteringFileForm({
   }}>
     {nameFields(isAnnDataExperience)}
     { (file.is_spatial && !isAnnDataExperience) &&
-      <div className="form-group">
+      <div className="mb-3">
         <label className="labeled-select">Corresponding clusters
           <Select options={associatedClusterFileOptions}
             data-analytics-name="spatial-associated-clusters"

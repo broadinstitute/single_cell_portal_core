@@ -1,11 +1,11 @@
 <h3>Sharing</h3>
-<p class="help-block">
+<p class="form-text">
   Share this study with collaborators and grant access rights to this study and the associated Terra workspace.
 </p>
-<div class="form-group">
+<div class="mb-3">
   <%= f.fields_for :study_shares do |share| %>
     <% if share.object.show_share? %>
-      <div class="form-group row">
+      <div class="mb-3 row">
         <div class="col-sm-6">
           <%= share.label :email %>
           <% if !share.object.new_record? %>
@@ -17,7 +17,7 @@
         <div class="col-sm-5">
           <%= share.label :permission %><br />
           <%= share.select :permission, options_for_select(StudyShare::PERMISSION_TYPES, share.object.permission), {}, class: 'form-control share-permission' %>
-          <span class="help-block share-description"><%= StudyShare::PERMISSION_DESCRIPTION_MAP[share.object.permission] %></span>
+          <span class="form-text share-description"><%= StudyShare::PERMISSION_DESCRIPTION_MAP[share.object.permission] %></span>
         </div>
         <div class="col-sm-1">
           <%= share.label :delete, "&nbsp;".html_safe %><br />
@@ -28,9 +28,9 @@
   <% end %>
   <%= f.link_to_add "<span class='fas fa-plus'></span> Share study".html_safe, :study_shares, class: 'btn btn-primary', id: 'add-study-share' %>
 </div>
-<div class="form-group">
+<div class="mb-3">
   <h3>Reviewer access</h3>
-  <p class="help-block">
+  <p class="form-text">
     Set up anonymous "reviewer" access for allowing publication reviewers to view your study while it
     is still private.  Reviewers can interact with any enabled visualizations, but cannot download data or view the
     associated Terra workspace.  If enabled, you can send the access URL & PIN to your corresponding editor to allow
