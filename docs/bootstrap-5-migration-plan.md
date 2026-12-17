@@ -11,6 +11,7 @@ Move from Bootstrap 3.4.1 (`bootstrap-sass` gem, git-sourced) to the latest stab
 - **Source:** yarn + Vite (`bootstrap`, `@popperjs/core`). No CDN, no gem. Dart Sass compiles it, because Sprockets' sassc cannot compile Bootstrap 5.
 - **Look:** the update includes a visual refresh. There is no legacy-look toggle. Keep layout spacing roughly stable.
 - **Strategy:** multiple PRs, not one. The version flip (PR 1b) cannot be split, because Bootstrap 3 and 5 class names collide and `react-bootstrap` 2 requires Bootstrap 5 CSS. Everything around it is split into small, individually deployable PRs.
+- **Integration branch:** All PRs merge into a long-lived `bootstrap-5-migration` branch, not `development`. That branch can be deployed to staging for testing while `development` stays on Bootstrap 3 for side-by-side comparison. Each PR is still tested and reviewed individually; one final PR merges `bootstrap-5-migration` into `development`. Keep the branch current by merging `development` into it regularly.
 - **Regression net:** Playwright before/after screenshots (there is no other automated coverage for ERB/CSS).
 - **Auth for screenshots:** saved Playwright storage state (Google OAuth cannot be scripted).
 
@@ -32,6 +33,8 @@ Move from Bootstrap 3.4.1 (`bootstrap-sass` gem, git-sourced) to the latest stab
 | 1b | The flip to 5.3 + compat shim + `react-bootstrap` 2 | Refresh | Yes, after staging QA |
 | 2–5 | Area-by-area markup migration (shim shrinks) | Minor | Yes, each |
 | 6 | Remove shim, add lint guard, docs | None | Yes |
+
+All PRs target `bootstrap-5-migration`; a final merge PR (`bootstrap-5-migration` → `development`) follows PR 6.
 
 Optional, separate or folded into PRs 2–5: extract repeated markup (panel, label, modal, form-group) into helpers/partials.
 
@@ -121,3 +124,12 @@ PR 0: 2–3 days · PR 1a: 1–2 days · PR 1b: 1–2 weeks · PRs 2–5: 2–4 
   children need `forwardRef`.
 - Visual comparison (`after-1b` vs `before-bs3`): layout heights within a few px on nearly all pages; remaining drift is the intended
   look refresh (button colors, form control radii, pill sizes).
+
+## PR 2 notes (layout, navbar, footer, global partials)
+
+- Layout partials now use native Bootstrap 5: `float-start/end`, `visually-hidden`, `btn-close`, `badge text-bg-warning`, `dropdown-item` /
+  `dropdown-divider` / `dropdown-header`, `dropdown-menu-end`, and Bootstrap's own dropdown caret (the manual `.caret` span is gone).
+- Bootstrap 5 only skips Popper positioning inside its own `.navbar-nav`; `_navbar.scss` overrides it for the stacked mobile menu.
+- The mobile navbar was already awkward under Bootstrap 3 (fixed 45px `.rectangle` height); it now expands with the open menu.
+- `.btn-default` stays as a portal-defined button class (kept in `_bs3-compat.scss` for now) rather than being swapped for `btn-outline-secondary`
+  everywhere; decide in PR 6 whether to rename it. Shim rules for `pull-*`, `.close`, `.label` etc. remain until later PRs remove their last uses.

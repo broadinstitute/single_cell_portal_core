@@ -106,7 +106,7 @@
           <p class="text-danger text-center" id="alert-content"><strong></strong></p>
         </div>
         <div class="modal-footer">
-          <button class="close" aria-label='Close' data-bs-dismiss="modal">×</button>
+          <button type="button" class="btn-close" aria-label='Close' data-bs-dismiss="modal"></button>
         </div>
       </div>
     </div>
@@ -140,7 +140,7 @@
         <div id="spinner_target"></div>
       </div>
       <div class="modal-footer">
-        <button class="close" aria-label='Close' data-bs-dismiss="modal">×</button>
+        <button type="button" class="btn-close" aria-label='Close' data-bs-dismiss="modal"></button>
       </div>
     </div>
   </div>
@@ -155,7 +155,7 @@
 				<div class="spinner-target" id="delete-modal-spinner"></div>
 			</div>
 			<div class="modal-footer">
-				<button class="close" aria-label='Close' data-bs-dismiss="modal">×</button>
+				<button type="button" class="btn-close" aria-label='Close' data-bs-dismiss="modal"></button>
 			</div>
 		</div>
 	</div>
@@ -170,7 +170,7 @@
         <div class="spinner-target" id="generic-modal-spinner"></div>
       </div>
       <div class="modal-footer" id="generic-modal-footer">
-        <button class="close" aria-label='Close' data-bs-dismiss="modal">×</button>
+        <button type="button" class="btn-close" aria-label='Close' data-bs-dismiss="modal"></button>
       </div>
     </div>
   </div>
@@ -178,14 +178,14 @@
 <div id="generic-update-target"></div>
 <div id="scp-footer">
   <% if @selected_branding_group.present? && @selected_branding_group.footer_image.file %>
-    <%= image_tag @selected_branding_group.footer_image.url, class: 'pull-left' %>
+    <%= image_tag @selected_branding_group.footer_image.url, class: 'float-start' %>
   <% else %>
-    <%= link_to image_tag('broad-logo-white.png', alt:"Broad logo"), "https://www.broadinstitute.org", class: 'pull-left' %>
+    <%= link_to image_tag('broad-logo-white.png', alt:"Broad logo"), "https://www.broadinstitute.org", class: 'float-start' %>
   <% end %>
-    <div class="footer-text-block pull-left">
+    <div class="footer-text-block float-start">
       &copy; <%= Date.today.year %> The Broad Institute of MIT and Harvard
     </div>
-    <div class="footer-text-block pull-left left-border-0-5">
+    <div class="footer-text-block float-start left-border-0-5">
       <%= scp_link_to 'Privacy Policy', privacy_policy_path %>&nbsp;
       <%= scp_link_to 'Terms of Service', terms_of_service_path %>&nbsp;
       <%= scp_link_to 'Portal whitepaper', "https://www.biorxiv.org/content/10.1101/2023.07.13.548886v1",
@@ -196,7 +196,7 @@
         <%= link_to "<i class='fas fa-chevron-circle-left fa-fw'></i> Return to Single Cell Portal".html_safe, site_path %>
       <% end %>
     </div>
-    <div class="footer-social-media-icons-block pull-right">
+    <div class="footer-social-media-icons-block float-end">
       <%= link_to "<i class='fab fa-youtube'></i>".html_safe, "https://www.youtube.com/channel/UCp_UGD74MW8up1YkWZrWkKw", target: :_blank, 'data-analytics-name' => 'youtube-link',  'aria-label' => 'YouTube' %>
       <a class="bluesky-link" href="https://bsky.app/profile/singlecell.broadinstitute.org" target="_blank" data-analytics-name="bluesky-link" aria-label="Bluesky">
         <svg class="bluesky-logo" xmlns="http://www.w3.org/2000/svg" fill="none" width="35" height="35" viewBox="0 0 628 561">

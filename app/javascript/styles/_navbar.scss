@@ -113,16 +113,20 @@ $scp-navbar-gutter: 15px;
     }
   }
   @media (max-width: 767px) {
+    &.float-end { float: none !important; } // stack in the collapsed menu
+    // Bootstrap 5 only skips Popper inside its own .navbar-nav, so undo its inline positioning here
     .dropdown-menu.show {
-      position: static;
+      position: static !important;
+      transform: none !important;
+      inset: auto !important;
       float: none;
       width: auto;
       margin-top: 0;
       background-color: transparent;
       border: 0;
       box-shadow: none;
-      > li > a, .dropdown-header { padding: 5px 15px 5px 25px; }
-      > li > a { line-height: 20px; }
+      > li > .dropdown-item, .dropdown-header { padding: 5px 15px 5px 25px; }
+      > li > .dropdown-item { line-height: 20px; }
     }
   }
   @media (min-width: 768px) {
@@ -133,6 +137,4 @@ $scp-navbar-gutter: 15px;
       > a { padding-top: 15px; padding-bottom: 15px; }
     }
   }
-  // the Help / account menus draw their own caret (.caret); hide Bootstrap 5's
-  .dropdown-toggle::after { display: none; }
 }

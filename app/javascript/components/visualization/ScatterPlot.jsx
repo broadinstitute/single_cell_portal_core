@@ -601,8 +601,12 @@ function RawScatterPlot({
     descriptionStyle = { 'position': 'relative', 'top': '-10px' }
   }
 
+  // Plots sit in a flex row (.multiplot), so while loading this element would shrink to its (nearly empty) content
+  // and the absolutely-positioned spinner would land at its far left. Hold the expected plot width until rendered.
+  const loadingStyle = isLoading ? { minWidth: widthAndHeight.width } : undefined
+
   return (
-    <div className="plot">
+    <div className="plot" style={loadingStyle}>
       { ErrorComponent }
       <PlotTitle
         titleTexts={titleTexts}

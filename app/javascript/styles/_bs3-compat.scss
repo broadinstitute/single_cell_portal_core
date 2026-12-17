@@ -107,6 +107,7 @@ $_label-colors: (default: $secondary, primary: $primary, success: $success, info
   color: #fff;
   background-color: $secondary;
   border-radius: 10px;
+  vertical-align: middle;
 }
 
 // ---------- panels (-> cards) and wells ----------

@@ -12,6 +12,7 @@
   box-shadow: 0 2px 5px 0 rgba(0,0,0,0.26), 0 2px 10px 0 rgba(0,0,0,0.16);
   ul.dropdown-menu {
     background-color: #344563 !important;
+    transform: translate3d(0px, 50px, 0px) !important;
   }
 }
 
@@ -28,7 +29,11 @@
 }
 
 @media screen and (max-width: 768px) {
-  ul.scp-navbar-nav.pull-right {
+  .rectangle {
+    height: auto; // let the expanded mobile menu extend the navbar
+    min-height: 45px;
+  }
+  ul.scp-navbar-nav.float-end {
     margin-top: -7.5px;
     background-color: #344563 !important;
   }
