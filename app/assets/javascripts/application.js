@@ -229,9 +229,9 @@ function deletePromise(event, message) {
 // attach various handlers to bootstrap items and turn on functionality
 function enableDefaultActions() {
     // need to clear previous listener to prevent conflict
-    $('.panel-collapse').off('show.bs.collapse hide.bs.collapse');
+    $('.card > .collapse').off('show.bs.collapse hide.bs.collapse');
 
-    $('.panel-collapse').on('show.bs.collapse hide.bs.collapse', function () {
+    $('.card > .collapse').on('show.bs.collapse hide.bs.collapse', function () {
         toggleGlyph($(this).prev().find('span.toggle-glyph'));
     });
 

@@ -27,11 +27,11 @@
           </div>
           <div class="collections-actions">
             <% if branding_group.can_edit?(current_user) %>
-              <%= scp_link_to "<i class='fas fa-search'></i> Info".html_safe, branding_group_path(branding_group), class: "btn btn-xs btn-info #{branding_group.name_as_id}-show" %>
-              <%= scp_link_to "<i class='fas fa-edit'></i> Edit".html_safe, edit_branding_group_path(branding_group), class: "btn btn-xs btn-primary #{branding_group.name_as_id}-edit" %>
+              <%= scp_link_to "<i class='fas fa-search'></i> Info".html_safe, branding_group_path(branding_group), class: "btn btn-sm btn-info #{branding_group.name_as_id}-show" %>
+              <%= scp_link_to "<i class='fas fa-edit'></i> Edit".html_safe, edit_branding_group_path(branding_group), class: "btn btn-sm btn-primary #{branding_group.name_as_id}-edit" %>
               <% if branding_group.can_destroy?(current_user) %>
                 <%= scp_link_to "<i class='fas fa-trash'></i> Destroy".html_safe, branding_group_path(branding_group),
-                                method: :delete, class: "btn btn-xs btn-danger delete-btn #{branding_group.name_as_id}-delete",
+                                method: :delete, class: "btn btn-sm btn-danger delete-btn #{branding_group.name_as_id}-delete",
                                 data: { confirm: 'Are you sure you want to delete this collection?' }
                 %>
               <% end %>

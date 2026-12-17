@@ -11,50 +11,50 @@
     </div>
   <% end %>
 
-  <div class="form-group">
+  <div class="mb-3">
     <%= f.label :name %><br>
     <%= f.text_field :name, class: 'form-control', required: true%>
   </div>
-  <div class="form-group">
+  <div class="mb-3">
     <%= f.label :tag_line, 'Tag Line' %><br>
     <%= f.text_field :tag_line, class: 'form-control', required: true%>
   </div>
-  <div class="form-group form-check form-check-inline">
+  <div class="mb-3 form-check form-check-inline">
     <%= f.label :public, 'Publish collection <span class="fas fa-question-circle" data-bs-toggle="tooltip" data-bs-placement="top" title="Select to have your collection listed in the Collections Directory. Visibility of individual studies within the collection is still controlled by study permissions set by the study owner."></span>'.html_safe, class: "form-check-label" %> &nbsp;
     <%= f.check_box :public, class: "form-check-input" %>
   </div>
-  <div class="form-group">
+  <div class="mb-3">
     <%= f.label :user_ids, 'Curators' %><br />
-    <p class="help-block">Add/remove curator emails (you may not remove yourself).</p>
+    <p class="form-text">Add/remove curator emails (you may not remove yourself).</p>
     <%= f.hidden_field :user_ids %>
     <%= text_field_tag :curator_emails, @branding_group.curator_list.join(', '), class: 'form-control' %>
   </div>
-  <div class="form-group">
+  <div class="mb-3">
     <%= f.label :user_ids, 'Included studies' %><br />
-    <p class="help-block">
+    <p class="form-text">
       Add/remove study accessions to this collection.  Any studies that are not found or you do not have
       permission to view will be removed from the list.
     </p>
     <%= f.hidden_field :study_ids %>
     <%= text_field_tag :study_accessions, @branding_group.study_list.join(', '), class: 'form-control' %>
   </div>
-  <div class="form-group">
+  <div class="mb-3">
     <%= f.label :external_link_url, 'External Link URL <span class="fas fa-question-circle" data-bs-toggle="tooltip" data-bs-placement="top" title="This link will be available in the \"Help & Resources\" dropdown inside the collection, as well as in the Collections Directory."></span>'.html_safe %>
     <%= f.text_field :external_link_url, class: 'form-control' %>
   </div>
-  <div class="form-group">
+  <div class="mb-3">
     <%= f.label :external_link_description, 'External Link Description' %>
     <%= f.text_field :external_link_description, class: 'form-control' %>
   </div>
 
   <hr/>
-  <div class="form-group">
+  <div class="mb-3">
     <%= f.label :banner_image, 'Banner Image (suggested size: 1273x245)' %><br/>
     <%= f.file_field :banner_image, class: 'btn btn-default fileinput-button' %>
     <% if @branding_group.banner_image.present? %>
-      <p class="help-block">Current file: <%= link_to "<i class='fas fa-download'></i> #{@branding_group.banner_image_file_name} (#{ number_to_human_size @branding_group.banner_image_file_size})".html_safe,
+      <p class="form-text">Current file: <%= link_to "<i class='fas fa-download'></i> #{@branding_group.banner_image_file_name} (#{ number_to_human_size @branding_group.banner_image_file_size})".html_safe,
                                                       @branding_group.banner_image.url, download: @branding_group.banner_image_file_name,
-                                                      class: 'btn btn-xs btn-primary' %>
+                                                      class: 'btn btn-sm btn-primary' %>
         <label>
           Clear/Reset to default
           <input type="checkbox" name="branding_group[reset_banner_image]"/>
@@ -63,13 +63,13 @@
 
     <% end %>
   </div>
-  <div class="form-group">
+  <div class="mb-3">
     <%= f.label :splash_image, 'Splash Image (suggested size: 383x89)' %><br/>
     <%= f.file_field :splash_image, class: 'btn btn-default fileinput-button' %>
     <% if @branding_group.splash_image.present? %>
-      <p class="help-block">Current file: <%= link_to "<i class='fas fa-download'></i> #{@branding_group.splash_image_file_name} (#{ number_to_human_size @branding_group.splash_image_file_size})".html_safe,
+      <p class="form-text">Current file: <%= link_to "<i class='fas fa-download'></i> #{@branding_group.splash_image_file_name} (#{ number_to_human_size @branding_group.splash_image_file_size})".html_safe,
                                                       @branding_group.splash_image.url, download: @branding_group.splash_image_file_name,
-                                                      class: 'btn btn-xs btn-primary' %>
+                                                      class: 'btn btn-sm btn-primary' %>
         <label>
           Clear/Reset to default
           <input type="checkbox" name="branding_group[reset_splash_image]"/>
@@ -77,13 +77,13 @@
                                                       </p>
     <% end %>
   </div>
-  <div class="form-group">
+  <div class="mb-3">
     <%= f.label :footer_image, 'Footer Image (suggested size: 185x54)' %><br/>
     <%= f.file_field :footer_image, class: 'btn btn-default fileinput-button' %>
     <% if @branding_group.footer_image.present? %>
-      <p class="help-block">Current file: <%= link_to "<i class='fas fa-download'></i> #{@branding_group.footer_image_file_name} (#{ number_to_human_size @branding_group.footer_image_file_size})".html_safe,
+      <p class="form-text">Current file: <%= link_to "<i class='fas fa-download'></i> #{@branding_group.footer_image_file_name} (#{ number_to_human_size @branding_group.footer_image_file_size})".html_safe,
                                                       @branding_group.footer_image.url, download: @branding_group.footer_image_file_name,
-                                                      class: 'btn btn-xs btn-primary' %>
+                                                      class: 'btn btn-sm btn-primary' %>
         <label>
           &nbsp; Clear/Reset to default
           <input type="checkbox" name="branding_group[reset_footer_image]"/>
@@ -92,7 +92,7 @@
     <% end %>
   </div>
 
-  <div class="form-group">
+  <div class="mb-3">
     <div class="row">
       <div class="col-md-6">
         <%= f.label :background_color, 'Background Color' %><br>
@@ -105,14 +105,14 @@
     </div>
 
   </div>
-  <div class="form-group">
+  <div class="mb-3">
     <%= f.label :font_family, "Font Family #{link_to "<i class='fas fa-fw fa-eye'></i>".html_safe, 'https://www.cssfontstack.com',
                                                      title: 'View Options', data: {bs_toggle: 'tooltip'}, target: :_blank,
                                                      rel: 'noopener noreferrer'}".html_safe %><br>
     <%= f.select :font_family, grouped_options_for_select(web_safe_fonts, @branding_group.font_family), {}, class: 'form-control' %>
   </div>
 
-  <div class="form-group">
+  <div class="mb-3">
     <%= f.submit 'Update collection', class: 'btn btn-lg btn-success', id: 'save-branding-group' %>
   </div>
 <% end %>

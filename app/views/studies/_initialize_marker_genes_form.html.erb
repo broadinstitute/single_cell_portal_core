@@ -5,7 +5,7 @@
   <%= hidden_field_tag :selector, "#marker_genes_form_#{study_file._id}" %>
   <%= hidden_field_tag :partial, 'initialize_marker_genes_form' %>
   <%= hidden_field_tag :filename_to_upload, '', class: 'filename-to-upload' %>
-  <div class="form-group row">
+  <div class="mb-3 row">
 		<div class="col-sm-4">
 			<%= f.label :name %><br />
 			<%= f.text_field :name, class: 'form-control filename gene-list-name', placeholder: 'Enter name of marker list (for display purposes)', autocomplete: 'off' %>
@@ -15,7 +15,7 @@
 			<%= f.text_field :description, class: 'form-control' %>
 		</div>
 	</div>
-	<div class="form-group row">
+	<div class="mb-3 row">
 		<div class="col-sm-4">
 			<%= f.label :file_type %><br />
 			<%= f.text_field :file_type, readonly: true, class: 'form-control file-type' %>
@@ -33,21 +33,21 @@
 		<div class="col-sm-3">
 			<%= f.label :actions %>
 			<div class="row">
-				<div class="col-xs-6">
-					<%= f.submit 'Save', class: 'btn btn-block btn-success save-study-file', disabled: (study_file.upload_file_name.nil? || study_file.parse_status == 'parsing' ) %>
+				<div class="col-6">
+					<%= f.submit 'Save', class: 'btn w-100 btn-success save-study-file', disabled: (study_file.upload_file_name.nil? || study_file.parse_status == 'parsing' ) %>
 				</div>
-				<div class="col-xs-6">
+				<div class="col-6">
           <% if study_file.parsing? || study_file.upload_file_name.nil? %>
-            <%= link_to 'Delete', '#/', class: 'btn btn-block btn-danger disabled-delete', disabled: 'disabled', title: 'You must wait until the file has finished uploading & parsing before deleting', data: {bs_toggle: 'tooltip'} %>
+            <%= link_to 'Delete', '#/', class: 'btn w-100 btn-danger disabled-delete', disabled: 'disabled', title: 'You must wait until the file has finished uploading & parsing before deleting', data: {bs_toggle: 'tooltip'} %>
           <% else %>
-					  <%= link_to 'Delete', delete_study_file_study_path(@study._id, study_file._id, target: "#marker_genes_form_#{study_file._id}"), method: :delete, class: 'btn btn-block btn-danger delete-file', data: {remote: true} %>
+					  <%= link_to 'Delete', delete_study_file_study_path(@study._id, study_file._id, target: "#marker_genes_form_#{study_file._id}"), method: :delete, class: 'btn w-100 btn-danger delete-file', data: {remote: true} %>
 				  <% end %>
         </div>
 			</div>
 		</div>
 	</div>
-	<div class="form-group upload-progress">
-		<table class="table table-condensed">
+	<div class="mb-3 upload-progress">
+		<table class="table table-sm">
 			<tbody class="files"></tbody>
 		</table>
 	</div>

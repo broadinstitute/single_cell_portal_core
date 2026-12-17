@@ -24,7 +24,7 @@ export default function MiscellaneousFileForm({
     file, allFiles, updateFile, saveFile,
     allowedFileExts, deleteFile, validationMessages, bucketName, isInitiallyExpanded, isAnnDataExperience
   }}>
-    <div className="form-group">
+    <div className="mb-3">
       <label className="labeled-select">File type:
         <Select options={miscFileTypes.map(ft => ({ label: ft, value: ft }))}
           data-analytics-name="misc-file-type"

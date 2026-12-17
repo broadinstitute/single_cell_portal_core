@@ -3,7 +3,7 @@
 <%= nested_form_for(@instance,
                     url: feature_flag_option_path(class_name: params[:class_name], id: params[:id]),
                     class: 'form') do |f| %>
-  <div class="form-group row">
+  <div class="mb-3 row">
     <div class="col-md-12">
       <%= f.fields_for :feature_flag_options, FeatureFlaggable.build_feature_flag_options(@instance) do |ff_form| %>
         <%= render partial: 'feature_flag_options/feature_flag_option_fields', locals: { f: ff_form } %>

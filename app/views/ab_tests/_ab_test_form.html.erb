@@ -18,11 +18,11 @@
             </ul>
           </div>
         <% end %>
-        <div class="form-group row">
+        <div class="mb-3 row">
           <div class="col-md-3">
             <%= form.label :enabled %><br />
             <%= form.check_box :enabled, class: 'large-checkbox' %>
-            <p class="help-block">
+            <p class="form-text">
               Enabling this A/B test will automatically assign users to different groups when visting the portal.
             </p>
           </div>
@@ -38,7 +38,7 @@
                         class: 'btn btn-sm btn-default', id: 'add-ab-test-group' %>
           </div>
         </div>
-        <div class="form-group">
+        <div class="mb-3">
           <%= form.submit 'Save', class: 'btn btn-success', id: 'save-ab-test' %>
           <%= link_to "<i class='fas fa-trash'></i> Destroy".html_safe, destroy_feature_flag_ab_test_path,
                       class: 'btn btn-danger', method: :delete, data: { confirm: 'Destroy this A/B test?' } %>
@@ -60,12 +60,12 @@
       <% end %>
     </div>
     <div class="tab-pane top-pad" id="ab-test-groups">
-      <p class="help-block">
+      <p class="form-text">
         Configure your test group assignment to preview what each group will see.<br />
         <strong>Note: this will remove any overrides you have in place for your account for this feature flag.</strong>
       </p>
       <%= form_tag(add_to_ab_test_group_path(name: @feature_flag.name)) do %>
-        <div class="form-group row">
+        <div class="mb-3 row">
           <div class="col-md-3">
             <%= label_tag 'Group name' %>
             <%= select_tag :group_name,
@@ -75,7 +75,7 @@
                            class: 'form-control' %>
           </div>
         </div>
-        <div class="form-group row">
+        <div class="mb-3 row">
           <div class="col-md-3">
             <%= submit_tag 'Add to group', class: 'btn btn-sm btn-success' %>
           </div>

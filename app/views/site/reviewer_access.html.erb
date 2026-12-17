@@ -1,6 +1,6 @@
 <h1 class="text-center">Reviewer access</h1>
 <div class="row">
-  <div class="col-md-offset-2 col-md-8">
+  <div class="offset-md-2 col-md-8">
     <h3 class="text-center">Study: <%= @study.accession %></h3>
     <p class="lead">
       Use this page to access the above study as a reviewer.  With reviewer access, you may interact with all enabled study
@@ -16,17 +16,17 @@
 </div>
 
 <%= form_for(:reviewer_access, url: validate_reviewer_access_path(params[:access_code])) do |f| %>
-  <div class="form-group row">
-    <div class="col-md-offset-5 col-md-2">
+  <div class="mb-3 row">
+    <div class="offset-md-5 col-md-2">
       <div class="row">
-        <div class="col-xs-offset-3 col-xs-6 text-center">
+        <div class="offset-3 col-6 text-center">
           <%= f.label :pin, 'PIN' %><br />
           <%= f.password_field :pin, maxlength: ReviewerAccess::PIN_LENGTH, class: 'form-control text-center' %>
         </div>
       </div>
     </div>
   </div>
-  <div class="form-group row">
+  <div class="mb-3 row">
     <div class="col-md-12 text-center">
       <%= f.submit 'Submit', class: 'btn btn-success' %>
     </div>

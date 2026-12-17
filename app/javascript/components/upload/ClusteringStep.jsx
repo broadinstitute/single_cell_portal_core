@@ -84,7 +84,7 @@ function getDetailsContent(isAnnDataExperience, clusterFiles, addNewFile) {
               </div>
             </div>
             <div className="row">
-              <div className="col-md-9 col-lg-offset-2 col-md-offset-1">
+              <div className="col-md-9 offset-lg-2 offset-md-1">
                 <ul>
                   <li>3 columns</li>
                   <li>A header row containing the value <strong>“NAME”, “X”, “Y”,</strong>

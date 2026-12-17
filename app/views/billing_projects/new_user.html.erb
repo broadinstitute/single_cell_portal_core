@@ -1,10 +1,10 @@
 <h1>Add a user to '<%= params[:project_name] %>' Terra billing project</h1>
 <div class="bs-callout bs-callout-default">
   <h4>Instructions</h4>
-  <p class="help-block">Use the form below to add a user to this Terra billing project.  Note that by default, <strong><%= current_user.email %></strong> is set as
+  <p class="form-text">Use the form below to add a user to this Terra billing project.  Note that by default, <strong><%= current_user.email %></strong> is set as
     the project owner.  You will also see the 'SCP Service Account' listed as an owner as well.  <span class="text-danger">Please do not remove either user from your project as this will result in the portal being unable to manage any workspaces
     or files under this project.</span></p>
-  <p class="help-block">Normally, you should not need to add a user at the project level.  However, if you encounter a scenario where you need to grant project owner or member
+  <p class="form-text">Normally, you should not need to add a user at the project level.  However, if you encounter a scenario where you need to grant project owner or member
     roles to a user, you can do so here.  The roles are as follows:</p>
   <dl class="dl-horizontal">
     <dt>user</dt>
@@ -14,10 +14,10 @@
   </dl>
   <p class="text-primary"><i class="fas fa-fw fa-exclamation-triangle"></i> The user you are adding must already be a Terra user in order to add them to the project.</p>
 </div>
-<div class="well well-lg">
+<div class="bg-body-tertiary border rounded p-3 mb-3 bg-body-tertiary border rounded p-4 mb-3">
   <%= form_for(:billing_project_user, url: create_billing_project_user_path(project_name: params[:project_name]), html: {class: 'form'}) do |f| %>
     <%= hidden_field_tag :scpbr, params[:scpbr] %>
-    <div class="form-group row">
+    <div class="mb-3 row">
       <div class="col-md-6">
         <%= f.label :email %><br />
         <%= f.text_field :email, class: 'form-control', autocomplete: false %>

@@ -12,7 +12,7 @@
       <div class="row">
         <div class="col-md-12">
           <div class="table-responsive">
-            <div class="well">
+            <div class="bg-body-tertiary border rounded p-3 mb-3">
               <table class="table table-striped" id="config">
                 <thead>
                 <tr>
@@ -30,12 +30,12 @@
                     <td><%= config.display_value.html_safe %></td>
                     <td>
                       <% config.options.each do |name, val| %>
-                        <span class="label label-default"><%= name %>&nbsp;:&nbsp;<%= val %></span><br />
+                        <span class="badge text-bg-secondary"><%= name %>&nbsp;:&nbsp;<%= val %></span><br />
                       <% end %>
                     </td>
                     <td>
-                      <%= link_to "<span class='fas fa-edit'></span> Edit".html_safe, edit_admin_configuration_path(config), class: "btn btn-xs btn-primary #{config.url_safe_name}-edit" %>
-                      <%= link_to "<span class='fas fa-trash'></span> Delete".html_safe, config, method: :delete, class: "btn btn-xs btn-danger delete-btn #{config.url_safe_name}-delete" %>
+                      <%= link_to "<span class='fas fa-edit'></span> Edit".html_safe, edit_admin_configuration_path(config), class: "btn btn-sm btn-primary #{config.url_safe_name}-edit" %>
+                      <%= link_to "<span class='fas fa-trash'></span> Delete".html_safe, config, method: :delete, class: "btn btn-sm btn-danger delete-btn #{config.url_safe_name}-delete" %>
                     </td>
                   </tr>
                 <% end %>
@@ -45,8 +45,8 @@
             </div>
           </div>
           <h3>Other tasks</h3>
-          <div class="well well-lg">
-            <div class="form-group row">
+          <div class="bg-body-tertiary border rounded p-3 mb-3 bg-body-tertiary border rounded p-4 mb-3">
+            <div class="mb-3 row">
               <div class="col-md-4">
                 <%= select_tag :admin_action, options_for_select(@administrative_tasks), include_blank: 'Please select a task...', class: 'form-control' %>
                 <%= hidden_field_tag :action_method %>
@@ -59,7 +59,7 @@
               <div class="col-md-1">
                 <%= link_to 'Execute task', '#/', id: 'perform-admin-task', class: 'btn btn-default' %>
               </div>
-              <div class="col-md-7 text-right">
+              <div class="col-md-7 text-end">
                 <%= link_to 'Email all users', compose_users_email_path, id: 'email-all-users', class: 'btn btn-primary' %>
                 <%= link_to 'Email noncompliant studies', contact_noncompliant_study_owners_path, id: 'email-noncompliant-study-owners', class: 'btn btn-warning' %>
                 <%= link_to "<span class='fas fa-exclamation-circle'></span> MANAGE TERRA ACCESS".html_safe, '#', class: 'btn btn-danger panic', id: 'show-panic-modal' %>
@@ -84,27 +84,27 @@
               <div class="row">
                 <%= form_for(:firecloud_access, url: manage_firecloud_access_path, html: {class: 'form', id: 'firecloud-status-form'}) do |f| %>
                   <%= f.hidden_field :status, value: @current_firecloud_status %>
-                  <div class="form-group row">
-                    <div class="col-md-offset-2 col-md-4">
-                      <%= link_to "Disable All Access".html_safe, '#/', class: "btn btn-lg btn-block btn-danger #{@current_firecloud_status == 'off' ? 'disabled' : 'firecloud-status'}", id: 'disable-firecloud-access', data: {bs_dismiss: @current_firecloud_status == 'off' ? nil : 'modal', status: 'off'} %>
+                  <div class="mb-3 row">
+                    <div class="offset-md-2 col-md-4">
+                      <%= link_to "Disable All Access".html_safe, '#/', class: "btn btn-lg w-100 btn-danger #{@current_firecloud_status == 'off' ? 'disabled' : 'firecloud-status'}", id: 'disable-firecloud-access', data: {bs_dismiss: @current_firecloud_status == 'off' ? nil : 'modal', status: 'off'} %>
                     </div>
                     <div class="col-md-4">
-                      <%= link_to "Disable Local Access".html_safe, '#/', class: "btn btn-lg btn-block btn-danger #{@current_firecloud_status == 'off' ? 'disabled' : 'firecloud-status'}", id: 'disable-local-access', data: {bs_dismiss: @current_firecloud_status == 'off' ? nil : 'modal', status: 'local-off'} %>
+                      <%= link_to "Disable Local Access".html_safe, '#/', class: "btn btn-lg w-100 btn-danger #{@current_firecloud_status == 'off' ? 'disabled' : 'firecloud-status'}", id: 'disable-local-access', data: {bs_dismiss: @current_firecloud_status == 'off' ? nil : 'modal', status: 'local-off'} %>
                     </div>
                   </div>
-                  <div class="form-group row">
-                    <div class="col-md-offset-2 col-md-4">
-                      <%= link_to "Disable Compute Access".html_safe, '#/', class: "btn btn-lg btn-block btn-warning #{@current_firecloud_status == 'readonly' ? 'disabled' : 'firecloud-status'}", id: 'disable-compute-access', data: {bs_dismiss: @current_firecloud_status == 'readonly' ? nil : 'modal', status: 'readonly'} %>
+                  <div class="mb-3 row">
+                    <div class="offset-md-2 col-md-4">
+                      <%= link_to "Disable Compute Access".html_safe, '#/', class: "btn btn-lg w-100 btn-warning #{@current_firecloud_status == 'readonly' ? 'disabled' : 'firecloud-status'}", id: 'disable-compute-access', data: {bs_dismiss: @current_firecloud_status == 'readonly' ? nil : 'modal', status: 'readonly'} %>
                     </div>
                     <div class="col-md-4">
-                      <%= link_to "Enable all access".html_safe, '#/', class: "btn btn-lg btn-block btn-success #{@current_firecloud_status == 'on' ? 'disabled' : 'firecloud-status'}", id: 'enable-firecloud-access', data: {bs_dismiss: @current_firecloud_status == 'on' ? nil : 'modal', status: 'on'} %>
+                      <%= link_to "Enable all access".html_safe, '#/', class: "btn btn-lg w-100 btn-success #{@current_firecloud_status == 'on' ? 'disabled' : 'firecloud-status'}", id: 'enable-firecloud-access', data: {bs_dismiss: @current_firecloud_status == 'on' ? nil : 'modal', status: 'on'} %>
                     </div>
                   </div>
                 <% end %>
               </div>
             </div>
             <div class="modal-footer">
-              <button class="close" data-bs-dismiss="modal">×</button>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
           </div>
         </div>
@@ -120,7 +120,7 @@
               <div class="spinner-target" id="working-modal-spinner"></div>
             </div>
             <div class="modal-footer">
-              <button class="close" data-bs-dismiss="modal">×</button>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
           </div>
         </div>
@@ -198,9 +198,9 @@
     </div>
     <div class="tab-pane" id="users">
       <div class="table-responsive">
-        <div class="well">
-          <%= form_tag admin_find_user_path, class: 'form-inline' do %>
-            <div class="form-group pull-right navigation-form">
+        <div class="bg-body-tertiary border rounded p-3 mb-3">
+          <%= form_tag admin_find_user_path, class: 'd-flex flex-wrap align-items-center gap-2' do %>
+            <div class="mb-3 float-end navigation-form">
               <%= text_field_tag :user_email, nil,
                                  placeholder: 'Find user by email...', class: 'form-control'
               %>
@@ -220,12 +220,12 @@
                 <tr id="<%= user.email_as_id %>">
                   <td><%= user.email %></td>
                   <td id="<%= user.email_as_id %>-roles">
-                    <%= user.admin? ? "<span id='#{user.email_as_id}-admin' class='label label-primary'>admin</span>".html_safe : nil %>
-                    <%= user.reporter ? "<span id='#{user.email_as_id}-reporter' class='label label-success'>reporter</span>".html_safe : nil %>
+                    <%= user.admin? ? "<span id='#{user.email_as_id}-admin' class='badge text-bg-primary'>admin</span>".html_safe : nil %>
+                    <%= user.reporter ? "<span id='#{user.email_as_id}-reporter' class='badge text-bg-success'>reporter</span>".html_safe : nil %>
                   </td>
                   <td class="actions">
                     <%= link_to "<span class='fas fa-edit'></span> Edit User".html_safe, edit_user_path(user),
-                                class: "btn btn-xs btn-primary", id: "#{user.email_as_id}-edit" %>
+                                class: "btn btn-sm btn-primary", id: "#{user.email_as_id}-edit" %>
                     <%= link_to quota_exemption_button(user) %>
                   </td>
                 </tr>

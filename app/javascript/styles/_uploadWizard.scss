@@ -17,6 +17,11 @@
     display: flex;
     flex-wrap: nowrap; // Bootstrap 5 .row wraps by default
   }
+  // Wizard content (steps, experience chooser) is a flex child of the outer .row; without this it shrinks to its content width
+  // (selector mirrors the shim's `.row > :not(...)` reset so it wins on specificity)
+  > .row > :not([class*='col-']):not(.col) {
+    width: 100%;
+  }
 }
 
 .image-scroll-container {

@@ -2,7 +2,7 @@
 
 <h1>
   <%= @study.name %> <%= get_initialized_icon(@study.initialized) %> <%= @study.visibility %> <span class="badge" id="cell-count"><%= @study.cell_count %> cells</span> <span class="badge" id="gene-count"><%= @study.gene_count %> genes</span>
-  <%= link_to "Toggle all panels <i class='fas fa-toggle-on'></i>".html_safe, '#/', class: 'btn btn-default btn-sm pull-right', id: 'toggle-panels' %>
+  <%= link_to "Toggle all panels <i class='fas fa-toggle-on'></i>".html_safe, '#/', class: 'btn btn-default btn-sm float-end', id: 'toggle-panels' %>
 </h1>
 <p class="lead">Accession: <span id="study-accession"><%= @study.accession %></span></p>
 <p>
@@ -15,18 +15,18 @@
 
 <%= @study.description.html_safe %>
 
-<div class="panel panel-default top-pad" id="info-panel">
-  <div class="panel-heading">
-    <div class="panel-title">
+<div class="card top-pad mb-3" id="info-panel">
+  <div class="card-header">
+    <div class="mb-0">
       <h4><%= link_to "General Info & Defaults <span class='fas fa-chevron-down toggle-glyph'></span>".html_safe, '#info', 'data-bs-toggle' => 'collapse' %></h4>
     </div>
   </div>
-  <div class="panel-collapse collapse show" id="info">
-    <div class="panel-body">
+  <div class="collapse show" id="info">
+    <div class="card-body">
       <div class="row">
         <div class="col-md-12">
           <div class="table-responsive">
-            <table class="table table-condensed" id="info-table">
+            <table class="table table-sm" id="info-table">
               <thead>
               <tr>
                 <th>Type</th>
@@ -81,19 +81,19 @@
     </div>
   </div>
 </div>
-<div class="panel panel-info top-pad" id="stats-panel">
-  <div class="panel-heading">
-    <div class="panel-title">
+<div class="card border-info top-pad mb-3" id="stats-panel">
+  <div class="card-header bg-info-subtle">
+    <div class="mb-0">
       <h4><%= link_to "Statistics <span class='fas fa-chevron-down toggle-glyph'></span>".html_safe, '#stats', 'data-bs-toggle' => 'collapse' %></h4>
     </div>
   </div>
-  <div class="panel-collapse collapse show" id="stats">
-    <div class="panel-body">
+  <div class="collapse show" id="stats">
+    <div class="card-body">
       <div class="row">
         <div class="col-md-6">
           <h4>Clusters <span class="badge" id="cluster-count"><%= @study.cluster_groups.count %></span></h4>
           <div class="table-responsive">
-            <table class="table table-condensed" id="clusters">
+            <table class="table table-sm" id="clusters">
               <thead>
                 <tr>
                   <th>Name</th>
@@ -118,7 +118,7 @@
         <div class="col-md-6">
           <h4>Gene lists <span class="badge" id="precomputed-count"><%= @study.precomputed_scores.count %></span></h4>
           <div class="table-responsive">
-            <table class="table table-condensed" id="precomputed">
+            <table class="table table-sm" id="precomputed">
               <thead>
               <tr>
                 <th>Name</th>
@@ -142,15 +142,15 @@
     </div>
   </div>
 </div>
-<div class="panel panel-info" id="metadata-annotations-panel">
-  <div class="panel-heading">
-    <div class="panel-title">
+<div class="card border-info mb-3" id="metadata-annotations-panel">
+  <div class="card-header bg-info-subtle">
+    <div class="mb-0">
       <h4><%= link_to "Cell Metadata <span class='badge' id='metadata-count'>#{@study.cell_metadata.count}</span> & Cluster Annotations <span class='badge' id='cluster-annotation-count'>#{@study.cluster_annotation_count}</span> <span class='fas fa-chevron-down toggle-glyph'></span>".html_safe, '#metadata-annotations', 'data-bs-toggle' => 'collapse' %></h4>
     </div>
   </div>
 
-  <div class="panel-collapse collapse show" id="metadata-annotations">
-    <div class="panel-body table-responsive">
+  <div class="collapse show" id="metadata-annotations">
+    <div class="card-body table-responsive">
       <table class="table table-striped">
         <thead>
         <tr>
@@ -197,15 +197,15 @@
   </div>
 </div>
 
-<div class="panel panel-primary" id="study-files-panel">
-  <div class="panel-heading">
-    <div class="panel-title">
+<div class="card border-primary mb-3" id="study-files-panel">
+  <div class="card-header">
+    <div class="mb-0">
       <h4><%= link_to "Study Files <span class='badge' id='study-file-count'>#{@study.study_files.non_primary_data.size}</span> <span class='fas fa-chevron-down toggle-glyph'></span>".html_safe, '#study-files', 'data-bs-toggle' => 'collapse', class: 'white' %></h4>
     </div>
   </div>
 
-  <div class="panel-collapse collapse show" id="study-files">
-    <div class="panel-body table-responsive">
+  <div class="collapse show" id="study-files">
+    <div class="card-body table-responsive">
       <table class="table table-striped">
         <thead>
           <tr>
@@ -238,15 +238,15 @@
   </div>
 </div>
 
-<div class="panel panel-warning" id="fastq-files-panel">
-  <div class="panel-heading">
-    <div class="panel-title">
+<div class="card border-warning mb-3" id="fastq-files-panel">
+  <div class="card-header bg-warning-subtle">
+    <div class="mb-0">
       <h4><%= link_to "Sequence Data <span class='badge' id='primary-data-count'>#{@study.primary_data_file_count}</span> <span class='fas fa-chevron-down toggle-glyph'></span>".html_safe, '#fastq-files', 'data-bs-toggle' => 'collapse' %></h4>
     </div>
   </div>
 
-  <div class="panel-collapse collapse show" id="fastq-files">
-    <div class="panel-body table-responsive">
+  <div class="collapse show" id="fastq-files">
+    <div class="card-body table-responsive">
       <table class="table table-striped tabled-condensed" id="fastq-table">
         <thead>
         <tr>
@@ -297,15 +297,15 @@
   </div>
 </div>
 
-<div class="panel panel-warning" id="other-files-panel">
-  <div class="panel-heading">
-    <div class="panel-title">
+<div class="card border-warning mb-3" id="other-files-panel">
+  <div class="card-header bg-warning-subtle">
+    <div class="mb-0">
       <h4><%= link_to "Other Data <span class='badge' id='other-data-count'>#{@study.misc_directory_file_count}</span> <span class='fas fa-chevron-down toggle-glyph'></span>".html_safe, '#other-files', 'data-bs-toggle' => 'collapse' %></h4>
     </div>
   </div>
 
-  <div class="panel-collapse collapse show" id="other-files">
-    <div class="panel-body table-responsive">
+  <div class="collapse show" id="other-files">
+    <div class="card-body table-responsive">
       <table class="table table-striped tabled-condensed" id="other-data-table">
         <thead>
         <tr>
@@ -333,15 +333,15 @@
   </div>
 </div>
 
-<div class="panel panel-success" id="study-shares-panel">
-  <div class="panel-heading">
-    <div class="panel-title">
+<div class="card border-success mb-3" id="study-shares-panel">
+  <div class="card-header bg-success-subtle">
+    <div class="mb-0">
       <h4><%= link_to "Sharing <span class='badge' id='share-count'>#{@study.study_shares.visible.size}</span> <span class='fas fa-chevron-down toggle-glyph'></span>".html_safe, '#study-shares', class: 'text-success', 'data-bs-toggle' => 'collapse' %></h4>
     </div>
   </div>
 
-  <div class="panel-collapse collapse show" id="study-shares">
-    <div class="panel-body table-responsive">
+  <div class="collapse show" id="study-shares">
+    <div class="card-body table-responsive">
       <table class="table table-striped">
         <thead>
         <tr>
@@ -358,7 +358,7 @@
             <td class="share-email"><%= study_share.email %></td>
             <td class="share-permission">
               <%= study_share.permission %><br />
-              <span class="help-block share-description"><%= StudyShare::PERMISSION_DESCRIPTION_MAP[study_share.permission] %></span>
+              <span class="form-text share-description"><%= StudyShare::PERMISSION_DESCRIPTION_MAP[study_share.permission] %></span>
             </td>
             <td><%= study_share.updated_at.to_fs(:long) %></td>
           </tr>
@@ -369,15 +369,15 @@
     </div>
   </div>
 </div>
-<div class="panel panel-success" id="external-resources-panel">
-  <div class="panel-heading">
-    <div class="panel-title">
+<div class="card border-success mb-3" id="external-resources-panel">
+  <div class="card-header bg-success-subtle">
+    <div class="mb-0">
       <h4><%= link_to "External Resources <span class='badge' id='resources-count'>#{@study.external_resources.size}</span> <span class='fas fa-chevron-down toggle-glyph'></span>".html_safe, '#external-resources', class: 'text-success', 'data-bs-toggle' => 'collapse' %></h4>
     </div>
   </div>
 
-  <div class="panel-collapse collapse show" id="external-resources">
-    <div class="panel-body table-responsive">
+  <div class="collapse show" id="external-resources">
+    <div class="card-body table-responsive">
       <table class="table table-striped">
         <thead>
         <tr>

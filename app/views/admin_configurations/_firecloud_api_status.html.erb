@@ -1,26 +1,26 @@
 <div class="row">
-  <div class="col-xs-12">
+  <div class="col-12">
     <div class="table-responsive">
-      <table class="table table-condensed table-hover">
+      <table class="table table-sm table-hover">
         <thead>
           <tr>
-            <th class="text-right" width="50%">Service</th>
+            <th class="text-end" width="50%">Service</th>
             <th width="50%">Status</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td class="text-right">API</td>
-            <td><%= @status['ok'] == true ? "<span class='label label-success'>OK</span>".html_safe : "<span class='label label-danger'>ERROR</span>".html_safe %></td>
+            <td class="text-end">API</td>
+            <td><%= @status['ok'] == true ? "<span class='badge text-bg-success'>OK</span>".html_safe : "<span class='badge text-bg-danger'>ERROR</span>".html_safe %></td>
           </tr>
           <% @status['systems'].each do |system, status| %>
             <% system_ok = status['ok'] == true %>
             <tr>
-              <td class="text-right"><%= system %></td>
+              <td class="text-end"><%= system %></td>
               <% if system_ok %>
-                <td><span class="label label-success">OK</span></td>
+                <td><span class="badge text-bg-success">OK</span></td>
               <% else %>
-                <td><span class="label label-danger"><%= status['messages'].join(', ') %></span></td>
+                <td><span class="badge text-bg-danger"><%= status['messages'].join(', ') %></span></td>
               <% end %>
             </tr>
           <% end %>

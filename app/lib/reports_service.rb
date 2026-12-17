@@ -30,7 +30,7 @@ class ReportsService
         values = data_hash[column]
         if view_context
           # format as labels for easier viewing
-          data[index][column] = values.map { |v| "<span class='label label-default'>#{v}</span>" }.join(' ')
+          data[index][column] = values.map { |v| "<span class='badge text-bg-secondary'>#{v}</span>" }.join(' ')
         else
           data[index][column] = values.join(', ')
         end

@@ -53,7 +53,7 @@ export default function SequenceFileForm({
         className="form-terra"
         onSubmit={e => e.preventDefault()}
         acceptCharset="UTF-8">
-        <div className="form-group">
+        <div className="mb-3">
           <label>Primary human data?</label><br/>
           <label className="sublabel">
             <input type="radio"
@@ -83,7 +83,7 @@ export default function SequenceFileForm({
                 bucketName={bucketName}/>
             </div>
           </div>
-          <div className="form-group">
+          <div className="mb-3">
             <label className="labeled-select">File type
               <Select options={sequenceFileTypes.map(ft => ({ label: ft, value: ft }))}
                 data-analytics-name="sequence-file-type"
@@ -104,7 +104,7 @@ export default function SequenceFileForm({
           </div>
         }
 
-        <div className="form-group">
+        <div className="mb-3">
           <label className="labeled-select">Species *
             <Select options={speciesOptions}
               data-analytics-name="sequence-species-select"
@@ -115,7 +115,7 @@ export default function SequenceFileForm({
           </label>
         </div>
         { ['BAM', 'BED'].includes(file.file_type) &&
-          <div className="form-group">
+          <div className="mb-3">
             <label className="labeled-select">Genome Assembly *
               <Select options={assemblyOptions}
                 data-analytics-name="sequence-assembly-select"

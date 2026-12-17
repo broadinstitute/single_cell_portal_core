@@ -32,7 +32,7 @@ export default function GeneListFileForm({
     <TextFormField label="Name" fieldName="name" file={file} updateFile={updateFile}/>
     <TextFormField label="Description (shown above heatmap)" fieldName="description" file={file} updateFile={updateFile}/>
     <TextFormField label="Computed value name (legend label)" fieldName="heatmap_file_info.legend_label" file={file} updateFile={updateFile}/>
-    <div className="form-group">
+    <div className="mb-3">
       <label>Color scale</label><br/>
       <label className="sublabel">
         <input type="radio"

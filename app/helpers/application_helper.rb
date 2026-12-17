@@ -234,7 +234,7 @@ module ApplicationHelper
   def submission_status_label(status)
     case status
       when 'Queued'
-        label_class = 'default'
+        label_class = 'secondary'
       when 'Submitted'
         label_class = 'info'
       when 'Running'
@@ -246,9 +246,9 @@ module ApplicationHelper
       when 'Aborted'
         label_class = 'danger'
       else
-        label_class = 'default'
+        label_class = 'secondary'
     end
-    "<span class='label label-#{label_class}'>#{status}</span>".html_safe
+    "<span class='badge text-bg-#{label_class}'>#{status}</span>".html_safe
   end
 
   # get a label for a workflow status code
@@ -267,9 +267,9 @@ module ApplicationHelper
         when 'Failed'
           label_class = 'danger'
         else
-          label_class = 'default'
+          label_class = 'secondary'
       end
-      labels << "<span class='label label-#{label_class}'>#{status}</span>"
+      labels << "<span class='badge text-bg-#{label_class}'>#{status}</span>"
     end
     labels.join("<br />").html_safe
   end

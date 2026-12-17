@@ -26,7 +26,7 @@ export function TextFormField({ label, fieldName, file, updateFile, placeholderT
     // handle a nested property like 'heatmap_file_info.custom_scaling'
     value = file[objName][nestedPropName] ?? ''
   }
-  return <div className="form-group">
+  return <div className="mb-3">
     <label htmlFor={fieldId}>{label}</label><br/>
     <input className="form-control"
       type="text"

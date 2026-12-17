@@ -981,7 +981,7 @@ class Study
 
   # label for study visibility
   def visibility
-    self.public? ? "<span class='sc-badge bg-success text-success'>Public</span>".html_safe : "<span class='sc-badge bg-danger text-danger'>Private</span>".html_safe
+    self.public? ? "<span class='sc-badge bg-success-subtle text-success-emphasis'>Public</span>".html_safe : "<span class='sc-badge bg-danger-subtle text-danger-emphasis'>Private</span>".html_safe
   end
 
   # helper method to return key-value pairs of sharing permissions local to portal (not what is persisted in FireCloud)

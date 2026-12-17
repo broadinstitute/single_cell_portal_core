@@ -1,7 +1,7 @@
 <h1>Workspaces in <%= params[:project_name] %></h1>
 
 <div class="table-responsive">
-  <div class="well well-lg">
+  <div class="bg-body-tertiary border rounded p-3 mb-3 bg-body-tertiary border rounded p-4 mb-3">
     <table class="table table-striped" id="workspaces">
       <thead>
       <tr>
@@ -41,13 +41,13 @@
             <td class="actions">
               <%= scp_link_to "<i class='fas fa-fw fa-edit'></i> Computes".html_safe,
                               edit_workspace_computes_path(params[:project_name], workspace['workspace']['name']),
-                              class: 'btn btn-xs btn-primary edit-computes' %>
+                              class: 'btn btn-sm btn-primary edit-computes' %>
               <%= link_to "<i class='fas fa-fw fa-search'></i> Workspace".html_safe,
                           "https://app.terra.bio/#workspaces/#{params[:project_name]}/#{workspace['workspace']['name']}",
-                          class: 'btn btn-xs btn-info view-workspace', target: :_blank, rel: 'noopener noreferrer' %>
+                          class: 'btn btn-sm btn-info view-workspace', target: :_blank, rel: 'noopener noreferrer' %>
               <%= link_to "<i class='fas fa-fw fa-archive'></i> Bucket".html_safe,
                           "https://console.cloud.google.com/storage/browser/#{workspace['workspace']['bucketName']}",
-                          class: 'btn btn-xs btn-warning view-bucket', target: :_blank, rel: 'noopener noreferrer' %>
+                          class: 'btn btn-sm btn-warning view-bucket', target: :_blank, rel: 'noopener noreferrer' %>
             </td>
           </tr>
         <% end %>

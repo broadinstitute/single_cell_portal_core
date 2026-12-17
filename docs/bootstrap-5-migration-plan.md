@@ -148,3 +148,16 @@ Bootstrap 5's Tab JS toggles `.active` on the **anchor only**, never on the pare
 it toggled both was wrong: server-rendered `li.active` stayed stale and the headers never changed. Tab markup now puts `active` on the anchor only
 (`li.nav-item > a[role=tab].active`); CSS targets `a.active` (or `li:has(> a.active)` for the settings sidebar). React-driven tabs (`PlotTabs`,
 upload wizard) still set `li.active` themselves. Also: `#settings-tab-root` is now a flex container because Bootstrap 3's floated columns are gone.
+
+## PR 4 notes (study settings, upload wizard, admin and other forms)
+
+- Mechanical class-token conversion over non-sync views, upload wizard JSX and Ruby helpers that emit markup:
+  `form-group`→`mb-3`, `btn-xs`→`btn-sm`, `btn-block`→`w-100`, `help-block`→`form-text`, `table-condensed`→`table-sm`,
+  `sr-only`→`visually-hidden`, `pull-*`→`float-*`, `text-left/right`→`text-start/end`, `col-xs-*`→`col-*`,
+  `label label-X`→`badge text-bg-X` (default→secondary), `well*`→utility classes, `img-responsive`→`img-fluid`.
+- `.hidden` is intentionally not converted (JS toggles it; shim keeps it until PR 6).
+- Panels (`studies/show`, `preset_searches/_form`) became cards; `.panel-collapse` JS handlers now target `.card > .collapse`.
+- Modal `.close` buttons became `.btn-close`; `form-inline` became `d-flex flex-wrap align-items-center gap-2`.
+- Contextual `bg-X`/`text-X` pairs need `bg-X-subtle text-X-emphasis` (e.g. Public/Private pill in `Study#visibility`).
+- Gotcha: `.col-*` must be a direct child of `.row`. A wrapper div between them (profile form) collapses the columns under flex.
+- Not touched: sync pages (to be retired), `.well-red`, search/home panels (PR 5).

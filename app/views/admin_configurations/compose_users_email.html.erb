@@ -7,7 +7,7 @@
 </div>
 <%= form_for(:email, url: deliver_users_email_path, html: {class: 'form', id: 'new_users_email', data: {remote: true}}) do |f| %>
   <%= f.hidden_field :preview, value: 0 %>
-  <div class="form-group row">
+  <div class="mb-3 row">
     <div class="col-md-8">
       <%= f.label :subject %><br />
       <%= f.text_field :subject, class: 'form-control' %>
@@ -17,12 +17,12 @@
       <%= f.text_field :from, value: SingleCellMailer.default_params[:from], class: 'form-control' %>
     </div>
   </div>
-  <div class="form-group row">
+  <div class="mb-3 row">
     <div class="col-md-12">
       <%= f.text_area :contents %>
     </div>
   </div>
-  <div class="form-group row">
+  <div class="mb-3 row">
     <div class="col-md-12">
       <%= link_to "<i class='fas fa-fw fa-envelope'></i> Deliver email".html_safe, '#/', class: 'btn btn-lg btn-success', id: 'deliver-users-email' %>
       <%= link_to "<i class='fas fa-fw fa-eye'></i> Preview email".html_safe, '#/', class: 'btn btn-lg btn-primary', id: 'deliver-preview-email', data: {bs_toggle: 'tooltip'}, title: "Send a preview of this email to #{current_user.email}" %>

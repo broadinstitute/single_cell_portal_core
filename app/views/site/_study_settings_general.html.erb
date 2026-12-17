@@ -1,14 +1,14 @@
 <h3>General settings</h3>
-<p class="help-block">
+<p class="form-text">
   Edit general study properties, such as public visibility and data release dates.
 </p>
-<div class="form-group row">
+<div class="mb-3 row">
   <div class="col-md-12">
     <%= f.label :name %><br/>
     <%= f.text_field :name, class: 'form-control', autocomplete: 'off' %>
   </div>
 </div>
-<div class="form-group row">
+<div class="mb-3 row">
   <div class="col-md-4">
     <%= f.label :embargo, 'Data release date' %>&nbsp;
     <span class='fas fa-question-circle' data-bs-toggle='tooltip' data-bs-placement='right'

@@ -1,5 +1,5 @@
 <%= form_for(:study_default_options, url: update_default_options_study_path, html: {class: 'form', id: 'default-study-options-form', data: {remote: true}}) do |f| %>
-  <div class="well well-sm">
+  <div class="bg-body-tertiary border rounded p-3 mb-3 bg-body-tertiary border rounded p-2 mb-3">
     <% if @study.errors.any? %>
       <div class="bs-callout bs-callout-danger">
         <h4><%= pluralize(@study.errors.count, "error") %> prohibited this study from being saved:</h4>
@@ -12,8 +12,8 @@
     <% end %>
     <h4>Study Default View Options</h4>
     <% if @study.can_visualize_clusters? && @study.default_cluster.present? %>
-      <p class="help-block">Use this form to choose what the default expression axis label, cluster, annotation, color profile, and cluster point display properties are when someone views your study.</p>
-      <div class="form-group row">
+      <p class="form-text">Use this form to choose what the default expression axis label, cluster, annotation, color profile, and cluster point display properties are when someone views your study.</p>
+      <div class="mb-3 row">
         <div class="col-sm-4">
           <%= f.label :cluster, 'Default Cluster' %><br />
           <%= f.select :cluster, options_for_select(@study.cluster_groups.map(&:name), @default_cluster.name), {}, class: 'form-control' %>
@@ -27,7 +27,7 @@
           <%= f.select :color_profile, options_for_select(SiteController::COLORSCALE_THEMES, @study.default_color_profile), {include_blank: 'N/A'} , class: 'form-control' %>
         </div>
       </div>
-      <div class="form-group row">
+      <div class="mb-3 row">
         <div class="col-sm-4">
           <%= f.label :cluster_point_size, "Size of Cluster Points (in px) <i class='fas fa-fw fa-question-circle' data-bs-toggle='tooltip' title='Global value for the size of all cluster points, in pixels.'></i>".html_safe %><br />
           <%= f.number_field :cluster_point_size, value: @study.default_cluster_point_size, class: 'form-control' %>
@@ -41,7 +41,7 @@
           <%= f.number_field :cluster_point_alpha, value: @study.default_cluster_point_alpha, in: 0.0..1.0, step: 0.05, class: 'form-control' %>
         </div>
       </div>
-      <div class="form-group row">
+      <div class="mb-3 row">
         <% if @study.standard_cluster_groups.any? %>
           <div class="col-sm-4">
             <%= f.label :cluster_order, "Drag to specify order of clustering menu" %>
@@ -67,7 +67,7 @@
           <% end %>
         </div>
       </div>
-      <div class="form-group row">
+      <div class="mb-3 row">
         <div class="col-sm-4">
           <%= f.label :expression_sort, 'Expression ordering' %>&nbsp
           <span class="fas fa-question-circle" data-bs-toggle="popover" data-bs-placement="right" data-bs-html="true"
@@ -108,7 +108,7 @@
       </script>
     <% end %>
     <% if @study.has_gene_lists? %>
-      <div class="form-group row">
+      <div class="mb-3 row">
         <div class="col-sm-12">
           <%= f.label :precomputed_heatmap_label, 'Precomputed heatmap menu label' %>&nbsp;<span class="fas fa-question-circle" data-bs-toggle="tooltip" data-bs-placement="right" title='This is displayed above the list of uploaded precomputed heatmaps.'></span> <br />
           <%= f.text_field :precomputed_heatmap_label, value: @study.default_options[:precomputed_heatmap_label], placeholder: 'Precomputed heatmaps', class: 'form-control' %>
@@ -116,7 +116,7 @@
       </div>
     <% end %>
     <% if @study.has_gene_lists? || @study.can_visualize_clusters? && @study.default_cluster.present? %>
-      <div class="form-group row">
+      <div class="mb-3 row">
         <div class="col-sm-12 text-center">
           <%= f.submit 'Update defaults', class: 'btn btn-success' %>
         </div>

@@ -1,4 +1,4 @@
-<div class="well well-lg">
+<div class="bg-body-tertiary border rounded p-3 mb-3 bg-body-tertiary border rounded p-4 mb-3">
   <%= nested_form_for(@admin_configuration, html: {multipart: true}) do |f| %>
     <% if @admin_configuration.errors.any? %>
       <div class="bs-callout bs-callout-danger">
@@ -12,7 +12,7 @@
       </div>
     <% end %>
 
-    <div class="form-group row">
+    <div class="mb-3 row">
       <div class="col-sm-3">
         <%= f.label :config_type, 'Configuration Type' %><br>
         <%= f.select :config_type, options_for_select(AdminConfiguration::CONFIG_TYPES, f.object.config_type), {}, {class: 'form-control', disabled: !@admin_configuration.new_record?} %>
@@ -33,19 +33,19 @@
         <%= f.select :multiplier, options_for_select(AdminConfiguration::NUMERIC_VALS, f.object.multiplier), {include_blank: 'None/As Typed'}, class: 'form-control'%>
       </div>
     </div>
-    <div class="form-group row">
+    <div class="mb-3 row">
       <div class="col-sm-12">
         <%= f.label :options, 'Additional Options (key/value pairs, names must be unique)' %>
         <%= f.fields_for :configuration_options %>
       </div>
     </div>
-    <div class="form-group row">
+    <div class="mb-3 row">
       <div class="col-sm-12">
         <%= f.link_to_add "<span class='fas fa-plus'></span> Add options".html_safe, :configuration_options, class: 'btn btn-sm btn-primary',
                           id: 'add-configuration-option' %>
       </div>
     </div>
-    <div class="form-group row">
+    <div class="mb-3 row">
       <div class="col-sm-12">
         <%= f.submit 'Save configuration', class: 'btn btn-success', id: 'save-configuration' %>
       </div>

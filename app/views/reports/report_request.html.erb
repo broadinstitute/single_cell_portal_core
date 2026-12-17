@@ -1,16 +1,16 @@
 <h1>Send a request for a new plot</h1>
 <%= form_for(:report_request, url: submit_report_request_path, html: {class: 'form', id: 'report-request-form'}) do |f| %>
-  <div class="form-group">
+  <div class="mb-3">
     <%= f.hidden_field :requester, value: current_user.email %>
     <%= f.label :subject %><br />
     <%= f.text_field :subject, value: 'Request for a new report plot', class: 'form-control' %>
   </div>
-  <div class="form-group">
+  <div class="mb-3">
     <%= f.text_area :message %>
   </div>
-  <div class="form-group">
+  <div class="mb-3">
     <%= f.submit 'Send request', class: 'btn btn-lg btn-success', id: 'send-report-request' %>
-    <%= link_to 'Cancel', reports_path, class: 'btn btn-lg btn-warning pull-right' %>
+    <%= link_to 'Cancel', reports_path, class: 'btn btn-lg btn-warning float-end' %>
   </div>
 <% end %>
 

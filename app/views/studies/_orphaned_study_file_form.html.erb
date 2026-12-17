@@ -13,7 +13,7 @@
   <% study_file.options.each do |key, value| %>
     <%= hidden_field_tag "study_file_options_#{key}", value, name: "study_file[options][#{key}]" %>
   <% end %>
-  <div class="form-group row">
+  <div class="mb-3 row">
     <div class="col-sm-3">
       <% if study_file.file_type == 'Cluster' || study_file.file_type == 'Gene List' %>
         <%= f.label :upload_file_name, 'File Name' %><br />
@@ -41,7 +41,7 @@
       <%= render partial: 'expression_file_fields', locals: {study_file: study_file, f: f.dup} %>
     <% end %>
   </div>
-  <div class="form-group row">
+  <div class="mb-3 row">
     <div class="col-sm-4">
       <%= f.label :file_type %><br />
       <%= f.text_field :file_type, class: 'form-control file-type', readonly: true %>
@@ -58,11 +58,11 @@
     <div class="col-sm-2">
       <%= f.label :actions %>
       <div class="row">
-        <div class="col-xs-6">
-          <%= f.submit 'Sync', class: 'btn btn-block btn-success save-study-file', id: "sync-study-file-#{study_file.id}" %>
+        <div class="col-6">
+          <%= f.submit 'Sync', class: 'btn w-100 btn-success save-study-file', id: "sync-study-file-#{study_file.id}" %>
         </div>
-        <div class="col-xs-6">
-          <%= link_to "Delete", unsync_study_file_study_path(@study._id, study_file._id), method: :delete, title: "This will delete all database records associated with #{study_file.name} but leave the remote file in the workspace.", class: 'btn btn-block btn-danger delete-file-sync delete-study-file', data: {remote: true, bs_toggle: 'tooltip'} %>
+        <div class="col-6">
+          <%= link_to "Delete", unsync_study_file_study_path(@study._id, study_file._id), method: :delete, title: "This will delete all database records associated with #{study_file.name} but leave the remote file in the workspace.", class: 'btn w-100 btn-danger delete-file-sync delete-study-file', data: {remote: true, bs_toggle: 'tooltip'} %>
         </div>
       </div>
     </div>

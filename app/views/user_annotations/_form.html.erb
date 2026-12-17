@@ -10,7 +10,7 @@
 			</ul>
 		</div>
 	<% end %>
-  <div class="form-group row">
+  <div class="mb-3 row">
     <div class="col-sm-3">
       <%= f.label 'Name:' %>
       <%= f.text_field :name, class: 'form-control need-text', autocomplete: 'off' %>
@@ -31,7 +31,7 @@
   </div>
   <% @user_annotation.values.each_with_index do |value, i| %>
     <div class="well well-sm <%= "#{value == 'Undefined'? 'well-red' : ''}"%>">
-      <div class="form-group row">
+      <div class="mb-3 row">
         <div class="col-sm-6">
           <%= f.label 'Label Name: ' %>
           <input value="<%= value %>" class="form-control need-text label-name <%= value == 'Undefined' ? '' : 'defined'%>" <%= value == 'Undefined' ? 'disabled=\"disabled\"' : 'enabled'%> type="text" name="user_annotation[values][]" id="user-annotation_values">
@@ -47,12 +47,12 @@
     </div>
 
   <% end %>
-  <div class="form-group">
+  <div class="mb-3">
     <h3>Sharing</h3>
     <%= f.fields_for :user_annotation_shares %>
     <%= f.link_to_add "<span class='fas fa-plus'></span> Share study".html_safe, :user_annotation_shares, class: 'btn btn-primary', id: 'add-user-annotation-share' %>
   </div>
-  <div class="form-group">
+  <div class="mb-3">
     <%= f.button 'Submit', {class: 'btn btn-lg btn-success', id: 'submit-button', type: 'button'} %>
     <script type="text/javascript" nonce="<%= content_security_policy_script_nonce %>">
       var form_id = '#edit_user_annotation_' + "<%= raw @user_annotation.id.to_s %>";

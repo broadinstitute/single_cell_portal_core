@@ -13,7 +13,7 @@
       </ul>
     </div>
   <% end %>
-  <div class="form-group row">
+  <div class="mb-3 row">
     <div class="col-sm-4">
       <%= f.label :name, 'Folder/Location' %><br />
       <%= f.text_field :name, class: 'form-control', readonly: true, autocomplete: 'off' %>
@@ -23,7 +23,7 @@
       <%= f.text_field :description, class: 'form-control' %>
     </div>
   </div>
-  <div class="form-group row">
+  <div class="mb-3 row">
     <div class="col-sm-2">
       <%= f.label :file_type, 'File Type' %><br/>
       <%= f.text_field :file_type, class: 'form-control', readonly: true %>
@@ -45,11 +45,11 @@
     <div class="col-sm-4">
       <%= f.label :actions %>
       <div class="row">
-        <div class="col-xs-6">
-          <%= f.submit 'Sync', class: 'btn btn-block btn-success save-directory-listing' %>
+        <div class="col-6">
+          <%= f.submit 'Sync', class: 'btn w-100 btn-success save-directory-listing' %>
         </div>
-        <div class="col-xs-6">
-          <%= link_to "Don't Sync", delete_directory_listing_study_path(@study.id, directory.id), class: 'btn btn-block btn-danger delete-file-sync delete-directory-listing', id: "delete-directory-#{directory.id}", method: :delete, data: {remote: true} %>
+        <div class="col-6">
+          <%= link_to "Don't Sync", delete_directory_listing_study_path(@study.id, directory.id), class: 'btn w-100 btn-danger delete-file-sync delete-directory-listing', id: "delete-directory-#{directory.id}", method: :delete, data: {remote: true} %>
         </div>
       </div>
     </div>
